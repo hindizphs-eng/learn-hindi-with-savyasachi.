@@ -551,6 +551,8 @@
 
   let currentRole = 'student';
   let currentUser = null;
+  let studentLessonsCache = [];
+  let studentQuizzesCache = [];
   let teacherStudentsCache = [];
   let teacherResultsCache = [];
   let ownerResultsCache = [];
@@ -651,6 +653,7 @@
 
   // ================= HINDI SPEECH (READING & PRONUNCIATION) =================
   function speakHindi(text, rate = 0.95) {
+    if (!text) return;
     if (!('speechSynthesis' in window)) {
       showToast('Your browser does not support voice playback.');
       return;
@@ -678,6 +681,11 @@
       if (sWords.includes(w)) matches++;
     });
     return Math.round((matches / tWords.length) * 100);
+  }
+
+  function checkPronunciationById(lessonId) {
+    const lesson = studentLessonsCache.find(l => l.id === lessonId);
+    if (lesson) checkPronunciation(lesson.id, lesson.title, lesson.hindi_text);
   }
 
   function checkPronunciation(lessonId, lessonTitle, targetText) {
@@ -741,17 +749,16 @@
   }
 
   async function loadStudentData() {
-    // Load lessons for student's class or ALL
     const { data: lessons } = await sb.from('lessons').select('*').order('created_at', { ascending: false });
-    const filteredLessons = (lessons || []).filter(l => l.class_name === currentUser.class_name || l.class_name === 'ALL');
+    studentLessonsCache = (lessons || []).filter(l => l.class_name === currentUser.class_name || l.class_name === 'ALL');
     const container = document.getElementById('studentLessonsList');
 
-    if (!filteredLessons.length) {
+    if (!studentLessonsCache.length) {
       container.innerHTML = `<div class="card"><p>No lessons uploaded yet for ${esc(currentUser.class_name)}.</p></div>`;
     } else {
-      container.innerHTML = filteredLessons.map(l => {
+      container.innerHTML = studentLessonsCache.map(l => {
         const words = (l.hindi_text || '').split(/\s+/).filter(Boolean);
-        const wordChips = words.map(w => `<span class="word-chip hindi" onclick="speakHindi('${esc(w).replace(/'/g, "\\'")}', 0.85)" title="Tap to hear word">${esc(w)}</span>`).join('');
+        const wordChips = words.map(w => `<span class="word-chip hindi" data-text="${esc(w)}" onclick="speakHindi(this.dataset.text, 0.85)" title="Tap to hear word">${esc(w)}</span>`).join('');
         return `
           <div class="card">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
@@ -764,36 +771,35 @@
                 <div style="margin-bottom:10px;">${wordChips}</div>
                 ${l.meaning_helper ? `<p style="font-size:0.88rem; color:#475569; margin-bottom:10px;">💡 ${esc(l.meaning_helper)}</p>` : ''}
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                  <button class="btn btn-primary" onclick="speakHindi('${esc(l.hindi_text).replace(/'/g, "\\'")}', 0.95)">🔊 Listen Full Sentence</button>
-                  <button class="btn btn-outline" onclick="speakHindi('${esc(l.hindi_text).replace(/'/g, "\\'")}', 0.65)">🐢 Listen Slowly</button>
-                  <button class="btn btn-accent" onclick="checkPronunciation(${l.id}, '${esc(l.title).replace(/'/g, "\\'")}', '${esc(l.hindi_text).replace(/'/g, "\\'")}')">🎙️ Speak & Check Pronunciation</button>
+                  <button class="btn btn-primary" data-text="${esc(l.hindi_text)}" onclick="speakHindi(this.dataset.text, 0.95)">🔊 Listen Full Sentence</button>
+                  <button class="btn btn-outline" data-text="${esc(l.hindi_text)}" onclick="speakHindi(this.dataset.text, 0.65)">🐢 Listen Slowly</button>
+                  <button class="btn btn-accent" onclick="checkPronunciationById(${l.id})">🎙️ Speak & Check Pronunciation</button>
                 </div>
                 <div id="mic-feedback-${l.id}"></div>
               </div>
             ` : ''}
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              ${l.file_url ? `<button class="btn btn-secondary" onclick="openFileViewer('${esc(l.title).replace(/'/g, "\\'")}', '${esc(l.file_url).replace(/'/g, "\\'")}')">📂 Open Study Material (${esc(l.material_type)})</button>` : ''}
-              ${l.html_content ? `<button class="btn btn-secondary" onclick='openHtmlViewer(${JSON.stringify(l.title)}, ${JSON.stringify(l.html_content)})'>🧩 Open Interactive Lesson</button>` : ''}
+              ${l.file_url ? `<button class="btn btn-secondary" onclick="openFileLesson(${l.id})">📂 Open Study Material (${esc(l.material_type)})</button>` : ''}
+              ${l.html_content ? `<button class="btn btn-secondary" onclick="openHtmlLesson(${l.id})">🧩 Open Interactive Lesson</button>` : ''}
             </div>
           </div>
         `;
       }).join('');
     }
 
-    // Load quizzes
     const { data: quizzes } = await sb.from('quizzes').select('*').order('created_at', { ascending: false });
-    const filteredQuizzes = (quizzes || []).filter(q => q.class_name === currentUser.class_name || q.class_name === 'ALL');
+    studentQuizzesCache = (quizzes || []).filter(q => q.class_name === currentUser.class_name || q.class_name === 'ALL');
     const qContainer = document.getElementById('studentQuizzesList');
-    if (!filteredQuizzes.length) {
+    if (!studentQuizzesCache.length) {
       qContainer.innerHTML = `<div class="card"><p>No quizzes available yet for ${esc(currentUser.class_name)}.</p></div>`;
     } else {
-      qContainer.innerHTML = filteredQuizzes.map(q => `
+      qContainer.innerHTML = studentQuizzesCache.map(q => `
         <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
           <div>
             <h3>${esc(q.title)}</h3>
             <p style="font-size:0.84rem; color:var(--muted);">${(q.questions || []).length} Questions • ${esc(q.class_name)}</p>
           </div>
-          <button class="btn btn-primary" onclick='startQuiz(${JSON.stringify(q)})'>Start Test ▶</button>
+          <button class="btn btn-primary" onclick="startQuizById(${q.id})">Start Test ▶</button>
         </div>
       `).join('');
     }
@@ -820,6 +826,11 @@
 
   let currentQuiz = null;
   let studentAnswers = {};
+
+  function startQuizById(id) {
+    const quiz = studentQuizzesCache.find(q => q.id === id);
+    if (quiz) startQuiz(quiz);
+  }
 
   function startQuiz(quiz) {
     currentQuiz = quiz;
@@ -892,6 +903,11 @@
     return url;
   }
 
+  function openFileLesson(id) {
+    const lesson = studentLessonsCache.find(l => l.id === id);
+    if (lesson) openFileViewer(lesson.title, lesson.file_url);
+  }
+
   function openFileViewer(title, url) {
     const previewUrl = formatDriveUrl(url);
     document.getElementById('modalTitle').textContent = title;
@@ -902,6 +918,11 @@
       <iframe src="${esc(previewUrl)}" style="width:100%; height:70vh; border:1px solid #cbd5e1; border-radius:8px;"></iframe>
     `;
     document.getElementById('viewerModal').classList.remove('hidden');
+  }
+
+  function openHtmlLesson(id) {
+    const lesson = studentLessonsCache.find(l => l.id === id);
+    if (lesson) openHtmlViewer(lesson.title, lesson.html_content);
   }
 
   function openHtmlViewer(title, html) {
@@ -984,18 +1005,19 @@
           <td><code>${esc(s.student_uid)}</code></td>
           <td><code>${esc(s.password)}</code></td>
           <td>
-            <button class="btn btn-outline" style="padding:4px 8px; font-size:0.78rem;" onclick="resetStudentPw(${s.id}, '${esc(s.student_name).replace(/'/g, "\\'")}')">Reset PW</button>
+            <button class="btn btn-outline" style="padding:4px 8px; font-size:0.78rem;" onclick="resetStudentPw(${s.id})">Reset PW</button>
             <button class="btn btn-danger" onclick="deleteStudent(${s.id})">Delete</button>
           </td>
         </tr>`).join('')
       : `<tr><td colspan="5">No students added yet.</td></tr>`;
   }
 
-  async function resetStudentPw(studentId, studentName) {
+  async function resetStudentPw(studentId) {
+    const stu = teacherStudentsCache.find(s => s.id === studentId);
     const newPw = 'hin' + Math.floor(100 + Math.random() * 900);
     const { error } = await sb.from('students').update({ password: newPw }).eq('id', studentId);
     if (!error) {
-      showToast(`New password for ${studentName}: ${newPw}`);
+      showToast(`New password for ${stu ? stu.student_name : 'student'}: ${newPw}`);
       loadTeacherData();
     }
   }
@@ -1044,7 +1066,6 @@
         }).join('')
       : `<tr><td colspan="6">No performance records found for this filter.</td></tr>`;
 
-    // Group average by Class or Student
     const groups = {};
     filtered.forEach(r => {
       const key = cls === 'ALL' ? r.class_name : r.student_name;
