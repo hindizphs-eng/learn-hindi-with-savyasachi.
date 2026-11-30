@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Learn Hindi with Savyasachi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --primary: #16a34a;
+      --primary-dark: #15803d;
+      --secondary: #2563eb;
+      --accent: #f59e0b;
+      --danger: #dc2626;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Poppins', 'Noto Sans Devanagari', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .hindi { font-family: 'Noto Sans Devanagari', sans-serif; }
+    header {
+      background: linear-gradient(135deg, #15803d, #166534);
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    header h1 { font-size: 1.25rem; font-weight: 700; }
+    header p { font-size: 0.8rem; opacity: 0.9; }
+    .container { max-width: 1120px; margin: 20px auto; padding: 0 16px; }
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .role-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .role-tab {
+      padding: 14px 10px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      cursor: pointer;
+      text-align: center;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: all 0.2s;
+    }
+    .role-tab.active {
+      border-color: var(--primary);
+      background: #f0fdf4;
+      color: var(--primary-dark);
+    }
+    .sub-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .sub-tab {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .sub-tab.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 4px; color: #334155; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      margin-bottom: 12px;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
+    }
+    button.btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: 0.15s;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { background: var(--secondary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; padding: 6px 10px; font-size: 0.8rem; }
+    .btn-outline { background: #fff; border: 1px solid #cbd5e1; color: var(--text); }
+    .hidden { display: none !important; }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: #dcfce7;
+      color: #166534;
+    }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f8fafc; font-weight: 600; color: #475569; }
+    .word-chip {
+      display: inline-block;
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      color: #14532d;
+      padding: 6px 12px;
+      margin: 4px;
+      border-radius: 10px;
+      font-size: 1.25rem;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.15s;
+    }
+    .word-chip:hover { background: #bbf7d0; transform: translateY(-1px); }
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+    .stat-box h3 { font-size: 1.5rem; color: var(--primary-dark); }
+    .stat-box p { font-size: 0.8rem; color: var(--muted); }
+    .quiz-option {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    .quiz-option.selected { border-color: var(--secondary); background: #eff6ff; font-weight: 600; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px; z-index: 1000;
+    }
+    .modal-box {
+      background: #fff; border-radius: 14px; max-width: 860px; width: 100%;
+      max-height: 90vh; overflow-y: auto; padding: 20px;
+    }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #1e293b; color: #fff;
+      padding: 12px 18px; border-radius: 10px; font-size: 0.9rem; z-index: 2000;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🇮🇳 Learn Hindi with Savyasachi</h1>
+    <p>Free Interactive Hindi Reading, Pronunciation & Assessment Portal</p>
+  </div>
+  <div id="userHeaderInfo" class="hidden">
+    <span id="loggedUserLabel" style="font-size:0.88rem; margin-right:10px;"></span>
+    <button class="btn btn-outline" style="padding:6px 12px;" onclick="logout()">Logout</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- LOGIN SCREEN -->
+  <div id="loginView" class="card" style="max-width:480px; margin: 30px auto;">
+    <h2 style="margin-bottom:6px; text-align:center;">Welcome / नमस्ते</h2>
+    <p style="text-align:center; color:var(--muted); font-size:0.88rem; margin-bottom:18px;">Select your role to continue</p>
+
+    <div class="role-tabs">
+      <div class="role-tab active" id="tab-student" onclick="selectLoginRole('student')">🎒 Student</div>
+      <div class="role-tab" id="tab-teacher" onclick="selectLoginRole('teacher')">👩‍🏫 Teacher</div>
+      <div class="role-tab" id="tab-owner" onclick="selectLoginRole('owner')">🛡️ Owner</div>
+    </div>
+
+    <form onsubmit="handleLogin(event)">
+      <label id="uidLabel">Student Login ID (UID)</label>
+      <input type="text" id="loginUid" placeholder="Enter your UID" required />
+
+      <label>Password</label>
+      <input type="password" id="loginPassword" placeholder="Enter password" required />
+
+      <button type="submit" class="btn btn-primary" style="width:100%; padding:12px;">Login</button>
+    </form>
+  </div>
+
+  <!-- ================= STUDENT DASHBOARD ================= -->
+  <div id="studentView" class="hidden">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h2 id="stuWelcome">Namaste!</h2>
+          <p id="stuMeta" style="color:var(--muted); font-size:0.86rem;"></p>
+        </div>
+        <div class="grid-3" style="min-width:260px;">
+          <div class="stat-box"><h3 id="stuStatStars">0</h3><p>Total Score</p></div>
+          <div class="stat-box"><h3 id="stuStatAttempts">0</h3><p>Completed</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sub-tabs">
+      <button class="sub-tab active" onclick="switchStuTab('stu-lessons', this)">🗣️ Reading & Study Material</button>
+      <button class="sub-tab" onclick="switchStuTab('stu-quizzes', this)">📝 Practice Tests / Quizzes</button>
+      <button class="sub-tab" onclick="switchStuTab('stu-progress', this)">📊 My Performance</button>
+    </div>
+
+    <!-- Student Lessons & Pronunciation -->
+    <div id="stu-lessons">
+      <div id="studentLessonsList"></div>
+    </div>
+
+    <!-- Student Quizzes -->
+    <div id="stu-quizzes" class="hidden">
+      <div id="studentQuizzesList"></div>
+      <div id="activeQuizCard" class="card hidden"></div>
+    </div>
+
+    <!-- Student Performance -->
+    <div id="stu-progress" class="hidden card">
+      <h3 style="margin-bottom:12px;">My Activity & Test History</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Date</th><th>Activity</th><th>Title</th><th>Score</th></tr></thead>
+          <tbody id="stuResultsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TEACHER DASHBOARD ================= -->
+  <div id="teacherView" class="hidden">
+    <div class="card">
+      <h2 id="tchWelcome">Teacher Dashboard</h2>
+      <p id="tchMeta" style="color:var(--muted); font-size:0.86rem;"></p>
+    </div>
+
+    <div class="sub-tabs">
+      <button class="sub-tab active" onclick="switchTchTab('tch-students', this)">👨‍🎓 Manage Students (Bulk Add & PW)</button>
+      <button class="sub-tab" onclick="switchTchTab('tch-reports', this)">📈 School Performance Reports</button>
+    </div>
+
+    <!-- Manage Students -->
+    <div id="tch-students">
+      <div class="card">
+        <h3 style="margin-bottom:10px;">Add Students in Bulk</h3>
+        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">
+          Enter one student name per line (you can copy-paste from Excel or a register). Unique Login IDs and Passwords will be created automatically.
+        </p>
+        <div class="grid-2">
+          <div>
+            <label>Select Class</label>
+            <select id="bulkClass">
+              <option>Class 1</option><option>Class 2</option><option>Class 3</option>
+              <option>Class 4</option><option>Class 5</option><option>Class 6</option>
+              <option>Class 7</option><option>Class 8</option><option>Class 9</option><option>Class 10</option>
+            </select>
+          </div>
+        </div>
+        <label>Student Names (One per line)</label>
+        <textarea id="bulkStudentNames" rows="5" placeholder="Ramesh Kumar&#10;Ananya Sharma&#10;Karthik Reddy"></textarea>
+        <button class="btn btn-primary" onclick="bulkAddStudents()">Generate Unique IDs & Save Students</button>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <h3>My School Students</h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <select id="tchFilterClass" onchange="renderTeacherStudents()" style="margin:0; width:auto;">
+              <option value="ALL">All Classes</option>
+              <option>Class 1</option><option>Class 2</option><option>Class 3</option>
+              <option>Class 4</option><option>Class 5</option><option>Class 6</option>
+              <option>Class 7</option><option>Class 8</option><option>Class 9</option><option>Class 10</option>
+            </select>
+            <button class="btn btn-secondary" onclick="downloadStudentsCSV()">⬇️ Download IDs & Passwords</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Class</th><th>Student Name</th><th>Login UID</th><th>Password</th><th>Actions</th></tr></thead>
+            <tbody id="tchStudentsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Teacher Reports -->
+    <div id="tch-reports" class="hidden card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <h3>School Student Performance</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select id="tchReportClass" onchange="renderTeacherReports()" style="margin:0; width:auto;">
+            <option value="ALL">All Classes</option>
+            <option>Class 1</option><option>Class 2</option><option>Class 3</option>
+            <option>Class 4</option><option>Class 5</option><option>Class 6</option>
+            <option>Class 7</option><option>Class 8</option><option>Class 9</option><option>Class 10</option>
+          </select>
+          <input type="text" id="tchSearchStudent" oninput="renderTeacherReports()" placeholder="Search student name or UID..." style="margin:0; width:210px;" />
+        </div>
+      </div>
+      <div style="max-height:280px; margin-bottom:20px;">
+        <canvas id="teacherChart"></canvas>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Student</th><th>UID</th><th>Class</th><th>Activity</th><th>Score</th><th>%</th></tr></thead>
+          <tbody id="tchResultsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= OWNER DASHBOARD ================= -->
+  <div id="ownerView" class="hidden">
+    <div class="card">
+      <h2>🛡️ Owner Control Panel</h2>
+      <p style="color:var(--muted); font-size:0.86rem;">Manage content, quizzes, teachers across states, and statewide graphical analytics.</p>
+    </div>
+
+    <div class="sub-tabs">
+      <button class="sub-tab active" onclick="switchOwnTab('own-analytics', this)">📊 Graphical Performance</button>
+      <button class="sub-tab" onclick="switchOwnTab('own-teachers', this)">👩‍🏫 Add / Delete Teachers</button>
+      <button class="sub-tab" onclick="switchOwnTab('own-content', this)">📚 Add Study Material & Reading</button>
+      <button class="sub-tab" onclick="switchOwnTab('own-quizzes', this)">❓ Create Quizzes</button>
+    </div>
+
+    <!-- Owner Graphical Performance -->
+    <div id="own-analytics" class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
+        <h3>Performance Analytics</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select id="ownGroupBy" onchange="renderOwnerAnalytics()" style="margin:0; width:auto;">
+            <option value="state">State-wise</option>
+            <option value="district">District-wise</option>
+            <option value="mandal">Mandal-wise</option>
+            <option value="school_name">School-wise</option>
+          </select>
+          <select id="ownFilterState" onchange="renderOwnerAnalytics()" style="margin:0; width:auto;">
+            <option value="ALL">All States</option>
+          </select>
+        </div>
+      </div>
+      <div style="max-height:320px; margin-bottom:20px;">
+        <canvas id="ownerChart"></canvas>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Region / School</th><th>Total Attempts</th><th>Average Score (%)</th></tr></thead>
+          <tbody id="ownAnalyticsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Owner Manage Teachers -->
+    <div id="own-teachers" class="hidden">
+      <div class="card">
+        <h3 style="margin-bottom:12px;">Add New Teacher</h3>
+        <div class="grid-3">
+          <div><label>State</label><input id="tState" placeholder="e.g. Telangana" /></div>
+          <div><label>District</label><input id="tDistrict" placeholder="e.g. Rangareddy" /></div>
+          <div><label>Mandal</label><input id="tMandal" placeholder="e.g. Yacharam" /></div>
+          <div><label>School Name</label><input id="tSchool" placeholder="e.g. ZPHS Medipally" /></div>
+          <div><label>Teacher Name</label><input id="tName" placeholder="Full Name" /></div>
+          <div>
+            <label>Teacher Login UID</label>
+            <div style="display:flex; gap:6px;">
+              <input id="tUid" placeholder="e.g. TCH-101" />
+              <button type="button" class="btn btn-outline" style="height:41px;" onclick="autoGenTeacherUid()">Auto</button>
+            </div>
+          </div>
+          <div><label>Password</label><input id="tPass" placeholder="Set password" /></div>
+        </div>
+        <button class="btn btn-primary" onclick="addTeacher()">Save Teacher</button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:12px;">Registered Teachers</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>State / Dist / Mandal</th><th>School</th><th>Teacher</th><th>UID</th><th>Password</th><th>Action</th></tr></thead>
+            <tbody id="ownTeachersBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Owner Add Study Content -->
+    <div id="own-content" class="hidden">
+      <div class="card">
+        <h3 style="margin-bottom:12px;">Add Hindi Lesson / Study Material</h3>
+        <div class="grid-3">
+          <div><label>Lesson Title</label><input id="lTitle" placeholder="e.g. पाठ 1: हमारे त्योहार" /></div>
+          <div>
+            <label>Target Class</label>
+            <select id="lClass">
+              <option value="ALL">All Classes</option>
+              <option>Class 1</option><option>Class 2</option><option>Class 3</option>
+              <option>Class 4</option><option>Class 5</option><option>Class 6</option>
+              <option>Class 7</option><option>Class 8</option><option>Class 9</option><option>Class 10</option>
+            </select>
+          </div>
+          <div>
+            <label>Material Type</label>
+            <select id="lType">
+              <option>Reading & Pronunciation</option>
+              <option>PDF Document</option>
+              <option>Word Document</option>
+              <option>PPT Presentation</option>
+              <option>Image (JPG / PNG)</option>
+              <option>Interactive HTML</option>
+              <option>External Video / Link</option>
+            </select>
+          </div>
+        </div>
+
+        <label>Hindi Text for Reading & Pronunciation Practice (Optional for files, essential for speaking practice)</label>
+        <textarea id="lHindiText" class="hindi" rows="3" placeholder="यहाँ हिंदी वाक्य या शब्द लिखें जिन्हें छात्र सुनकर और बोलकर अभ्यास करेंगे..."></textarea>
+
+        <label>Transliteration / Meaning Helper (English / Telugu / Hindi explanation)</label>
+        <input id="lMeaning" placeholder="Meaning or pronunciation guide for students" />
+
+        <label>Google Drive / External File Link (For Word, PDF, PPT, JPG, PNG, Video)</label>
+        <input id="lFileUrl" placeholder="Paste Google Drive share link or web URL" />
+
+        <label>Custom HTML Code (Optional — paste interactive HTML quiz/game code here)</label>
+        <textarea id="lHtml" rows="3" placeholder="<div>Optional interactive HTML content...</div>"></textarea>
+
+        <button class="btn btn-primary" onclick="addLesson()">Publish Lesson / Material</button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:12px;">Published Materials</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Class</th><th>Title</th><th>Type</th><th>Action</th></tr></thead>
+            <tbody id="ownLessonsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Owner Create Quizzes -->
+    <div id="own-quizzes" class="hidden">
+      <div class="card">
+        <h3 style="margin-bottom:10px;">Create New Quiz / Test</h3>
+        <div class="grid-2">
+          <div><label>Quiz Title</label><input id="qTitle" placeholder="e.g. Hindi Varnamala Test 1" /></div>
+          <div>
+            <label>Class</label>
+            <select id="qClass">
+              <option value="ALL">All Classes</option>
+              <option>Class 1</option><option>Class 2</option><option>Class 3</option>
+              <option>Class 4</option><option>Class 5</option><option>Class 6</option>
+              <option>Class 7</option><option>Class 8</option><option>Class 9</option><option>Class 10</option>
+            </select>
+          </div>
+        </div>
+        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:8px;">
+          Paste one question per line using this exact format:<br>
+          <strong>Question | Option A | Option B | Option C | Option D | Correct Letter (A, B, C, or D)</strong>
+        </p>
+        <textarea id="qBulkText" rows="6" class="hindi" placeholder="'कमल' का अर्थ क्या है? | Lotus | Rose | Sunflower | Lily | A&#10;हिंदी वर्णमाला में कितने स्वर हैं? | 10 | 11 | 13 | 15 | B"></textarea>
+        <button class="btn btn-primary" onclick="createQuiz()">Publish Quiz</button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:12px;">Active Quizzes</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Class</th><th>Quiz Title</th><th>Questions</th><th>Action</th></tr></thead>
+            <tbody id="ownQuizzesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL FOR VIEWING FILES / HTML -->
+<div id="viewerModal" class="modal-backdrop hidden" onclick="closeModal(event)">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3 id="modalTitle">Material Viewer</h3>
+      <button class="btn btn-outline" onclick="document.getElementById('viewerModal').classList.add('hidden')">✕ Close</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+  // ====== SUPABASE CONNECTION ======
+  const SUPABASE_URL = 'https://gitxdglzezfqbzamnnzt.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_ArMRJ274K9XdwuUpGFHhmQ_veuSLMAM';
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  // ====== OWNER CREDENTIALS ======
+  const OWNER_UID = 'OWNER01';
+  const OWNER_PASS = 'Hindi@2026';
+
+  let currentRole = 'student';
+  let currentUser = null;
+  let teacherStudentsCache = [];
+  let teacherResultsCache = [];
+  let ownerResultsCache = [];
+  let ownerChartInstance = null;
+  let teacherChartInstance = null;
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.remove('hidden');
+    setTimeout(() => t.classList.add('hidden'), 3200);
+  }
+
+  function esc(str) {
+    if (!str && str !== 0) return '';
+    return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  }
+
+  function selectLoginRole(role) {
+    currentRole = role;
+    ['student', 'teacher', 'owner'].forEach(r => {
+      document.getElementById('tab-' + r).classList.toggle('active', r === role);
+    });
+    const labelMap = {
+      student: 'Student Login ID (UID)',
+      teacher: 'Teacher Login ID (UID)',
+      owner: 'Owner Login ID'
+    };
+    document.getElementById('uidLabel').textContent = labelMap[role];
+  }
+
+  async function handleLogin(e) {
+    e.preventDefault();
+    const uid = document.getElementById('loginUid').value.trim();
+    const pw = document.getElementById('loginPassword').value.trim();
+
+    if (currentRole === 'owner') {
+      if (uid === OWNER_UID && pw === OWNER_PASS) {
+        currentUser = { role: 'owner', name: 'App Owner' };
+        openDashboard('owner');
+      } else {
+        showToast('Invalid Owner ID or Password');
+      }
+      return;
+    }
+
+    if (currentRole === 'teacher') {
+      const { data, error } = await sb.from('teachers').select('*').eq('teacher_uid', uid).eq('password', pw).maybeSingle();
+      if (error || !data) {
+        showToast('Invalid Teacher UID or Password');
+        return;
+      }
+      currentUser = { role: 'teacher', ...data };
+      openDashboard('teacher');
+      return;
+    }
+
+    if (currentRole === 'student') {
+      const { data, error } = await sb.from('students').select('*').eq('student_uid', uid).eq('password', pw).maybeSingle();
+      if (error || !data) {
+        showToast('Invalid Student UID or Password');
+        return;
+      }
+      currentUser = { role: 'student', ...data };
+      openDashboard('student');
+    }
+  }
+
+  function openDashboard(role) {
+    document.getElementById('loginView').classList.add('hidden');
+    document.getElementById('userHeaderInfo').classList.remove('hidden');
+
+    if (role === 'student') {
+      document.getElementById('studentView').classList.remove('hidden');
+      document.getElementById('loggedUserLabel').textContent = `${currentUser.student_name} (${currentUser.student_uid})`;
+      document.getElementById('stuWelcome').textContent = `नमस्ते, ${currentUser.student_name}!`;
+      document.getElementById('stuMeta').textContent = `${currentUser.class_name} • ${currentUser.school_name}, ${currentUser.mandal}`;
+      loadStudentData();
+    } else if (role === 'teacher') {
+      document.getElementById('teacherView').classList.remove('hidden');
+      document.getElementById('loggedUserLabel').textContent = `${currentUser.teacher_name} (${currentUser.teacher_uid})`;
+      document.getElementById('tchWelcome').textContent = `Welcome, ${currentUser.teacher_name}`;
+      document.getElementById('tchMeta').textContent = `${currentUser.school_name} • ${currentUser.mandal}, ${currentUser.district}, ${currentUser.state}`;
+      loadTeacherData();
+    } else if (role === 'owner') {
+      document.getElementById('ownerView').classList.remove('hidden');
+      document.getElementById('loggedUserLabel').textContent = 'Owner Admin';
+      loadOwnerData();
+    }
+  }
+
+  function logout() {
+    currentUser = null;
+    ['studentView', 'teacherView', 'ownerView', 'userHeaderInfo'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    document.getElementById('loginView').classList.remove('hidden');
+    document.getElementById('loginPassword').value = '';
+  }
+
+  // ================= HINDI SPEECH (READING & PRONUNCIATION) =================
+  function speakHindi(text, rate = 0.95) {
+    if (!('speechSynthesis' in window)) {
+      showToast('Your browser does not support voice playback.');
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'hi-IN';
+    utter.rate = rate;
+    const voices = window.speechSynthesis.getVoices();
+    const hiVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes('hi'));
+    if (hiVoice) utter.voice = hiVoice;
+    window.speechSynthesis.speak(utter);
+  }
+
+  function normalizeHindi(str) {
+    return str.replace(/[।?!,.\-"'()]/g, '').replace(/\s+/g, ' ').trim();
+  }
+
+  function calcSimilarity(target, spoken) {
+    const tWords = normalizeHindi(target).split(' ').filter(Boolean);
+    const sWords = normalizeHindi(spoken).split(' ').filter(Boolean);
+    if (!tWords.length) return 0;
+    let matches = 0;
+    tWords.forEach(w => {
+      if (sWords.includes(w)) matches++;
+    });
+    return Math.round((matches / tWords.length) * 100);
+  }
+
+  function checkPronunciation(lessonId, lessonTitle, targetText) {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      showToast('Please use Google Chrome for Hindi microphone pronunciation check.');
+      return;
+    }
+    const feedbackEl = document.getElementById('mic-feedback-' + lessonId);
+    feedbackEl.innerHTML = `<span style="color:#2563eb; font-weight:600;">🎙️ Listening... Please read the Hindi text aloud now.</span>`;
+
+    const recognition = new SpeechRec();
+    recognition.lang = 'hi-IN';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.onresult = async (event) => {
+      const spoken = event.results[0][0].transcript;
+      const pct = calcSimilarity(targetText, spoken);
+      const stars = pct >= 80 ? 3 : pct >= 50 ? 2 : pct > 0 ? 1 : 0;
+      const starStr = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+
+      feedbackEl.innerHTML = `
+        <div style="margin-top:8px; padding:10px; background:#f8fafc; border-radius:8px; border:1px solid #cbd5e1;">
+          <div><strong>You said:</strong> <span class="hindi">${esc(spoken)}</span></div>
+          <div><strong>Accuracy:</strong> ${pct}% &nbsp; <span>${starStr}</span></div>
+        </div>
+      `;
+
+      if (currentUser && currentUser.role === 'student') {
+        await sb.from('results').insert([{
+          student_uid: currentUser.student_uid,
+          student_name: currentUser.student_name,
+          class_name: currentUser.class_name,
+          school_name: currentUser.school_name,
+          mandal: currentUser.mandal,
+          district: currentUser.district,
+          state: currentUser.state,
+          activity_type: 'Reading & Pronunciation',
+          activity_title: lessonTitle,
+          score: stars,
+          total_marks: 3
+        }]);
+        loadStudentProgress();
+      }
+    };
+
+    recognition.onerror = () => {
+      feedbackEl.innerHTML = `<span style="color:#dc2626;">Could not hear clearly. Tap Speak again and read loudly.</span>`;
+    };
+
+    recognition.start();
+  }
+
+  // ================= STUDENT FUNCTIONS =================
+  function switchStuTab(tabId, btn) {
+    ['stu-lessons', 'stu-quizzes', 'stu-progress'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    document.getElementById(tabId).classList.remove('hidden');
+    btn.parentElement.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  async function loadStudentData() {
+    // Load lessons for student's class or ALL
+    const { data: lessons } = await sb.from('lessons').select('*').order('created_at', { ascending: false });
+    const filteredLessons = (lessons || []).filter(l => l.class_name === currentUser.class_name || l.class_name === 'ALL');
+    const container = document.getElementById('studentLessonsList');
+
+    if (!filteredLessons.length) {
+      container.innerHTML = `<div class="card"><p>No lessons uploaded yet for ${esc(currentUser.class_name)}.</p></div>`;
+    } else {
+      container.innerHTML = filteredLessons.map(l => {
+        const words = (l.hindi_text || '').split(/\s+/).filter(Boolean);
+        const wordChips = words.map(w => `<span class="word-chip hindi" onclick="speakHindi('${esc(w).replace(/'/g, "\\'")}', 0.85)" title="Tap to hear word">${esc(w)}</span>`).join('');
+        return `
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+              <h3>${esc(l.title)}</h3>
+              <span class="badge">${esc(l.material_type)}</span>
+            </div>
+            ${l.hindi_text ? `
+              <div style="background:#f0fdf4; padding:14px; border-radius:12px; margin-bottom:10px;">
+                <p style="font-size:0.8rem; color:#166534; margin-bottom:6px;">Tap any word to hear it, or use the buttons below:</p>
+                <div style="margin-bottom:10px;">${wordChips}</div>
+                ${l.meaning_helper ? `<p style="font-size:0.88rem; color:#475569; margin-bottom:10px;">💡 ${esc(l.meaning_helper)}</p>` : ''}
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button class="btn btn-primary" onclick="speakHindi('${esc(l.hindi_text).replace(/'/g, "\\'")}', 0.95)">🔊 Listen Full Sentence</button>
+                  <button class="btn btn-outline" onclick="speakHindi('${esc(l.hindi_text).replace(/'/g, "\\'")}', 0.65)">🐢 Listen Slowly</button>
+                  <button class="btn btn-accent" onclick="checkPronunciation(${l.id}, '${esc(l.title).replace(/'/g, "\\'")}', '${esc(l.hindi_text).replace(/'/g, "\\'")}')">🎙️ Speak & Check Pronunciation</button>
+                </div>
+                <div id="mic-feedback-${l.id}"></div>
+              </div>
+            ` : ''}
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              ${l.file_url ? `<button class="btn btn-secondary" onclick="openFileViewer('${esc(l.title).replace(/'/g, "\\'")}', '${esc(l.file_url).replace(/'/g, "\\'")}')">📂 Open Study Material (${esc(l.material_type)})</button>` : ''}
+              ${l.html_content ? `<button class="btn btn-secondary" onclick='openHtmlViewer(${JSON.stringify(l.title)}, ${JSON.stringify(l.html_content)})'>🧩 Open Interactive Lesson</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Load quizzes
+    const { data: quizzes } = await sb.from('quizzes').select('*').order('created_at', { ascending: false });
+    const filteredQuizzes = (quizzes || []).filter(q => q.class_name === currentUser.class_name || q.class_name === 'ALL');
+    const qContainer = document.getElementById('studentQuizzesList');
+    if (!filteredQuizzes.length) {
+      qContainer.innerHTML = `<div class="card"><p>No quizzes available yet for ${esc(currentUser.class_name)}.</p></div>`;
+    } else {
+      qContainer.innerHTML = filteredQuizzes.map(q => `
+        <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <h3>${esc(q.title)}</h3>
+            <p style="font-size:0.84rem; color:var(--muted);">${(q.questions || []).length} Questions • ${esc(q.class_name)}</p>
+          </div>
+          <button class="btn btn-primary" onclick='startQuiz(${JSON.stringify(q)})'>Start Test ▶</button>
+        </div>
+      `).join('');
+    }
+
+    loadStudentProgress();
+  }
+
+  async function loadStudentProgress() {
+    const { data: results } = await sb.from('results').select('*').eq('student_uid', currentUser.student_uid).order('created_at', { ascending: false });
+    const list = results || [];
+    const totalScore = list.reduce((sum, r) => sum + (r.score || 0), 0);
+    document.getElementById('stuStatStars').textContent = totalScore;
+    document.getElementById('stuStatAttempts').textContent = list.length;
+
+    document.getElementById('stuResultsBody').innerHTML = list.length
+      ? list.map(r => `<tr>
+          <td>${new Date(r.created_at).toLocaleDateString()}</td>
+          <td>${esc(r.activity_type)}</td>
+          <td>${esc(r.activity_title)}</td>
+          <td><strong>${r.score} / ${r.total_marks}</strong></td>
+        </tr>`).join('')
+      : `<tr><td colspan="4">No attempts yet. Try a reading lesson or quiz!</td></tr>`;
+  }
+
+  let currentQuiz = null;
+  let studentAnswers = {};
+
+  function startQuiz(quiz) {
+    currentQuiz = quiz;
+    studentAnswers = {};
+    document.getElementById('studentQuizzesList').classList.add('hidden');
+    const card = document.getElementById('activeQuizCard');
+    card.classList.remove('hidden');
+
+    card.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+        <h3>${esc(quiz.title)}</h3>
+        <button class="btn btn-outline" onclick="cancelQuiz()">Cancel</button>
+      </div>
+      ${(quiz.questions || []).map((item, idx) => `
+        <div style="margin-bottom:18px; padding-bottom:14px; border-bottom:1px solid var(--border);">
+          <p class="hindi" style="font-weight:600; margin-bottom:8px;">${idx + 1}. ${esc(item.q)}</p>
+          ${item.options.map((opt, oIdx) => `
+            <button type="button" class="quiz-option hindi" id="opt-${idx}-${oIdx}" onclick="selectQuizOption(${idx}, ${oIdx})">
+              ${['A', 'B', 'C', 'D'][oIdx]}. ${esc(opt)}
+            </button>
+          `).join('')}
+        </div>
+      `).join('')}
+      <button class="btn btn-primary" style="width:100%; padding:12px;" onclick="submitQuiz()">Submit Answers</button>
+    `;
+  }
+
+  function selectQuizOption(qIdx, oIdx) {
+    studentAnswers[qIdx] = oIdx;
+    for (let i = 0; i < 4; i++) {
+      const el = document.getElementById(`opt-${qIdx}-${i}`);
+      if (el) el.classList.toggle('selected', i === oIdx);
+    }
+  }
+
+  function cancelQuiz() {
+    document.getElementById('activeQuizCard').classList.add('hidden');
+    document.getElementById('studentQuizzesList').classList.remove('hidden');
+  }
+
+  async function submitQuiz() {
+    const qs = currentQuiz.questions || [];
+    let score = 0;
+    qs.forEach((item, idx) => {
+      if (studentAnswers[idx] === item.answer) score++;
+    });
+
+    await sb.from('results').insert([{
+      student_uid: currentUser.student_uid,
+      student_name: currentUser.student_name,
+      class_name: currentUser.class_name,
+      school_name: currentUser.school_name,
+      mandal: currentUser.mandal,
+      district: currentUser.district,
+      state: currentUser.state,
+      activity_type: 'Quiz / Test',
+      activity_title: currentQuiz.title,
+      score: score,
+      total_marks: qs.length
+    }]);
+
+    showToast(`Test Submitted! You scored ${score} out of ${qs.length}`);
+    cancelQuiz();
+    loadStudentProgress();
+  }
+
+  function formatDriveUrl(url) {
+    const match = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+    if (match) return `https://drive.google.com/file/d/${match[1]}/preview`;
+    return url;
+  }
+
+  function openFileViewer(title, url) {
+    const previewUrl = formatDriveUrl(url);
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalBody').innerHTML = `
+      <div style="margin-bottom:10px; text-align:right;">
+        <a href="${esc(url)}" target="_blank" rel="noopener" class="btn btn-secondary">Open in New Tab ↗</a>
+      </div>
+      <iframe src="${esc(previewUrl)}" style="width:100%; height:70vh; border:1px solid #cbd5e1; border-radius:8px;"></iframe>
+    `;
+    document.getElementById('viewerModal').classList.remove('hidden');
+  }
+
+  function openHtmlViewer(title, html) {
+    document.getElementById('modalTitle').textContent = title;
+    const iframe = document.createElement('iframe');
+    iframe.style.cssText = 'width:100%; height:70vh; border:1px solid #cbd5e1; border-radius:8px;';
+    iframe.srcdoc = html;
+    const body = document.getElementById('modalBody');
+    body.innerHTML = '';
+    body.appendChild(iframe);
+    document.getElementById('viewerModal').classList.remove('hidden');
+  }
+
+  function closeModal(e) {
+    if (e.target.id === 'viewerModal') e.target.classList.add('hidden');
+  }
+
+  // ================= TEACHER FUNCTIONS =================
+  function switchTchTab(tabId, btn) {
+    ['tch-students', 'tch-reports'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    document.getElementById(tabId).classList.remove('hidden');
+    btn.parentElement.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    if (tabId === 'tch-reports') renderTeacherReports();
+  }
+
+  async function loadTeacherData() {
+    const { data: stus } = await sb.from('students').select('*').eq('school_name', currentUser.school_name).order('class_name').order('student_name');
+    teacherStudentsCache = stus || [];
+    renderTeacherStudents();
+
+    const { data: res } = await sb.from('results').select('*').eq('school_name', currentUser.school_name).order('created_at', { ascending: false });
+    teacherResultsCache = res || [];
+  }
+
+  async function bulkAddStudents() {
+    const className = document.getElementById('bulkClass').value;
+    const raw = document.getElementById('bulkStudentNames').value.trim();
+    if (!raw) {
+      showToast('Please enter at least one student name.');
+      return;
+    }
+    const names = raw.split('\n').map(n => n.trim()).filter(Boolean);
+    const schoolPrefix = currentUser.school_name.replace(/[^A-Za-z]/g, '').slice(0, 4).toUpperCase() || 'SCH';
+
+    const rows = names.map((name, i) => {
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      const uid = `${schoolPrefix}-${className.replace(/\D/g, '')}-${rand + i}`;
+      const pw = 'hin' + Math.floor(100 + Math.random() * 900);
+      return {
+        teacher_id: currentUser.id,
+        state: currentUser.state,
+        district: currentUser.district,
+        mandal: currentUser.mandal,
+        school_name: currentUser.school_name,
+        class_name: className,
+        student_name: name,
+        student_uid: uid,
+        password: pw
+      };
+    });
+
+    const { error } = await sb.from('students').insert(rows);
+    if (error) {
+      showToast('Error adding students: ' + error.message);
+      return;
+    }
+    document.getElementById('bulkStudentNames').value = '';
+    showToast(`${rows.length} students added with Unique IDs!`);
+    loadTeacherData();
+  }
+
+  function renderTeacherStudents() {
+    const filterClass = document.getElementById('tchFilterClass').value;
+    const list = filterClass === 'ALL' ? teacherStudentsCache : teacherStudentsCache.filter(s => s.class_name === filterClass);
+    document.getElementById('tchStudentsBody').innerHTML = list.length
+      ? list.map(s => `<tr>
+          <td>${esc(s.class_name)}</td>
+          <td><strong>${esc(s.student_name)}</strong></td>
+          <td><code>${esc(s.student_uid)}</code></td>
+          <td><code>${esc(s.password)}</code></td>
+          <td>
+            <button class="btn btn-outline" style="padding:4px 8px; font-size:0.78rem;" onclick="resetStudentPw(${s.id}, '${esc(s.student_name).replace(/'/g, "\\'")}')">Reset PW</button>
+            <button class="btn btn-danger" onclick="deleteStudent(${s.id})">Delete</button>
+          </td>
+        </tr>`).join('')
+      : `<tr><td colspan="5">No students added yet.</td></tr>`;
+  }
+
+  async function resetStudentPw(studentId, studentName) {
+    const newPw = 'hin' + Math.floor(100 + Math.random() * 900);
+    const { error } = await sb.from('students').update({ password: newPw }).eq('id', studentId);
+    if (!error) {
+      showToast(`New password for ${studentName}: ${newPw}`);
+      loadTeacherData();
+    }
+  }
+
+  async function deleteStudent(studentId) {
+    if (!confirm('Remove this student?')) return;
+    await sb.from('students').delete().eq('id', studentId);
+    loadTeacherData();
+  }
+
+  function downloadStudentsCSV() {
+    const filterClass = document.getElementById('tchFilterClass').value;
+    const list = filterClass === 'ALL' ? teacherStudentsCache : teacherStudentsCache.filter(s => s.class_name === filterClass);
+    if (!list.length) { showToast('No students to download'); return; }
+    const csv = ['Class,Student Name,Login UID,Password']
+      .concat(list.map(s => `"${s.class_name}","${s.student_name}","${s.student_uid}","${s.password}"`))
+      .join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `Students_${currentUser.school_name}_${filterClass}.csv`;
+    a.click();
+  }
+
+  function renderTeacherReports() {
+    const cls = document.getElementById('tchReportClass').value;
+    const search = document.getElementById('tchSearchStudent').value.trim().toLowerCase();
+
+    const filtered = teacherResultsCache.filter(r => {
+      const matchClass = cls === 'ALL' || r.class_name === cls;
+      const matchSearch = !search || r.student_name.toLowerCase().includes(search) || r.student_uid.toLowerCase().includes(search);
+      return matchClass && matchSearch;
+    });
+
+    document.getElementById('tchResultsBody').innerHTML = filtered.length
+      ? filtered.map(r => {
+          const pct = r.total_marks ? Math.round((r.score / r.total_marks) * 100) : 0;
+          return `<tr>
+            <td>${esc(r.student_name)}</td>
+            <td>${esc(r.student_uid)}</td>
+            <td>${esc(r.class_name)}</td>
+            <td>${esc(r.activity_title)} (${esc(r.activity_type)})</td>
+            <td>${r.score}/${r.total_marks}</td>
+            <td><strong>${pct}%</strong></td>
+          </tr>`;
+        }).join('')
+      : `<tr><td colspan="6">No performance records found for this filter.</td></tr>`;
+
+    // Group average by Class or Student
+    const groups = {};
+    filtered.forEach(r => {
+      const key = cls === 'ALL' ? r.class_name : r.student_name;
+      if (!groups[key]) groups[key] = { sumPct: 0, count: 0 };
+      groups[key].sumPct += r.total_marks ? (r.score / r.total_marks) * 100 : 0;
+      groups[key].count++;
+    });
+
+    const labels = Object.keys(groups);
+    const values = labels.map(k => Math.round(groups[k].sumPct / groups[k].count));
+
+    if (teacherChartInstance) teacherChartInstance.destroy();
+    const ctx = document.getElementById('teacherChart').getContext('2d');
+    teacherChartInstance = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [{ label: 'Average Score (%)', data: values, backgroundColor: '#16a34a', borderRadius: 6 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } }
+    });
+  }
+
+  // ================= OWNER FUNCTIONS =================
+  function switchOwnTab(tabId, btn) {
+    ['own-analytics', 'own-teachers', 'own-content', 'own-quizzes'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    document.getElementById(tabId).classList.remove('hidden');
+    btn.parentElement.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    if (tabId === 'own-analytics') renderOwnerAnalytics();
+  }
+
+  async function loadOwnerData() {
+    const { data: res } = await sb.from('results').select('*');
+    ownerResultsCache = res || [];
+
+    const states = [...new Set(ownerResultsCache.map(r => r.state).filter(Boolean))];
+    const stateSel = document.getElementById('ownFilterState');
+    stateSel.innerHTML = `<option value="ALL">All States</option>` + states.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+
+    renderOwnerAnalytics();
+    loadOwnerTeachers();
+    loadOwnerLessons();
+    loadOwnerQuizzes();
+  }
+
+  function renderOwnerAnalytics() {
+    const groupBy = document.getElementById('ownGroupBy').value;
+    const stateFilter = document.getElementById('ownFilterState').value;
+    const list = stateFilter === 'ALL' ? ownerResultsCache : ownerResultsCache.filter(r => r.state === stateFilter);
+
+    const groups = {};
+    list.forEach(r => {
+      const key = r[groupBy] || 'Unspecified';
+      if (!groups[key]) groups[key] = { sumPct: 0, count: 0 };
+      groups[key].sumPct += r.total_marks ? (r.score / r.total_marks) * 100 : 0;
+      groups[key].count++;
+    });
+
+    const labels = Object.keys(groups);
+    const values = labels.map(k => Math.round(groups[k].sumPct / groups[k].count));
+
+    document.getElementById('ownAnalyticsBody').innerHTML = labels.length
+      ? labels.map((k, i) => `<tr><td><strong>${esc(k)}</strong></td><td>${groups[k].count}</td><td>${values[i]}%</td></tr>`).join('')
+      : `<tr><td colspan="3">No student activity recorded yet.</td></tr>`;
+
+    if (ownerChartInstance) ownerChartInstance.destroy();
+    const ctx = document.getElementById('ownerChart').getContext('2d');
+    ownerChartInstance = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [{ label: 'Average Student Performance (%)', data: values, backgroundColor: '#2563eb', borderRadius: 6 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } }
+    });
+  }
+
+  function autoGenTeacherUid() {
+    document.getElementById('tUid').value = 'TCH-' + Math.floor(1000 + Math.random() * 9000);
+  }
+
+  async function addTeacher() {
+    const payload = {
+      state: document.getElementById('tState').value.trim(),
+      district: document.getElementById('tDistrict').value.trim(),
+      mandal: document.getElementById('tMandal').value.trim(),
+      school_name: document.getElementById('tSchool').value.trim(),
+      teacher_name: document.getElementById('tName').value.trim(),
+      teacher_uid: document.getElementById('tUid').value.trim(),
+      password: document.getElementById('tPass').value.trim()
+    };
+    if (Object.values(payload).some(v => !v)) {
+      showToast('Please fill all teacher fields.');
+      return;
+    }
+    const { error } = await sb.from('teachers').insert([payload]);
+    if (error) {
+      showToast('Error: ' + error.message);
+      return;
+    }
+    ['tName', 'tUid', 'tPass'].forEach(id => document.getElementById(id).value = '');
+    showToast('Teacher added successfully!');
+    loadOwnerTeachers();
+  }
+
+  async function loadOwnerTeachers() {
+    const { data } = await sb.from('teachers').select('*').order('created_at', { ascending: false });
+    document.getElementById('ownTeachersBody').innerHTML = (data || []).length
+      ? data.map(t => `<tr>
+          <td>${esc(t.state)} / ${esc(t.district)} / ${esc(t.mandal)}</td>
+          <td>${esc(t.school_name)}</td>
+          <td><strong>${esc(t.teacher_name)}</strong></td>
+          <td><code>${esc(t.teacher_uid)}</code></td>
+          <td><code>${esc(t.password)}</code></td>
+          <td><button class="btn btn-danger" onclick="deleteTeacher(${t.id})">Delete</button></td>
+        </tr>`).join('')
+      : `<tr><td colspan="6">No teachers added yet.</td></tr>`;
+  }
+
+  async function deleteTeacher(id) {
+    if (!confirm('Delete this teacher and their school student records?')) return;
+    await sb.from('teachers').delete().eq('id', id);
+    loadOwnerTeachers();
+  }
+
+  async function addLesson() {
+    const payload = {
+      title: document.getElementById('lTitle').value.trim(),
+      class_name: document.getElementById('lClass').value,
+      material_type: document.getElementById('lType').value,
+      hindi_text: document.getElementById('lHindiText').value.trim(),
+      meaning_helper: document.getElementById('lMeaning').value.trim(),
+      file_url: document.getElementById('lFileUrl').value.trim(),
+      html_content: document.getElementById('lHtml').value.trim()
+    };
+    if (!payload.title) { showToast('Enter a lesson title.'); return; }
+    const { error } = await sb.from('lessons').insert([payload]);
+    if (error) { showToast('Error: ' + error.message); return; }
+    ['lTitle', 'lHindiText', 'lMeaning', 'lFileUrl', 'lHtml'].forEach(id => document.getElementById(id).value = '');
+    showToast('Lesson / Material published!');
+    loadOwnerLessons();
+  }
+
+  async function loadOwnerLessons() {
+    const { data } = await sb.from('lessons').select('*').order('created_at', { ascending: false });
+    document.getElementById('ownLessonsBody').innerHTML = (data || []).map(l => `
+      <tr>
+        <td>${esc(l.class_name)}</td>
+        <td><strong>${esc(l.title)}</strong></td>
+        <td>${esc(l.material_type)}</td>
+        <td><button class="btn btn-danger" onclick="deleteLesson(${l.id})">Delete</button></td>
+      </tr>
+    `).join('');
+  }
+
+  async function deleteLesson(id) {
+    if (!confirm('Delete this lesson?')) return;
+    await sb.from('lessons').delete().eq('id', id);
+    loadOwnerLessons();
+  }
+
+  async function createQuiz() {
+    const title = document.getElementById('qTitle').value.trim();
+    const className = document.getElementById('qClass').value;
+    const raw = document.getElementById('qBulkText').value.trim();
+    if (!title || !raw) { showToast('Enter quiz title and questions.'); return; }
+
+    const letterMap = { A: 0, B: 1, C: 2, D: 3 };
+    const questions = raw.split('\n').map(line => line.trim()).filter(Boolean).map(line => {
+      const parts = line.split('|').map(p => p.trim());
+      if (parts.length < 6) return null;
+      const ansIdx = letterMap[parts[5].toUpperCase()];
+      if (ansIdx === undefined) return null;
+      return { q: parts[0], options: [parts[1], parts[2], parts[3], parts[4]], answer: ansIdx };
+    }).filter(Boolean);
+
+    if (!questions.length) {
+      showToast('Check question format: Question | Opt A | Opt B | Opt C | Opt D | A');
+      return;
+    }
+
+    const { error } = await sb.from('quizzes').insert([{ title, class_name: className, questions }]);
+    if (error) { showToast('Error: ' + error.message); return; }
+    document.getElementById('qTitle').value = '';
+    document.getElementById('qBulkText').value = '';
+    showToast(`Quiz published with ${questions.length} questions!`);
+    loadOwnerQuizzes();
+  }
+
+  async function loadOwnerQuizzes() {
+    const { data } = await sb.from('quizzes').select('*').order('created_at', { ascending: false });
+    document.getElementById('ownQuizzesBody').innerHTML = (data || []).map(q => `
+      <tr>
+        <td>${esc(q.class_name)}</td>
+        <td><strong>${esc(q.title)}</strong></td>
+        <td>${(q.questions || []).length}</td>
+        <td><button class="btn btn-danger" onclick="deleteQuiz(${q.id})">Delete</button></td>
+      </tr>
+    `).join('');
+  }
+
+  async function deleteQuiz(id) {
+    if (!confirm('Delete this quiz?')) return;
+    await sb.from('quizzes').delete().eq('id', id);
+    loadOwnerQuizzes();
+  }
+</script>
+</body>
+</html>
