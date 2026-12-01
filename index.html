@@ -126,9 +126,12 @@
       gap: 6px;
       transition: 0.15s;
     }
+    button.btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
     .btn-secondary { background: var(--secondary); color: #fff; }
+    .btn-ai { background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; }
+    .btn-ai:hover:not(:disabled) { opacity: 0.92; }
     .btn-accent { background: var(--accent); color: #fff; }
     .btn-danger { background: var(--danger); color: #fff; padding: 6px 10px; font-size: 0.8rem; }
     .btn-outline { background: #fff; border: 1px solid #cbd5e1; color: var(--text); }
@@ -214,6 +217,13 @@
       font-size: 0.83rem;
       color: #334155;
       margin-bottom: 12px;
+    }
+    .ai-box {
+      background: linear-gradient(135deg, #eff6ff, #f5f3ff);
+      border: 1px solid #c7d2fe;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
     }
     .reply-box {
       background: #f0fdf4;
@@ -626,10 +636,24 @@
       </div>
     </div>
 
-    <!-- Owner Add Study Content -->
+    <!-- Owner Add Study Content (With Gemini AI Generator) -->
     <div id="own-content" class="hidden">
       <div class="card">
         <h3 style="margin-bottom:12px;">Add Student Hindi Lesson / Study Material</h3>
+
+        <div class="ai-box">
+          <div style="font-weight:700; color:#3730a3; margin-bottom:6px;">✨ Generate Reading Lesson & Telugu/English Meaning with Gemini AI</div>
+          <div class="grid-2" style="align-items:end;">
+            <div>
+              <label>Topic / Chapter Name</label>
+              <input id="aiLessonTopic" class="hindi" placeholder="e.g. हमारा देश भारत or पाठ 2: ईमानदारी का फल" style="margin-bottom:0;" />
+            </div>
+            <div>
+              <button type="button" id="btnAiLesson" class="btn btn-ai" style="width:100%;" onclick="generateLessonWithAI()">✨ Generate Reading Passage & Meaning</button>
+            </div>
+          </div>
+        </div>
+
         <div class="grid-3">
           <div><label>Lesson Title</label><input id="lTitle" placeholder="e.g. पाठ 1: हमारे त्योहार" /></div>
           <div>
@@ -681,10 +705,33 @@
       </div>
     </div>
 
-    <!-- Owner Create Quizzes -->
+    <!-- Owner Create Quizzes (With Gemini AI Generator) -->
     <div id="own-quizzes" class="hidden">
       <div class="card">
         <h3 style="margin-bottom:10px;">Create New Quiz / Test</h3>
+
+        <div class="ai-box">
+          <div style="font-weight:700; color:#3730a3; margin-bottom:6px;">✨ Generate Quiz Questions Automatically with Gemini AI</div>
+          <div class="grid-3" style="align-items:end;">
+            <div>
+              <label>Topic / Grammar / Chapter</label>
+              <input id="aiQuizTopic" class="hindi" placeholder="e.g. संज्ञा के भेद or विलोम शब्द" style="margin-bottom:0;" />
+            </div>
+            <div>
+              <label>Number of Questions</label>
+              <select id="aiQuizCount" style="margin-bottom:0;">
+                <option value="5">5 Questions</option>
+                <option value="10" selected>10 Questions</option>
+                <option value="15">15 Questions</option>
+                <option value="20">20 Questions</option>
+              </select>
+            </div>
+            <div>
+              <button type="button" id="btnAiQuiz" class="btn btn-ai" style="width:100%;" onclick="generateQuizWithAI()">✨ Generate Questions with AI</button>
+            </div>
+          </div>
+        </div>
+
         <div class="grid-2">
           <div><label>Quiz Title</label><input id="qTitle" placeholder="e.g. Hindi Varnamala Test 1" /></div>
           <div>
@@ -698,10 +745,10 @@
           </div>
         </div>
         <p style="font-size:0.84rem; color:var(--muted); margin-bottom:8px;">
-          Paste one question per line using this exact format:<br>
+          Paste or review one question per line using this exact format:<br>
           <strong>Question | Option A | Option B | Option C | Option D | Correct Letter (A, B, C, or D)</strong>
         </p>
-        <textarea id="qBulkText" rows="6" class="hindi" placeholder="'कमल' का अर्थ क्या है? | Lotus | Rose | Sunflower | Lily | A&#10;हिंदी वर्णमाला में कितने स्वर हैं? | 10 | 11 | 13 | 15 | B"></textarea>
+        <textarea id="qBulkText" rows="7" class="hindi" placeholder="'कमल' का अर्थ क्या है? | Lotus | Rose | Sunflower | Lily | A&#10;हिंदी वर्णमाला में कितने स्वर हैं? | 10 | 11 | 13 | 15 | B"></textarea>
         <button class="btn btn-primary" onclick="createQuiz()">Publish Quiz</button>
       </div>
 
@@ -844,6 +891,106 @@
     ['studentView', 'teacherView', 'ownerView', 'userHeaderInfo'].forEach(id => document.getElementById(id).classList.add('hidden'));
     document.getElementById('loginView').classList.remove('hidden');
     document.getElementById('loginPassword').value = '';
+  }
+
+  // ================= GEMINI AI HELPERS (OWNER) =================
+  async function callGeminiBackend(payload) {
+    const res = await fetch('/api/ai', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || 'AI service error');
+    }
+    return data.result;
+  }
+
+  async function generateQuizWithAI() {
+    const topic = document.getElementById('aiQuizTopic').value.trim();
+    const count = document.getElementById('aiQuizCount').value;
+    const className = document.getElementById('qClass').value;
+
+    if (!topic) {
+      showToast('Enter a Hindi topic or chapter name first.');
+      return;
+    }
+
+    const btn = document.getElementById('btnAiQuiz');
+    const origText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = '⏳ Generating Questions...';
+
+    try {
+      const rawText = await callGeminiBackend({
+        action: 'generate_quiz',
+        topic,
+        className,
+        count
+      });
+      const cleaned = rawText
+        .replace(/```[a-z]*\n?/gi, '')
+        .replace(/```/g, '')
+        .split('\n')
+        .map(l => l.replace(/^\d+[\).\-\s]+/, '').trim())
+        .filter(l => l.split('|').length >= 6)
+        .join('\n');
+
+      if (!cleaned) {
+        throw new Error('Could not parse generated questions. Please try again.');
+      }
+
+      document.getElementById('qBulkText').value = cleaned;
+      if (!document.getElementById('qTitle').value.trim()) {
+        document.getElementById('qTitle').value = topic;
+      }
+      showToast('Questions generated! Review them below and click Publish Quiz.');
+    } catch (err) {
+      showToast('AI Error: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = origText;
+    }
+  }
+
+  async function generateLessonWithAI() {
+    const topic = document.getElementById('aiLessonTopic').value.trim();
+    const className = document.getElementById('lClass').value;
+
+    if (!topic) {
+      showToast('Enter a lesson topic first.');
+      return;
+    }
+
+    const btn = document.getElementById('btnAiLesson');
+    const origText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = '⏳ Generating Lesson...';
+
+    try {
+      const rawText = await callGeminiBackend({
+        action: 'generate_lesson',
+        topic,
+        className
+      });
+      const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) {
+        throw new Error('Invalid AI format received. Please try again.');
+      }
+      const parsed = JSON.parse(jsonMatch[0]);
+
+      document.getElementById('lTitle').value = parsed.title || topic;
+      document.getElementById('lType').value = 'Reading & Pronunciation';
+      document.getElementById('lHindiText').value = parsed.hindi_text || '';
+      document.getElementById('lMeaning').value = parsed.meaning_helper || '';
+      showToast('Lesson generated! Review below and click Publish Lesson / Material.');
+    } catch (err) {
+      showToast('AI Error: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = origText;
+    }
   }
 
   // ================= HINDI SPEECH (READING & PRONUNCIATION) =================
@@ -1232,7 +1379,6 @@
     if (item && item.html_content) openHtmlViewer(item.title, item.html_content);
   }
 
-  // Teacher Queries & Requests to Owner
   async function submitTeacherQuery() {
     const subject = document.getElementById('tqSubject').value.trim();
     const message = document.getElementById('tqMessage').value.trim();
@@ -1496,7 +1642,6 @@
     });
   }
 
-  // Owner View & Reply to Teacher Queries
   async function loadOwnerQueries() {
     const { data } = await sb.from('teacher_queries').select('*').order('created_at', { ascending: false });
     ownerQueriesCache = data || [];
