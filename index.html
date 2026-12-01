@@ -143,6 +143,7 @@
       color: #166534;
     }
     .badge-blue { background: #dbeafe; color: #1e40af; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
     .count-pill {
       display: inline-block;
       background: #ef4444;
@@ -213,6 +214,14 @@
       font-size: 0.83rem;
       color: #334155;
       margin-bottom: 12px;
+    }
+    .reply-box {
+      background: #f0fdf4;
+      border-left: 4px solid var(--primary);
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-top: 10px;
+      font-size: 0.9rem;
     }
   </style>
 </head>
@@ -305,8 +314,10 @@
       <button class="sub-tab active" onclick="switchTchTab('tch-students', this)">👨‍🎓 Manage Students (Bulk Add & PW)</button>
       <button class="sub-tab" onclick="switchTchTab('tch-reports', this)">📈 School Performance Reports</button>
       <button class="sub-tab" onclick="switchTchTab('tch-resources', this)">📥 Resources from Owner <span id="tchResBadge" class="count-pill hidden">0</span></button>
+      <button class="sub-tab" onclick="switchTchTab('tch-queries', this)">🙋 Queries & Requests <span id="tchQueryReplyBadge" class="count-pill hidden">0</span></button>
     </div>
 
+    <!-- Teacher Manage Students -->
     <div id="tch-students">
       <div class="card">
         <h3 style="margin-bottom:10px;">Add Students in Bulk</h3>
@@ -350,6 +361,7 @@
       </div>
     </div>
 
+    <!-- Teacher Reports -->
     <div id="tch-reports" class="hidden card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
         <h3>School Student Performance</h3>
@@ -374,8 +386,54 @@
       </div>
     </div>
 
+    <!-- Teacher Resources Sent by Owner -->
     <div id="tch-resources" class="hidden">
       <div id="teacherResourcesList"></div>
+    </div>
+
+    <!-- Teacher Queries & Requests to Owner -->
+    <div id="tch-queries" class="hidden">
+      <div class="card">
+        <h3 style="margin-bottom:6px;">🙋 Raise a Query or Request Content from Owner</h3>
+        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">
+          Need a quiz on a specific chapter, reading passage, PDF material, or technical help? Send your request directly to the Owner.
+        </p>
+
+        <div class="grid-3">
+          <div>
+            <label>Request Type</label>
+            <select id="tqCategory">
+              <option>Request Quiz / Study Material</option>
+              <option>Syllabus / Lesson Doubt</option>
+              <option>Student / Login Issue</option>
+              <option>General Feedback / Suggestion</option>
+            </select>
+          </div>
+          <div>
+            <label>Related Class (Optional)</label>
+            <select id="tqClass">
+              <option value="General">General / All Classes</option>
+              <option>Class 1</option><option>Class 2</option><option>Class 3</option>
+              <option>Class 4</option><option>Class 5</option><option>Class 6</option>
+              <option>Class 7</option><option>Class 8</option><option>Class 9</option><option>Class 10</option>
+            </select>
+          </div>
+          <div>
+            <label>Subject / Topic Title</label>
+            <input id="tqSubject" placeholder="e.g. Need Class 8 Sandhi Quiz" />
+          </div>
+        </div>
+
+        <label>Details of Your Query or Request</label>
+        <textarea id="tqMessage" class="hindi" rows="3" placeholder="Write your question, chapter name, or request details clearly..."></textarea>
+
+        <button type="button" class="btn btn-primary" onclick="submitTeacherQuery()">📤 Submit Request to Owner</button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:12px;">My Submitted Queries & Owner Replies</h3>
+        <div id="teacherQueriesList"></div>
+      </div>
     </div>
   </div>
 
@@ -383,13 +441,14 @@
   <div id="ownerView" class="hidden">
     <div class="card">
       <h2>🛡️ Owner Control Panel</h2>
-      <p style="color:var(--muted); font-size:0.86rem;">Manage content, quizzes, bulk teachers across mandals, teacher resources, and statewide graphical analytics.</p>
+      <p style="color:var(--muted); font-size:0.86rem;">Manage content, quizzes, bulk teachers across mandals, teacher queries, and statewide graphical analytics.</p>
     </div>
 
     <div class="sub-tabs">
       <button class="sub-tab active" onclick="switchOwnTab('own-analytics', this)">📊 Graphical Performance</button>
       <button class="sub-tab" onclick="switchOwnTab('own-teachers', this)">👩‍🏫 Add / Bulk Upload Teachers</button>
       <button class="sub-tab" onclick="switchOwnTab('own-teacher-share', this)">📨 Send Data to Teachers</button>
+      <button class="sub-tab" onclick="switchOwnTab('own-queries', this)">🙋 Teacher Queries <span id="ownPendingQueryBadge" class="count-pill hidden">0</span></button>
       <button class="sub-tab" onclick="switchOwnTab('own-content', this)">📚 Student Study Material</button>
       <button class="sub-tab" onclick="switchOwnTab('own-quizzes', this)">❓ Create Quizzes</button>
     </div>
@@ -423,7 +482,6 @@
 
     <!-- Owner Manage Teachers (Bulk CSV / Sheets + Single Add) -->
     <div id="own-teachers" class="hidden">
-      <!-- BULK UPLOAD CARD -->
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
           <h3>📥 Bulk Upload Teachers (CSV or Google Sheets)</h3>
@@ -445,7 +503,6 @@
         <button type="button" class="btn btn-primary" onclick="bulkAddTeachers()">⚡ Generate Mandal-Wise IDs & Save Teachers</button>
       </div>
 
-      <!-- SINGLE TEACHER ADD CARD -->
       <div class="card">
         <h3 style="margin-bottom:12px;">Add Single Teacher</h3>
         <div class="grid-3">
@@ -466,7 +523,6 @@
         <button class="btn btn-primary" onclick="addTeacher()">Save Teacher</button>
       </div>
 
-      <!-- REGISTERED TEACHERS LIST -->
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
           <h3>Registered Teachers (<span id="ownTeacherCount">0</span>)</h3>
@@ -549,6 +605,24 @@
             <tbody id="ownTeacherResourcesBody"></tbody>
           </table>
         </div>
+      </div>
+    </div>
+
+    <!-- Owner View & Reply to Teacher Queries -->
+    <div id="own-queries" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <div>
+            <h3>🙋 Teacher Queries & Content Requests</h3>
+            <p style="font-size:0.84rem; color:var(--muted);">Review requests from teachers across schools and reply directly to their login.</p>
+          </div>
+          <select id="ownQueryFilter" onchange="renderOwnerQueries()" style="margin:0; width:auto;">
+            <option value="ALL">All Queries</option>
+            <option value="Pending">Pending Only</option>
+            <option value="Resolved">Resolved Only</option>
+          </select>
+        </div>
+        <div id="ownerQueriesList"></div>
       </div>
     </div>
 
@@ -676,6 +750,7 @@
   let teacherResourcesCache = [];
   let ownerTeachersCache = [];
   let ownerResultsCache = [];
+  let ownerQueriesCache = [];
   let ownerChartInstance = null;
   let teacherChartInstance = null;
 
@@ -1062,11 +1137,12 @@
 
   // ================= TEACHER FUNCTIONS =================
   function switchTchTab(tabId, btn) {
-    ['tch-students', 'tch-reports', 'tch-resources'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    ['tch-students', 'tch-reports', 'tch-resources', 'tch-queries'].forEach(id => document.getElementById(id).classList.add('hidden'));
     document.getElementById(tabId).classList.remove('hidden');
     btn.parentElement.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     if (tabId === 'tch-reports') renderTeacherReports();
+    if (tabId === 'tch-queries') loadTeacherQueries();
   }
 
   async function loadTeacherData() {
@@ -1078,6 +1154,7 @@
     teacherResultsCache = res || [];
 
     await loadTeacherResources();
+    await loadTeacherQueries();
   }
 
   async function loadTeacherResources() {
@@ -1153,6 +1230,81 @@
   function openTeacherHtml(id) {
     const item = teacherResourcesCache.find(r => r.id === id);
     if (item && item.html_content) openHtmlViewer(item.title, item.html_content);
+  }
+
+  // Teacher Queries & Requests to Owner
+  async function submitTeacherQuery() {
+    const subject = document.getElementById('tqSubject').value.trim();
+    const message = document.getElementById('tqMessage').value.trim();
+    if (!subject || !message) {
+      showToast('Please enter both Subject and Details for your request.');
+      return;
+    }
+
+    const payload = {
+      teacher_uid: currentUser.teacher_uid,
+      teacher_name: currentUser.teacher_name,
+      school_name: currentUser.school_name,
+      mandal: currentUser.mandal,
+      district: currentUser.district,
+      state: currentUser.state,
+      category: document.getElementById('tqCategory').value,
+      class_name: document.getElementById('tqClass').value,
+      subject,
+      message,
+      status: 'Pending'
+    };
+
+    const { error } = await sb.from('teacher_queries').insert([payload]);
+    if (error) {
+      showToast('Error sending request: ' + error.message);
+      return;
+    }
+
+    document.getElementById('tqSubject').value = '';
+    document.getElementById('tqMessage').value = '';
+    showToast('Request sent to Owner! You will see the reply here once answered.');
+    await loadTeacherQueries();
+  }
+
+  async function loadTeacherQueries() {
+    const { data } = await sb.from('teacher_queries').select('*').eq('teacher_uid', currentUser.teacher_uid).order('created_at', { ascending: false });
+    const list = data || [];
+    const resolvedCount = list.filter(q => q.status === 'Resolved').length;
+
+    const badge = document.getElementById('tchQueryReplyBadge');
+    if (resolvedCount > 0) {
+      badge.textContent = resolvedCount;
+      badge.style.background = '#16a34a';
+      badge.classList.remove('hidden');
+    } else {
+      badge.classList.add('hidden');
+    }
+
+    const container = document.getElementById('teacherQueriesList');
+    if (!list.length) {
+      container.innerHTML = `<p style="color:var(--muted);">You have not raised any queries or requests yet.</p>`;
+      return;
+    }
+
+    container.innerHTML = list.map(q => `
+      <div style="border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:12px; background:#fff;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <div>
+            <strong>${esc(q.subject)}</strong>
+            <div style="font-size:0.78rem; color:var(--muted);">${new Date(q.created_at).toLocaleDateString()} • ${esc(q.category)} (${esc(q.class_name || 'General')})</div>
+          </div>
+          <span class="badge ${q.status === 'Resolved' ? '' : 'badge-amber'}">${q.status === 'Resolved' ? '✅ Answered by Owner' : '⏳ Pending'}</span>
+        </div>
+        <p class="hindi" style="font-size:0.92rem; color:#334155; white-space:pre-wrap;">${esc(q.message)}</p>
+        ${q.owner_reply ? `
+          <div class="reply-box hindi">
+            <strong>🛡️ Owner Reply:</strong><br>
+            <span style="white-space:pre-wrap;">${esc(q.owner_reply)}</span>
+          </div>
+        ` : ''}
+      </div>
+    `).join('');
   }
 
   async function bulkAddStudents() {
@@ -1288,11 +1440,12 @@
 
   // ================= OWNER FUNCTIONS =================
   function switchOwnTab(tabId, btn) {
-    ['own-analytics', 'own-teachers', 'own-teacher-share', 'own-content', 'own-quizzes'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    ['own-analytics', 'own-teachers', 'own-teacher-share', 'own-queries', 'own-content', 'own-quizzes'].forEach(id => document.getElementById(id).classList.add('hidden'));
     document.getElementById(tabId).classList.remove('hidden');
     btn.parentElement.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     if (tabId === 'own-analytics') renderOwnerAnalytics();
+    if (tabId === 'own-queries') loadOwnerQueries();
   }
 
   async function loadOwnerData() {
@@ -1306,6 +1459,7 @@
     renderOwnerAnalytics();
     await loadOwnerTeachers();
     loadOwnerTeacherResources();
+    await loadOwnerQueries();
     loadOwnerLessons();
     loadOwnerQuizzes();
   }
@@ -1340,6 +1494,88 @@
       },
       options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } }
     });
+  }
+
+  // Owner View & Reply to Teacher Queries
+  async function loadOwnerQueries() {
+    const { data } = await sb.from('teacher_queries').select('*').order('created_at', { ascending: false });
+    ownerQueriesCache = data || [];
+    const pendingCount = ownerQueriesCache.filter(q => q.status === 'Pending').length;
+
+    const badge = document.getElementById('ownPendingQueryBadge');
+    if (pendingCount > 0) {
+      badge.textContent = pendingCount;
+      badge.classList.remove('hidden');
+    } else {
+      badge.classList.add('hidden');
+    }
+
+    renderOwnerQueries();
+  }
+
+  function renderOwnerQueries() {
+    const filter = document.getElementById('ownQueryFilter').value;
+    const list = filter === 'ALL' ? ownerQueriesCache : ownerQueriesCache.filter(q => q.status === filter);
+    const container = document.getElementById('ownerQueriesList');
+
+    if (!list.length) {
+      container.innerHTML = `<p style="color:var(--muted);">No teacher queries found for this filter.</p>`;
+      return;
+    }
+
+    container.innerHTML = list.map(q => `
+      <div style="border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:14px; background:#f8fafc;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <div>
+            <h4 style="margin-bottom:2px;">${esc(q.subject)}</h4>
+            <div style="font-size:0.8rem; color:var(--muted);">
+              From: <strong>${esc(q.teacher_name)}</strong> (<code>${esc(q.teacher_uid)}</code>) • ${esc(q.school_name)}, ${esc(q.mandal)}, ${esc(q.district)}, ${esc(q.state)}
+            </div>
+            <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">
+              ${new Date(q.created_at).toLocaleDateString()} • ${esc(q.category)} • Class: ${esc(q.class_name || 'General')}
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span class="badge ${q.status === 'Resolved' ? '' : 'badge-amber'}">${esc(q.status)}</span>
+            <button class="btn btn-danger" onclick="deleteTeacherQuery(${q.id})">Delete</button>
+          </div>
+        </div>
+
+        <div class="hindi" style="background:#fff; border:1px solid var(--border); border-radius:8px; padding:10px 12px; margin-bottom:10px; white-space:pre-wrap; font-size:0.92rem;">${esc(q.message)}</div>
+
+        <label style="font-size:0.8rem;">Your Reply to Teacher:</label>
+        <textarea id="reply-input-${q.id}" class="hindi" rows="2" placeholder="Write your answer or confirm that the requested quiz/material has been published...">${esc(q.owner_reply || '')}</textarea>
+        <button type="button" class="btn btn-primary" onclick="replyToTeacherQuery(${q.id})">✅ Send Reply & Mark Resolved</button>
+      </div>
+    `).join('');
+  }
+
+  async function replyToTeacherQuery(id) {
+    const replyText = document.getElementById('reply-input-' + id).value.trim();
+    if (!replyText) {
+      showToast('Please write a reply before sending.');
+      return;
+    }
+
+    const { error } = await sb.from('teacher_queries').update({
+      owner_reply: replyText,
+      status: 'Resolved',
+      replied_at: new Date().toISOString()
+    }).eq('id', id);
+
+    if (error) {
+      showToast('Error saving reply: ' + error.message);
+      return;
+    }
+
+    showToast('Reply sent and query marked as Resolved!');
+    await loadOwnerQueries();
+  }
+
+  async function deleteTeacherQuery(id) {
+    if (!confirm('Delete this teacher query?')) return;
+    await sb.from('teacher_queries').delete().eq('id', id);
+    await loadOwnerQueries();
   }
 
   // ====== MANDAL-WISE UID & BULK TEACHER UPLOAD ======
@@ -1443,7 +1679,7 @@
     lines.forEach((line, idx) => {
       const cols = parseDelimitedLine(line);
       if (idx === 0 && cols[0] && cols[0].toLowerCase() === 'state' && cols[2] && cols[2].toLowerCase().includes('mandal')) {
-        return; // skip header row
+        return;
       }
       if (cols.length < 5 || !cols[0] || !cols[1] || !cols[2] || !cols[3] || !cols[4]) {
         skipped++;
