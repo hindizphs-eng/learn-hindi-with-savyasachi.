@@ -142,6 +142,19 @@
       background: #dcfce7;
       color: #166534;
     }
+    .badge-blue {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+    .count-pill {
+      display: inline-block;
+      background: #ef4444;
+      color: #fff;
+      font-size: 0.72rem;
+      padding: 1px 7px;
+      border-radius: 999px;
+      margin-left: 4px;
+    }
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
     th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
@@ -288,6 +301,7 @@
     <div class="sub-tabs">
       <button class="sub-tab active" onclick="switchTchTab('tch-students', this)">👨‍🎓 Manage Students (Bulk Add & PW)</button>
       <button class="sub-tab" onclick="switchTchTab('tch-reports', this)">📈 School Performance Reports</button>
+      <button class="sub-tab" onclick="switchTchTab('tch-resources', this)">📥 Resources from Owner <span id="tchResBadge" class="count-pill hidden">0</span></button>
     </div>
 
     <!-- Manage Students -->
@@ -358,19 +372,25 @@
         </table>
       </div>
     </div>
+
+    <!-- Teacher Resources Sent by Owner -->
+    <div id="tch-resources" class="hidden">
+      <div id="teacherResourcesList"></div>
+    </div>
   </div>
 
   <!-- ================= OWNER DASHBOARD ================= -->
   <div id="ownerView" class="hidden">
     <div class="card">
       <h2>🛡️ Owner Control Panel</h2>
-      <p style="color:var(--muted); font-size:0.86rem;">Manage content, quizzes, teachers across states, and statewide graphical analytics.</p>
+      <p style="color:var(--muted); font-size:0.86rem;">Manage content, quizzes, teachers across states, teacher resources, and statewide graphical analytics.</p>
     </div>
 
     <div class="sub-tabs">
       <button class="sub-tab active" onclick="switchOwnTab('own-analytics', this)">📊 Graphical Performance</button>
       <button class="sub-tab" onclick="switchOwnTab('own-teachers', this)">👩‍🏫 Add / Delete Teachers</button>
-      <button class="sub-tab" onclick="switchOwnTab('own-content', this)">📚 Add Study Material & Reading</button>
+      <button class="sub-tab" onclick="switchOwnTab('own-teacher-share', this)">📨 Send Data to Teachers</button>
+      <button class="sub-tab" onclick="switchOwnTab('own-content', this)">📚 Student Study Material</button>
       <button class="sub-tab" onclick="switchOwnTab('own-quizzes', this)">❓ Create Quizzes</button>
     </div>
 
@@ -434,10 +454,76 @@
       </div>
     </div>
 
+    <!-- Owner Send Data / Resources to Teachers -->
+    <div id="own-teacher-share" class="hidden">
+      <div class="card">
+        <h3 style="margin-bottom:6px;">Send Circular, Answer Key, File or Classroom Tool to Teachers</h3>
+        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">
+          Shared items appear inside the teacher's login under <strong>Resources from Owner</strong> (hidden from students).
+        </p>
+
+        <div class="grid-2">
+          <div>
+            <label>Title</label>
+            <input id="trTitle" placeholder="e.g. Class 7 Sangya Answer Key & Teaching Guide" />
+          </div>
+          <div>
+            <label>Resource Type</label>
+            <select id="trType">
+              <option>Notice / Circular</option>
+              <option>Answer Key / Lesson Plan</option>
+              <option>PDF / Word / PPT Document</option>
+              <option>Image / Poster (JPG / PNG)</option>
+              <option>Interactive Classroom HTML</option>
+              <option>External Video / Portal Link</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label>Send To (Target Audience)</label>
+            <select id="trScope" onchange="toggleTargetValueBox()">
+              <option value="ALL">All Teachers</option>
+              <option value="STATE">Specific State</option>
+              <option value="DISTRICT">Specific District</option>
+              <option value="MANDAL">Specific Mandal</option>
+              <option value="TEACHER">Specific Teacher (by UID)</option>
+            </select>
+          </div>
+          <div id="trTargetValueWrap" class="hidden">
+            <label id="trTargetLabel">Enter State / District / Mandal / Teacher UID</label>
+            <input id="trTargetValue" placeholder="e.g. Telangana or TCH-101" />
+          </div>
+        </div>
+
+        <label>Message / Instructions / Notes for Teachers</label>
+        <textarea id="trMessage" class="hindi" rows="3" placeholder="Write instructions, exam dates, syllabus notes, or key points for teachers..."></textarea>
+
+        <label>Google Drive / File Link (Optional — PDF, Word, PPT, JPG, PNG, Audio/Video)</label>
+        <input id="trFileUrl" placeholder="Paste Google Drive share link or web URL" />
+
+        <label>Custom HTML Code (Optional — classroom activity, timetable, or projector tool)</label>
+        <textarea id="trHtml" rows="3" placeholder="<div>Optional interactive HTML for teachers...</div>"></textarea>
+
+        <button class="btn btn-primary" onclick="sendResourceToTeachers()">📨 Send to Teachers</button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:12px;">Sent Items to Teachers</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Title</th><th>Type</th><th>Sent To</th><th>Action</th></tr></thead>
+            <tbody id="ownTeacherResourcesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
     <!-- Owner Add Study Content -->
     <div id="own-content" class="hidden">
       <div class="card">
-        <h3 style="margin-bottom:12px;">Add Hindi Lesson / Study Material</h3>
+        <h3 style="margin-bottom:12px;">Add Student Hindi Lesson / Study Material</h3>
         <div class="grid-3">
           <div><label>Lesson Title</label><input id="lTitle" placeholder="e.g. पाठ 1: हमारे त्योहार" /></div>
           <div>
@@ -479,7 +565,7 @@
       </div>
 
       <div class="card">
-        <h3 style="margin-bottom:12px;">Published Materials</h3>
+        <h3 style="margin-bottom:12px;">Published Student Materials</h3>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Class</th><th>Title</th><th>Type</th><th>Action</th></tr></thead>
@@ -555,6 +641,7 @@
   let studentQuizzesCache = [];
   let teacherStudentsCache = [];
   let teacherResultsCache = [];
+  let teacherResourcesCache = [];
   let ownerResultsCache = [];
   let ownerChartInstance = null;
   let teacherChartInstance = null;
@@ -942,7 +1029,7 @@
 
   // ================= TEACHER FUNCTIONS =================
   function switchTchTab(tabId, btn) {
-    ['tch-students', 'tch-reports'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    ['tch-students', 'tch-reports', 'tch-resources'].forEach(id => document.getElementById(id).classList.add('hidden'));
     document.getElementById(tabId).classList.remove('hidden');
     btn.parentElement.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
@@ -956,6 +1043,83 @@
 
     const { data: res } = await sb.from('results').select('*').eq('school_name', currentUser.school_name).order('created_at', { ascending: false });
     teacherResultsCache = res || [];
+
+    await loadTeacherResources();
+  }
+
+  async function loadTeacherResources() {
+    const { data } = await sb.from('teacher_resources').select('*').order('created_at', { ascending: false });
+    const norm = v => (v || '').trim().toLowerCase();
+
+    teacherResourcesCache = (data || []).filter(item => {
+      if (item.target_scope === 'ALL') return true;
+      if (item.target_scope === 'STATE') return norm(item.target_value) === norm(currentUser.state);
+      if (item.target_scope === 'DISTRICT') return norm(item.target_value) === norm(currentUser.district);
+      if (item.target_scope === 'MANDAL') return norm(item.target_value) === norm(currentUser.mandal);
+      if (item.target_scope === 'TEACHER') return norm(item.target_value) === norm(currentUser.teacher_uid);
+      return false;
+    });
+
+    const badge = document.getElementById('tchResBadge');
+    if (teacherResourcesCache.length > 0) {
+      badge.textContent = teacherResourcesCache.length;
+      badge.classList.remove('hidden');
+    } else {
+      badge.classList.add('hidden');
+    }
+
+    const container = document.getElementById('teacherResourcesList');
+    if (!teacherResourcesCache.length) {
+      container.innerHTML = `<div class="card"><p>No circulars, answer keys, or materials sent by the Owner yet.</p></div>`;
+      return;
+    }
+
+    container.innerHTML = teacherResourcesCache.map(item => {
+      const scopeLabel = item.target_scope === 'ALL'
+        ? 'All Teachers'
+        : `${item.target_scope}: ${item.target_value}`;
+      return `
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <div>
+              <h3 style="margin-bottom:4px;">${esc(item.title)}</h3>
+              <span style="font-size:0.78rem; color:var(--muted);">Sent on ${new Date(item.created_at).toLocaleDateString()}</span>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <span class="badge">${esc(item.resource_type)}</span>
+              <span class="badge badge-blue">${esc(scopeLabel)}</span>
+            </div>
+          </div>
+
+          ${item.message_text ? `
+            <div class="hindi" style="background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:12px; white-space:pre-wrap; font-size:0.93rem;">${esc(item.message_text)}</div>
+          ` : ''}
+
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            ${item.message_text ? `<button class="btn btn-outline" onclick="copyTeacherResourceText(${item.id})">📋 Copy Text</button>` : ''}
+            ${item.file_url ? `<button class="btn btn-secondary" onclick="openTeacherFile(${item.id})">📂 Open / Download File</button>` : ''}
+            ${item.html_content ? `<button class="btn btn-primary" onclick="openTeacherHtml(${item.id})">🧩 Open Interactive Material</button>` : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function copyTeacherResourceText(id) {
+    const item = teacherResourcesCache.find(r => r.id === id);
+    if (!item || !item.message_text) return;
+    navigator.clipboard.writeText(item.message_text);
+    showToast('Copied text! You can paste it in WhatsApp or documents.');
+  }
+
+  function openTeacherFile(id) {
+    const item = teacherResourcesCache.find(r => r.id === id);
+    if (item && item.file_url) openFileViewer(item.title, item.file_url);
+  }
+
+  function openTeacherHtml(id) {
+    const item = teacherResourcesCache.find(r => r.id === id);
+    if (item && item.html_content) openHtmlViewer(item.title, item.html_content);
   }
 
   async function bulkAddStudents() {
@@ -1091,7 +1255,7 @@
 
   // ================= OWNER FUNCTIONS =================
   function switchOwnTab(tabId, btn) {
-    ['own-analytics', 'own-teachers', 'own-content', 'own-quizzes'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    ['own-analytics', 'own-teachers', 'own-teacher-share', 'own-content', 'own-quizzes'].forEach(id => document.getElementById(id).classList.add('hidden'));
     document.getElementById(tabId).classList.remove('hidden');
     btn.parentElement.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
@@ -1108,6 +1272,7 @@
 
     renderOwnerAnalytics();
     loadOwnerTeachers();
+    loadOwnerTeacherResources();
     loadOwnerLessons();
     loadOwnerQuizzes();
   }
@@ -1190,6 +1355,83 @@
     if (!confirm('Delete this teacher and their school student records?')) return;
     await sb.from('teachers').delete().eq('id', id);
     loadOwnerTeachers();
+  }
+
+  // Owner -> Teacher Resource Sharing
+  function toggleTargetValueBox() {
+    const scope = document.getElementById('trScope').value;
+    const wrap = document.getElementById('trTargetValueWrap');
+    const label = document.getElementById('trTargetLabel');
+    const input = document.getElementById('trTargetValue');
+
+    if (scope === 'ALL') {
+      wrap.classList.add('hidden');
+      input.value = '';
+      return;
+    }
+    wrap.classList.remove('hidden');
+    const labels = {
+      STATE: ['Enter State Name', 'e.g. Telangana'],
+      DISTRICT: ['Enter District Name', 'e.g. Rangareddy'],
+      MANDAL: ['Enter Mandal Name', 'e.g. Yacharam'],
+      TEACHER: ['Enter Teacher Login UID', 'e.g. TCH-1042']
+    };
+    label.textContent = labels[scope][0];
+    input.placeholder = labels[scope][1];
+  }
+
+  async function sendResourceToTeachers() {
+    const scope = document.getElementById('trScope').value;
+    const targetVal = document.getElementById('trTargetValue').value.trim();
+    const payload = {
+      title: document.getElementById('trTitle').value.trim(),
+      resource_type: document.getElementById('trType').value,
+      target_scope: scope,
+      target_value: scope === 'ALL' ? null : targetVal,
+      message_text: document.getElementById('trMessage').value.trim(),
+      file_url: document.getElementById('trFileUrl').value.trim(),
+      html_content: document.getElementById('trHtml').value.trim()
+    };
+
+    if (!payload.title) {
+      showToast('Please enter a title.');
+      return;
+    }
+    if (scope !== 'ALL' && !targetVal) {
+      showToast('Please enter the target ' + scope.toLowerCase() + ' value.');
+      return;
+    }
+
+    const { error } = await sb.from('teacher_resources').insert([payload]);
+    if (error) {
+      showToast('Error: ' + error.message);
+      return;
+    }
+    ['trTitle', 'trTargetValue', 'trMessage', 'trFileUrl', 'trHtml'].forEach(id => document.getElementById(id).value = '');
+    showToast('Sent to teachers successfully!');
+    loadOwnerTeacherResources();
+  }
+
+  async function loadOwnerTeacherResources() {
+    const { data } = await sb.from('teacher_resources').select('*').order('created_at', { ascending: false });
+    document.getElementById('ownTeacherResourcesBody').innerHTML = (data || []).length
+      ? data.map(r => {
+          const targetLabel = r.target_scope === 'ALL' ? 'All Teachers' : `${r.target_scope}: ${r.target_value}`;
+          return `<tr>
+            <td>${new Date(r.created_at).toLocaleDateString()}</td>
+            <td><strong>${esc(r.title)}</strong></td>
+            <td>${esc(r.resource_type)}</td>
+            <td>${esc(targetLabel)}</td>
+            <td><button class="btn btn-danger" onclick="deleteTeacherResource(${r.id})">Delete</button></td>
+          </tr>`;
+        }).join('')
+      : `<tr><td colspan="5">No items sent to teachers yet.</td></tr>`;
+  }
+
+  async function deleteTeacherResource(id) {
+    if (!confirm('Delete this shared item?')) return;
+    await sb.from('teacher_resources').delete().eq('id', id);
+    loadOwnerTeacherResources();
   }
 
   async function addLesson() {
