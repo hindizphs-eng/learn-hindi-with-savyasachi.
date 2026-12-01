@@ -142,10 +142,7 @@
       background: #dcfce7;
       color: #166534;
     }
-    .badge-blue {
-      background: #dbeafe;
-      color: #1e40af;
-    }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
     .count-pill {
       display: inline-block;
       background: #ef4444;
@@ -208,6 +205,15 @@
       padding: 12px 18px; border-radius: 10px; font-size: 0.9rem; z-index: 2000;
       box-shadow: 0 4px 12px rgba(0,0,0,0.2);
     }
+    .info-banner {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.83rem;
+      color: #334155;
+      margin-bottom: 12px;
+    }
   </style>
 </head>
 <body>
@@ -268,18 +274,15 @@
       <button class="sub-tab" onclick="switchStuTab('stu-progress', this)">📊 My Performance</button>
     </div>
 
-    <!-- Student Lessons & Pronunciation -->
     <div id="stu-lessons">
       <div id="studentLessonsList"></div>
     </div>
 
-    <!-- Student Quizzes -->
     <div id="stu-quizzes" class="hidden">
       <div id="studentQuizzesList"></div>
       <div id="activeQuizCard" class="card hidden"></div>
     </div>
 
-    <!-- Student Performance -->
     <div id="stu-progress" class="hidden card">
       <h3 style="margin-bottom:12px;">My Activity & Test History</h3>
       <div class="table-wrap">
@@ -304,12 +307,11 @@
       <button class="sub-tab" onclick="switchTchTab('tch-resources', this)">📥 Resources from Owner <span id="tchResBadge" class="count-pill hidden">0</span></button>
     </div>
 
-    <!-- Manage Students -->
     <div id="tch-students">
       <div class="card">
         <h3 style="margin-bottom:10px;">Add Students in Bulk</h3>
         <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">
-          Enter one student name per line (you can copy-paste from Excel or a register). Unique Login IDs and Passwords will be created automatically.
+          Enter one student name per line (you can copy-paste from Excel or Google Sheets). Unique Login IDs and Passwords will be created automatically.
         </p>
         <div class="grid-2">
           <div>
@@ -348,7 +350,6 @@
       </div>
     </div>
 
-    <!-- Teacher Reports -->
     <div id="tch-reports" class="hidden card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
         <h3>School Student Performance</h3>
@@ -373,7 +374,6 @@
       </div>
     </div>
 
-    <!-- Teacher Resources Sent by Owner -->
     <div id="tch-resources" class="hidden">
       <div id="teacherResourcesList"></div>
     </div>
@@ -383,12 +383,12 @@
   <div id="ownerView" class="hidden">
     <div class="card">
       <h2>🛡️ Owner Control Panel</h2>
-      <p style="color:var(--muted); font-size:0.86rem;">Manage content, quizzes, teachers across states, teacher resources, and statewide graphical analytics.</p>
+      <p style="color:var(--muted); font-size:0.86rem;">Manage content, quizzes, bulk teachers across mandals, teacher resources, and statewide graphical analytics.</p>
     </div>
 
     <div class="sub-tabs">
       <button class="sub-tab active" onclick="switchOwnTab('own-analytics', this)">📊 Graphical Performance</button>
-      <button class="sub-tab" onclick="switchOwnTab('own-teachers', this)">👩‍🏫 Add / Delete Teachers</button>
+      <button class="sub-tab" onclick="switchOwnTab('own-teachers', this)">👩‍🏫 Add / Bulk Upload Teachers</button>
       <button class="sub-tab" onclick="switchOwnTab('own-teacher-share', this)">📨 Send Data to Teachers</button>
       <button class="sub-tab" onclick="switchOwnTab('own-content', this)">📚 Student Study Material</button>
       <button class="sub-tab" onclick="switchOwnTab('own-quizzes', this)">❓ Create Quizzes</button>
@@ -421,10 +421,33 @@
       </div>
     </div>
 
-    <!-- Owner Manage Teachers -->
+    <!-- Owner Manage Teachers (Bulk CSV / Sheets + Single Add) -->
     <div id="own-teachers" class="hidden">
+      <!-- BULK UPLOAD CARD -->
       <div class="card">
-        <h3 style="margin-bottom:12px;">Add New Teacher</h3>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+          <h3>📥 Bulk Upload Teachers (CSV or Google Sheets)</h3>
+          <button type="button" class="btn btn-outline" onclick="downloadSampleTeacherCSV()">⬇️ Download Sample CSV Template</button>
+        </div>
+
+        <div class="info-banner">
+          <strong>Columns order:</strong> <code>State, District, Mandal, School Name, Teacher Name, Password (Optional)</code><br>
+          • <strong>Mandal-wise IDs:</strong> Automatically generated from Mandal name (e.g., <em>Yacharam</em> → <code>YACH-001</code>, <code>YACH-002</code>).<br>
+          • <strong>Google Sheets / Excel:</strong> Select your columns in Sheets, copy (<code>Ctrl+C</code>), and paste directly into the box below—or choose a <code>.csv</code> file.
+        </div>
+
+        <label>Option A: Choose CSV File (.csv)</label>
+        <input type="file" id="tCsvFile" accept=".csv,.txt" onchange="handleTeacherCsvFile(event)" />
+
+        <label>Option B: Paste Rows from Google Sheets / Excel or CSV</label>
+        <textarea id="tBulkPaste" rows="6" placeholder="Telangana, Rangareddy, Yacharam, ZPHS Medipally, Savyasachi&#10;Telangana, Rangareddy, Yacharam, ZPHS Nakkartha, Ramesh Kumar&#10;Telangana, Rangareddy, Ibrahimpatnam, ZPHS Ibrahimpatnam, Kavitha Devi"></textarea>
+
+        <button type="button" class="btn btn-primary" onclick="bulkAddTeachers()">⚡ Generate Mandal-Wise IDs & Save Teachers</button>
+      </div>
+
+      <!-- SINGLE TEACHER ADD CARD -->
+      <div class="card">
+        <h3 style="margin-bottom:12px;">Add Single Teacher</h3>
         <div class="grid-3">
           <div><label>State</label><input id="tState" placeholder="e.g. Telangana" /></div>
           <div><label>District</label><input id="tDistrict" placeholder="e.g. Rangareddy" /></div>
@@ -432,9 +455,9 @@
           <div><label>School Name</label><input id="tSchool" placeholder="e.g. ZPHS Medipally" /></div>
           <div><label>Teacher Name</label><input id="tName" placeholder="Full Name" /></div>
           <div>
-            <label>Teacher Login UID</label>
+            <label>Mandal-Wise UID</label>
             <div style="display:flex; gap:6px;">
-              <input id="tUid" placeholder="e.g. TCH-101" />
+              <input id="tUid" placeholder="e.g. YACH-001" />
               <button type="button" class="btn btn-outline" style="height:41px;" onclick="autoGenTeacherUid()">Auto</button>
             </div>
           </div>
@@ -443,11 +466,20 @@
         <button class="btn btn-primary" onclick="addTeacher()">Save Teacher</button>
       </div>
 
+      <!-- REGISTERED TEACHERS LIST -->
       <div class="card">
-        <h3 style="margin-bottom:12px;">Registered Teachers</h3>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <h3>Registered Teachers (<span id="ownTeacherCount">0</span>)</h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <select id="ownFilterMandal" onchange="renderOwnerTeachers()" style="margin:0; width:auto;">
+              <option value="ALL">All Mandals</option>
+            </select>
+            <button type="button" class="btn btn-secondary" onclick="downloadTeachersCSV()">⬇️ Download Teachers CSV (IDs & PW)</button>
+          </div>
+        </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>State / Dist / Mandal</th><th>School</th><th>Teacher</th><th>UID</th><th>Password</th><th>Action</th></tr></thead>
+            <thead><tr><th>State / Dist / Mandal</th><th>School</th><th>Teacher</th><th>Mandal UID</th><th>Password</th><th>Action</th></tr></thead>
             <tbody id="ownTeachersBody"></tbody>
           </table>
         </div>
@@ -493,7 +525,7 @@
           </div>
           <div id="trTargetValueWrap" class="hidden">
             <label id="trTargetLabel">Enter State / District / Mandal / Teacher UID</label>
-            <input id="trTargetValue" placeholder="e.g. Telangana or TCH-101" />
+            <input id="trTargetValue" placeholder="e.g. Telangana or YACH-001" />
           </div>
         </div>
 
@@ -642,6 +674,7 @@
   let teacherStudentsCache = [];
   let teacherResultsCache = [];
   let teacherResourcesCache = [];
+  let ownerTeachersCache = [];
   let ownerResultsCache = [];
   let ownerChartInstance = null;
   let teacherChartInstance = null;
@@ -650,7 +683,7 @@
     const t = document.getElementById('toast');
     t.textContent = msg;
     t.classList.remove('hidden');
-    setTimeout(() => t.classList.add('hidden'), 3200);
+    setTimeout(() => t.classList.add('hidden'), 3500);
   }
 
   function esc(str) {
@@ -1271,7 +1304,7 @@
     stateSel.innerHTML = `<option value="ALL">All States</option>` + states.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
 
     renderOwnerAnalytics();
-    loadOwnerTeachers();
+    await loadOwnerTeachers();
     loadOwnerTeacherResources();
     loadOwnerLessons();
     loadOwnerQuizzes();
@@ -1309,18 +1342,163 @@
     });
   }
 
+  // ====== MANDAL-WISE UID & BULK TEACHER UPLOAD ======
+  function getMandalPrefix(mandal) {
+    const clean = (mandal || '').replace(/[^A-Za-z]/g, '').toUpperCase();
+    return clean.slice(0, 4) || 'MNDL';
+  }
+
+  function createMandalUidTracker() {
+    const existingUids = new Set(ownerTeachersCache.map(t => (t.teacher_uid || '').toUpperCase()));
+    const counters = {};
+
+    ownerTeachersCache.forEach(t => {
+      const m = (t.teacher_uid || '').toUpperCase().match(/^([A-Z]{2,6})-(\d+)$/);
+      if (m) {
+        const pfx = m[1];
+        const num = parseInt(m[2], 10);
+        if (!counters[pfx] || num > counters[pfx]) counters[pfx] = num;
+      }
+    });
+
+    return function nextUid(mandal) {
+      const pfx = getMandalPrefix(mandal);
+      let next = (counters[pfx] || 0) + 1;
+      let candidate = `${pfx}-${String(next).padStart(3, '0')}`;
+      while (existingUids.has(candidate)) {
+        next++;
+        candidate = `${pfx}-${String(next).padStart(3, '0')}`;
+      }
+      counters[pfx] = next;
+      existingUids.add(candidate);
+      return candidate;
+    };
+  }
+
   function autoGenTeacherUid() {
-    document.getElementById('tUid').value = 'TCH-' + Math.floor(1000 + Math.random() * 9000);
+    const mandal = document.getElementById('tMandal').value.trim();
+    const nextUid = createMandalUidTracker();
+    document.getElementById('tUid').value = nextUid(mandal);
+  }
+
+  function parseDelimitedLine(line) {
+    if (line.includes('\t')) {
+      return line.split('\t').map(c => c.trim());
+    }
+    const cols = [];
+    let cur = '', inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+        else { inQuotes = !inQuotes; }
+      } else if (ch === ',' && !inQuotes) {
+        cols.push(cur.trim());
+        cur = '';
+      } else {
+        cur += ch;
+      }
+    }
+    cols.push(cur.trim());
+    return cols;
+  }
+
+  function handleTeacherCsvFile(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      document.getElementById('tBulkPaste').value = e.target.result;
+      showToast('CSV loaded! Review rows and click Generate Mandal-Wise IDs & Save Teachers.');
+    };
+    reader.readAsText(file);
+  }
+
+  function downloadSampleTeacherCSV() {
+    const sample = [
+      'State,District,Mandal,School Name,Teacher Name,Password',
+      'Telangana,Rangareddy,Yacharam,ZPHS Medipally,Savyasachi,',
+      'Telangana,Rangareddy,Yacharam,ZPHS Nakkartha,Ramesh Kumar,',
+      'Telangana,Rangareddy,Ibrahimpatnam,ZPHS Ibrahimpatnam,Kavitha Devi,'
+    ].join('\n');
+    const blob = new Blob([sample], { type: 'text/csv' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'sample_teachers_upload.csv';
+    a.click();
+  }
+
+  async function bulkAddTeachers() {
+    const raw = document.getElementById('tBulkPaste').value.trim();
+    if (!raw) {
+      showToast('Please upload a CSV file or paste rows from Google Sheets / Excel.');
+      return;
+    }
+
+    const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const nextUid = createMandalUidTracker();
+    const rowsToInsert = [];
+    let skipped = 0;
+
+    lines.forEach((line, idx) => {
+      const cols = parseDelimitedLine(line);
+      if (idx === 0 && cols[0] && cols[0].toLowerCase() === 'state' && cols[2] && cols[2].toLowerCase().includes('mandal')) {
+        return; // skip header row
+      }
+      if (cols.length < 5 || !cols[0] || !cols[1] || !cols[2] || !cols[3] || !cols[4]) {
+        skipped++;
+        return;
+      }
+      const state = cols[0];
+      const district = cols[1];
+      const mandal = cols[2];
+      const school_name = cols[3];
+      const teacher_name = cols[4];
+      const password = (cols[5] && cols[5].trim()) ? cols[5].trim() : ('tch' + Math.floor(100 + Math.random() * 900));
+      const teacher_uid = nextUid(mandal);
+
+      rowsToInsert.push({
+        state,
+        district,
+        mandal,
+        school_name,
+        teacher_name,
+        teacher_uid,
+        password
+      });
+    });
+
+    if (!rowsToInsert.length) {
+      showToast('No valid rows found. Format: State, District, Mandal, School Name, Teacher Name');
+      return;
+    }
+
+    const { error } = await sb.from('teachers').insert(rowsToInsert);
+    if (error) {
+      showToast('Error saving teachers: ' + error.message);
+      return;
+    }
+
+    document.getElementById('tBulkPaste').value = '';
+    document.getElementById('tCsvFile').value = '';
+    showToast(`${rowsToInsert.length} teachers saved with Mandal-wise IDs!${skipped ? ` (${skipped} invalid rows skipped)` : ''}`);
+    await loadOwnerTeachers();
   }
 
   async function addTeacher() {
+    const mandalVal = document.getElementById('tMandal').value.trim();
+    let uidVal = document.getElementById('tUid').value.trim();
+    if (!uidVal && mandalVal) {
+      uidVal = createMandalUidTracker()(mandalVal);
+    }
+
     const payload = {
       state: document.getElementById('tState').value.trim(),
       district: document.getElementById('tDistrict').value.trim(),
-      mandal: document.getElementById('tMandal').value.trim(),
+      mandal: mandalVal,
       school_name: document.getElementById('tSchool').value.trim(),
       teacher_name: document.getElementById('tName').value.trim(),
-      teacher_uid: document.getElementById('tUid').value.trim(),
+      teacher_uid: uidVal,
       password: document.getElementById('tPass').value.trim()
     };
     if (Object.values(payload).some(v => !v)) {
@@ -1333,28 +1511,59 @@
       return;
     }
     ['tName', 'tUid', 'tPass'].forEach(id => document.getElementById(id).value = '');
-    showToast('Teacher added successfully!');
-    loadOwnerTeachers();
+    showToast(`Teacher added! UID: ${payload.teacher_uid}`);
+    await loadOwnerTeachers();
   }
 
   async function loadOwnerTeachers() {
-    const { data } = await sb.from('teachers').select('*').order('created_at', { ascending: false });
-    document.getElementById('ownTeachersBody').innerHTML = (data || []).length
-      ? data.map(t => `<tr>
-          <td>${esc(t.state)} / ${esc(t.district)} / ${esc(t.mandal)}</td>
+    const { data } = await sb.from('teachers').select('*').order('mandal').order('teacher_uid');
+    ownerTeachersCache = data || [];
+
+    const mandals = [...new Set(ownerTeachersCache.map(t => t.mandal).filter(Boolean))];
+    const sel = document.getElementById('ownFilterMandal');
+    const prev = sel.value;
+    sel.innerHTML = `<option value="ALL">All Mandals</option>` + mandals.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+    if (mandals.includes(prev)) sel.value = prev;
+
+    renderOwnerTeachers();
+  }
+
+  function renderOwnerTeachers() {
+    const filterMandal = document.getElementById('ownFilterMandal').value;
+    const list = filterMandal === 'ALL' ? ownerTeachersCache : ownerTeachersCache.filter(t => t.mandal === filterMandal);
+    document.getElementById('ownTeacherCount').textContent = list.length;
+
+    document.getElementById('ownTeachersBody').innerHTML = list.length
+      ? list.map(t => `<tr>
+          <td>${esc(t.state)} / ${esc(t.district)} / <strong>${esc(t.mandal)}</strong></td>
           <td>${esc(t.school_name)}</td>
           <td><strong>${esc(t.teacher_name)}</strong></td>
           <td><code>${esc(t.teacher_uid)}</code></td>
           <td><code>${esc(t.password)}</code></td>
           <td><button class="btn btn-danger" onclick="deleteTeacher(${t.id})">Delete</button></td>
         </tr>`).join('')
-      : `<tr><td colspan="6">No teachers added yet.</td></tr>`;
+      : `<tr><td colspan="6">No teachers found.</td></tr>`;
+  }
+
+  function downloadTeachersCSV() {
+    const filterMandal = document.getElementById('ownFilterMandal').value;
+    const list = filterMandal === 'ALL' ? ownerTeachersCache : ownerTeachersCache.filter(t => t.mandal === filterMandal);
+    if (!list.length) { showToast('No teachers to download.'); return; }
+
+    const csv = ['State,District,Mandal,School Name,Teacher Name,Teacher UID,Password']
+      .concat(list.map(t => `"${t.state}","${t.district}","${t.mandal}","${t.school_name}","${t.teacher_name}","${t.teacher_uid}","${t.password}"`))
+      .join('\n');
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `Teachers_${filterMandal}_IDs.csv`;
+    a.click();
   }
 
   async function deleteTeacher(id) {
     if (!confirm('Delete this teacher and their school student records?')) return;
     await sb.from('teachers').delete().eq('id', id);
-    loadOwnerTeachers();
+    await loadOwnerTeachers();
   }
 
   // Owner -> Teacher Resource Sharing
@@ -1374,7 +1583,7 @@
       STATE: ['Enter State Name', 'e.g. Telangana'],
       DISTRICT: ['Enter District Name', 'e.g. Rangareddy'],
       MANDAL: ['Enter Mandal Name', 'e.g. Yacharam'],
-      TEACHER: ['Enter Teacher Login UID', 'e.g. TCH-1042']
+      TEACHER: ['Enter Teacher Login UID', 'e.g. YACH-001']
     };
     label.textContent = labels[scope][0];
     input.placeholder = labels[scope][1];
