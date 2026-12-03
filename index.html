@@ -55,18 +55,18 @@
     .role-tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 20px;
+      gap: 8px;
+      margin-bottom: 18px;
     }
     .role-tab {
-      padding: 14px 10px;
+      padding: 11px 8px;
       border: 2px solid var(--border);
-      border-radius: 12px;
+      border-radius: 10px;
       background: #fff;
       cursor: pointer;
       text-align: center;
       font-weight: 600;
-      font-size: 0.95rem;
+      font-size: 0.88rem;
       transition: all 0.2s;
     }
     .role-tab.active {
@@ -88,7 +88,7 @@
       border: 1px solid var(--border);
       background: #f8fafc;
       cursor: pointer;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 600;
     }
     .sub-tab.active {
@@ -118,7 +118,7 @@
       border: none;
       border-radius: 8px;
       font-weight: 600;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -131,7 +131,6 @@
     .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
     .btn-secondary { background: var(--secondary); color: #fff; }
     .btn-ai { background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; }
-    .btn-ai:hover:not(:disabled) { opacity: 0.92; }
     .btn-accent { background: var(--accent); color: #fff; }
     .btn-danger { background: var(--danger); color: #fff; padding: 6px 10px; font-size: 0.8rem; }
     .btn-outline { background: #fff; border: 1px solid #cbd5e1; color: var(--text); }
@@ -168,20 +167,19 @@
       padding: 6px 12px;
       margin: 4px;
       border-radius: 10px;
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       cursor: pointer;
-      transition: transform 0.1s, background 0.15s;
     }
-    .word-chip:hover { background: #bbf7d0; transform: translateY(-1px); }
+    .word-chip:hover { background: #bbf7d0; }
     .stat-box {
       background: #f8fafc;
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 14px;
+      padding: 12px;
       text-align: center;
     }
-    .stat-box h3 { font-size: 1.5rem; color: var(--primary-dark); }
-    .stat-box p { font-size: 0.8rem; color: var(--muted); }
+    .stat-box h3 { font-size: 1.35rem; color: var(--primary-dark); }
+    .stat-box p { font-size: 0.78rem; color: var(--muted); }
     .quiz-option {
       display: block;
       width: 100%;
@@ -195,6 +193,62 @@
       font-size: 0.95rem;
     }
     .quiz-option.selected { border-color: var(--secondary); background: #eff6ff; font-weight: 600; }
+    .duo-node {
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #f8fafc;
+    }
+    .duo-node.unlocked { border-color: #86efac; background: #f0fdf4; }
+    .duo-node.locked { opacity: 0.6; }
+    .tile-tray {
+      min-height: 48px;
+      border: 2px dashed #94a3b8;
+      border-radius: 10px;
+      padding: 8px;
+      background: #f8fafc;
+      margin-bottom: 10px;
+    }
+    .tile-chip {
+      padding: 8px 14px;
+      margin: 4px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .feedback-bar { margin-top: 14px; padding: 14px; border-radius: 10px; font-weight: 600; }
+    .feedback-bar.ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .feedback-bar.err { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .pschool-card {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: #fff;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .pschool-card:hover { border-color: var(--secondary); background: #eff6ff; }
+    .chat-box {
+      max-height: 360px;
+      overflow-y: auto;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .chat-msg { padding: 10px 14px; border-radius: 12px; margin-bottom: 10px; max-width: 88%; }
+    .chat-msg.bot { background: #ffffff; border: 1px solid #cbd5e1; }
+    .chat-msg.user { background: #dcfce7; margin-left: auto; text-align: right; }
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
       display: flex; align-items: center; justify-content: center;
@@ -240,7 +294,7 @@
 <header>
   <div>
     <h1>🇮🇳 Learn Hindi with Savyasachi</h1>
-    <p>Free Interactive Hindi Reading, Pronunciation & Assessment Portal</p>
+    <p>Free Duolingo Path, PSchool Drills, Hindi Chat Tutor & School Analytics</p>
   </div>
   <div id="userHeaderInfo" class="hidden">
     <span id="loggedUserLabel" style="font-size:0.88rem; margin-right:10px;"></span>
@@ -251,13 +305,16 @@
 <div class="container">
 
   <!-- LOGIN SCREEN -->
-  <div id="loginView" class="card" style="max-width:480px; margin: 30px auto;">
+  <div id="loginView" class="card" style="max-width:520px; margin: 30px auto;">
     <h2 style="margin-bottom:6px; text-align:center;">Welcome / नमस्ते</h2>
-    <p style="text-align:center; color:var(--muted); font-size:0.88rem; margin-bottom:18px;">Select your role to continue</p>
+    <p style="text-align:center; color:var(--muted); font-size:0.88rem; margin-bottom:16px;">Select your role to continue</p>
 
     <div class="role-tabs">
       <div class="role-tab active" id="tab-student" onclick="selectLoginRole('student')">🎒 Student</div>
       <div class="role-tab" id="tab-teacher" onclick="selectLoginRole('teacher')">👩‍🏫 Teacher</div>
+      <div class="role-tab" id="tab-hm" onclick="selectLoginRole('hm')">🏫 HM</div>
+      <div class="role-tab" id="tab-meo" onclick="selectLoginRole('meo')">🗺️ MEO</div>
+      <div class="role-tab" id="tab-deo" onclick="selectLoginRole('deo')">🏛️ DEO</div>
       <div class="role-tab" id="tab-owner" onclick="selectLoginRole('owner')">🛡️ Owner</div>
     </div>
 
@@ -275,25 +332,90 @@
   <!-- ================= STUDENT DASHBOARD ================= -->
   <div id="studentView" class="hidden">
     <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
         <div>
           <h2 id="stuWelcome">Namaste!</h2>
           <p id="stuMeta" style="color:var(--muted); font-size:0.86rem;"></p>
         </div>
-        <div class="grid-3" style="min-width:260px;">
-          <div class="stat-box"><h3 id="stuStatStars">0</h3><p>Total Score</p></div>
-          <div class="stat-box"><h3 id="stuStatAttempts">0</h3><p>Completed</p></div>
+        <div class="grid-3" style="min-width:320px;">
+          <div class="stat-box"><h3 id="stuStatXp">0</h3><p>⚡ XP</p></div>
+          <div class="stat-box"><h3 id="stuStatStreak">1</h3><p>🔥 Day Streak</p></div>
+          <div class="stat-box"><h3 id="stuStatHearts">5</h3><p>❤️ Hearts</p></div>
         </div>
       </div>
     </div>
 
     <div class="sub-tabs">
-      <button class="sub-tab active" onclick="switchStuTab('stu-lessons', this)">🗣️ Reading & Study Material</button>
-      <button class="sub-tab" onclick="switchStuTab('stu-quizzes', this)">📝 Practice Tests / Quizzes</button>
+      <button class="sub-tab active" onclick="switchStuTab('stu-duolingo', this)">🦉 Duolingo Path</button>
+      <button class="sub-tab" onclick="switchStuTab('stu-pschool', this)">🎯 PSchool Drills</button>
+      <button class="sub-tab" onclick="switchStuTab('stu-chat', this)">💬 Hindi Chat Tutor</button>
+      <button class="sub-tab" onclick="switchStuTab('stu-lessons', this)">🗣️ Reading Material</button>
+      <button class="sub-tab" onclick="switchStuTab('stu-quizzes', this)">📝 Class Tests</button>
       <button class="sub-tab" onclick="switchStuTab('stu-progress', this)">📊 My Performance</button>
     </div>
+<!-- DAILY TASKS / MISSIONS CARD -->
+    <div class="card" style="border-left: 5px solid #f59e0b; background: #fffbeb;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <div>
+          <h3 style="color:#92400e;">📅 Today's Daily Hindi Tasks</h3>
+          <p style="font-size:0.82rem; color:#78350f;">Complete all 3 tasks today to earn a <strong>+50 XP Daily Bonus</strong>!</p>
+        </div>
+        <span id="dailyTaskSummaryBadge" class="badge badge-amber">0 / 3 Completed</span>
+      </div>
+      <div id="dailyTasksList" style="display:grid; gap:8px;"></div>
+    </div>
+    <div id="stu-duolingo">
+      <div class="card">
+        <h3 style="margin-bottom:6px;">🦉 Step-by-Step Hindi Learning Path</h3>
+        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">Score 70% or higher in a unit to unlock the next unit and earn bonus XP.</p>
+        <div id="duoUnitsList"></div>
+        <div id="duoLessonRunner" class="hidden" style="margin-top:18px; padding-top:16px; border-top:2px solid var(--border);"></div>
+      </div>
+    </div>
 
-    <div id="stu-lessons">
+    <div id="stu-pschool" class="hidden">
+      <div class="card">
+        <h3 style="margin-bottom:6px;">🎯 PSchool-Style Skill Drills</h3>
+        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">Tap any Hindi skill area below for quick practice with audio and Telugu support.</p>
+        <div class="grid-3" id="pschoolCategoryGrid"></div>
+        <div id="pschoolRunner" class="hidden" style="margin-top:18px; padding-top:16px; border-top:2px solid var(--border);"></div>
+      </div>
+    </div>
+
+    <div id="stu-chat" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <div>
+            <h3>💬 Savyasachi Hindi Chat Tutor</h3>
+            <p style="font-size:0.84rem; color:var(--muted);">Every reply shows Hindi, Pronunciation, and Telugu meaning with audio.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <select id="chatLevel" style="margin:0; width:auto;">
+              <option value="Beginner">Beginner (सरल)</option>
+              <option value="Intermediate">Intermediate (मध्यम)</option>
+            </select>
+            <select id="chatScenario" onchange="startChatScenario()" style="margin:0; width:auto;">
+              <option value="greetings">1. Classroom Greetings (अभिवादन)</option>
+              <option value="routine">2. Daily Routine (दिनचर्या)</option>
+              <option value="market">3. At the Shop / Market (बाज़ार)</option>
+              <option value="family">4. About My Family (मेरा परिवार)</option>
+              <option value="grammar">5. Grammar Doubt Helper (व्याकरण)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="chatMessages" class="chat-box"></div>
+        <div id="chatQuickReplies" style="margin-bottom:10px; display:flex; flex-wrap:wrap; gap:6px;"></div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input id="chatUserInput" class="hindi" placeholder="Type in Hindi or English, or tap a quick reply above..." style="flex:1; margin:0;" onkeydown="if(event.key==='Enter') sendChatMessage()" />
+          <button type="button" class="btn btn-outline" onclick="speakChatWithMic()">🎙️ Speak</button>
+          <button type="button" class="btn btn-primary" onclick="sendChatMessage()">Send ▶</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="stu-lessons" class="hidden">
       <div id="studentLessonsList"></div>
     </div>
 
@@ -303,11 +425,55 @@
     </div>
 
     <div id="stu-progress" class="hidden card">
-      <h3 style="margin-bottom:12px;">My Activity & Test History</h3>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <h3>My Activity & Test History</h3>
+        <button class="btn btn-primary" onclick="shareStudentWhatsApp()">📲 Share My Progress on WhatsApp</button>
+      </div>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Date</th><th>Activity</th><th>Title</th><th>Score</th></tr></thead>
           <tbody id="stuResultsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= OFFICIAL DASHBOARD (HM / MEO / DEO) ================= -->
+  <div id="officialView" class="hidden">
+    <div class="card">
+      <h2 id="offWelcome">Official Performance Dashboard</h2>
+      <p id="offMeta" style="color:var(--muted); font-size:0.86rem;"></p>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <h3>Student & School Performance Analysis</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select id="offFilterSchool" onchange="renderOfficialReports()" style="margin:0; width:auto;">
+            <option value="ALL">All Schools in Scope</option>
+          </select>
+          <select id="offFilterClass" onchange="renderOfficialReports()" style="margin:0; width:auto;">
+            <option value="ALL">All Classes</option>
+            <option>Class 6</option><option>Class 7</option><option>Class 8</option><option>Class 9</option><option>Class 10</option>
+          </select>
+          <button class="btn btn-secondary" onclick="downloadOfficialReportCSV()">⬇️ Download Report CSV</button>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:16px;">
+        <div class="stat-box"><h3 id="offStatStudents">0</h3><p>Students</p></div>
+        <div class="stat-box"><h3 id="offStatAttempts">0</h3><p>Total Activities</p></div>
+        <div class="stat-box"><h3 id="offStatAvg">0%</h3><p>Average Score</p></div>
+      </div>
+
+      <div style="max-height:280px; margin-bottom:20px;">
+        <canvas id="officialChart"></canvas>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>School</th><th>Class</th><th>Student</th><th>Activity</th><th>Score</th><th>%</th></tr></thead>
+          <tbody id="offResultsBody"></tbody>
         </table>
       </div>
     </div>
@@ -321,27 +487,55 @@
     </div>
 
     <div class="sub-tabs">
-      <button class="sub-tab active" onclick="switchTchTab('tch-students', this)">👨‍🎓 Manage Students (Bulk Add & PW)</button>
-      <button class="sub-tab" onclick="switchTchTab('tch-reports', this)">📈 School Performance Reports</button>
+      <button class="sub-tab active" onclick="switchTchTab('tch-students', this)">👨‍🎓 Students & Sections</button>
+      <button class="sub-tab" onclick="switchTchTab('tch-reports', this)">📈 School Reports</button>
       <button class="sub-tab" onclick="switchTchTab('tch-resources', this)">📥 Resources from Owner <span id="tchResBadge" class="count-pill hidden">0</span></button>
       <button class="sub-tab" onclick="switchTchTab('tch-queries', this)">🙋 Queries & Requests <span id="tchQueryReplyBadge" class="count-pill hidden">0</span></button>
     </div>
 
-    <!-- Teacher Manage Students -->
     <div id="tch-students">
+      <div class="card">
+        <h3 style="margin-bottom:8px;">🏫 Set Number of Sections for a Class</h3>
+        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">
+          Choose a class and enter how many sections it has (for example: 2 creates Sections A, B; 3 creates A, B, C).
+        </p>
+        <div class="grid-3" style="align-items:end;">
+          <div>
+            <label>Select Class</label>
+            <select id="secConfigClass" style="margin:0;">
+              <option>Class 1</option><option>Class 2</option><option>Class 3</option>
+              <option>Class 4</option><option>Class 5</option><option selected>Class 6</option>
+              <option>Class 7</option><option>Class 8</option><option>Class 9</option><option>Class 10</option>
+            </select>
+          </div>
+          <div>
+            <label>Number of Sections (1 to 10)</label>
+            <input type="number" id="secConfigCount" min="1" max="10" value="2" style="margin:0;" />
+          </div>
+          <div>
+            <button type="button" class="btn btn-secondary" style="width:100%;" onclick="saveClassSectionCount()">Save Sections</button>
+          </div>
+        </div>
+        <div id="sectionSummaryList" style="margin-top:10px; font-size:0.84rem; color:#334155;"></div>
+      </div>
+
       <div class="card">
         <h3 style="margin-bottom:10px;">Add Students in Bulk</h3>
         <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">
-          Enter one student name per line (you can copy-paste from Excel or Google Sheets). Unique Login IDs and Passwords will be created automatically.
+          Enter one student name per line. Unique Login IDs and Passwords will be created automatically.
         </p>
         <div class="grid-2">
           <div>
             <label>Select Class</label>
-            <select id="bulkClass">
+            <select id="bulkClass" onchange="refreshBulkSectionDropdown()">
               <option>Class 1</option><option>Class 2</option><option>Class 3</option>
-              <option>Class 4</option><option>Class 5</option><option>Class 6</option>
+              <option>Class 4</option><option>Class 5</option><option selected>Class 6</option>
               <option>Class 7</option><option>Class 8</option><option>Class 9</option><option>Class 10</option>
             </select>
+          </div>
+          <div>
+            <label>Select Section</label>
+            <select id="bulkSection"></select>
           </div>
         </div>
         <label>Student Names (One per line)</label>
@@ -359,19 +553,22 @@
               <option>Class 4</option><option>Class 5</option><option>Class 6</option>
               <option>Class 7</option><option>Class 8</option><option>Class 9</option><option>Class 10</option>
             </select>
+            <select id="tchFilterSection" onchange="renderTeacherStudents()" style="margin:0; width:auto;">
+              <option value="ALL">All Sections</option>
+              <option value="A">Section A</option><option value="B">Section B</option><option value="C">Section C</option><option value="D">Section D</option>
+            </select>
             <button class="btn btn-secondary" onclick="downloadStudentsCSV()">⬇️ Download IDs & Passwords</button>
           </div>
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Class</th><th>Student Name</th><th>Login UID</th><th>Password</th><th>Actions</th></tr></thead>
+            <thead><tr><th>Class</th><th>Section</th><th>Student Name</th><th>Login UID</th><th>Password</th><th>Actions</th></tr></thead>
             <tbody id="tchStudentsBody"></tbody>
           </table>
         </div>
       </div>
     </div>
 
-    <!-- Teacher Reports -->
     <div id="tch-reports" class="hidden card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
         <h3>School Student Performance</h3>
@@ -383,6 +580,7 @@
             <option>Class 7</option><option>Class 8</option><option>Class 9</option><option>Class 10</option>
           </select>
           <input type="text" id="tchSearchStudent" oninput="renderTeacherReports()" placeholder="Search student name or UID..." style="margin:0; width:210px;" />
+          <button class="btn btn-primary" onclick="shareTeacherWhatsApp()">📲 Share Summary on WhatsApp</button>
         </div>
       </div>
       <div style="max-height:280px; margin-bottom:20px;">
@@ -396,19 +594,13 @@
       </div>
     </div>
 
-    <!-- Teacher Resources Sent by Owner -->
     <div id="tch-resources" class="hidden">
       <div id="teacherResourcesList"></div>
     </div>
 
-    <!-- Teacher Queries & Requests to Owner -->
     <div id="tch-queries" class="hidden">
       <div class="card">
         <h3 style="margin-bottom:6px;">🙋 Raise a Query or Request Content from Owner</h3>
-        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">
-          Need a quiz on a specific chapter, reading passage, PDF material, or technical help? Send your request directly to the Owner.
-        </p>
-
         <div class="grid-3">
           <div>
             <label>Request Type</label>
@@ -433,10 +625,8 @@
             <input id="tqSubject" placeholder="e.g. Need Class 8 Sandhi Quiz" />
           </div>
         </div>
-
         <label>Details of Your Query or Request</label>
         <textarea id="tqMessage" class="hindi" rows="3" placeholder="Write your question, chapter name, or request details clearly..."></textarea>
-
         <button type="button" class="btn btn-primary" onclick="submitTeacherQuery()">📤 Submit Request to Owner</button>
       </div>
 
@@ -450,20 +640,20 @@
   <!-- ================= OWNER DASHBOARD ================= -->
   <div id="ownerView" class="hidden">
     <div class="card">
-      <h2>🛡️ Owner Control Panel</h2>
-      <p style="color:var(--muted); font-size:0.86rem;">Manage content, quizzes, bulk teachers across mandals, teacher queries, and statewide graphical analytics.</p>
+      <h2>🛡️ Owner Complete Control Panel</h2>
+      <p style="color:var(--muted); font-size:0.86rem;">Full administrative rights: manage HM, MEO, DEO, and Teacher logins, content, quizzes, and statewide analytics.</p>
     </div>
 
     <div class="sub-tabs">
       <button class="sub-tab active" onclick="switchOwnTab('own-analytics', this)">📊 Graphical Performance</button>
-      <button class="sub-tab" onclick="switchOwnTab('own-teachers', this)">👩‍🏫 Add / Bulk Upload Teachers</button>
+      <button class="sub-tab" onclick="switchOwnTab('own-officials', this)">🏛️ HM / MEO / DEO Logins</button>
+      <button class="sub-tab" onclick="switchOwnTab('own-teachers', this)">👩‍🏫 Teachers</button>
       <button class="sub-tab" onclick="switchOwnTab('own-teacher-share', this)">📨 Send Data to Teachers</button>
       <button class="sub-tab" onclick="switchOwnTab('own-queries', this)">🙋 Teacher Queries <span id="ownPendingQueryBadge" class="count-pill hidden">0</span></button>
       <button class="sub-tab" onclick="switchOwnTab('own-content', this)">📚 Student Study Material</button>
       <button class="sub-tab" onclick="switchOwnTab('own-quizzes', this)">❓ Create Quizzes</button>
     </div>
 
-    <!-- Owner Graphical Performance -->
     <div id="own-analytics" class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:16px;">
         <h3>Performance Analytics</h3>
@@ -490,7 +680,40 @@
       </div>
     </div>
 
-    <!-- Owner Manage Teachers (Bulk CSV / Sheets + Single Add) -->
+    <div id="own-officials" class="hidden">
+      <div class="card">
+        <h3 style="margin-bottom:8px;">🏛️ Create Headmaster (HM), MEO, or DEO Login</h3>
+        <div class="grid-3">
+          <div>
+            <label>Official Role</label>
+            <select id="offRoleInput">
+              <option value="hm">Headmaster (HM - School Scope)</option>
+              <option value="meo">MEO (Mandal Scope)</option>
+              <option value="deo">DEO (District Scope)</option>
+            </select>
+          </div>
+          <div><label>Official Name</label><input id="offNameInput" placeholder="e.g. Sri Rameshwar Rao" /></div>
+          <div><label>Login UID</label><input id="offUidInput" placeholder="e.g. HM-MED-01" /></div>
+          <div><label>Password</label><input id="offPassInput" placeholder="Set password" /></div>
+          <div><label>State</label><input id="offStateInput" placeholder="e.g. Telangana" /></div>
+          <div><label>District</label><input id="offDistrictInput" placeholder="e.g. Rangareddy" /></div>
+          <div><label>Mandal</label><input id="offMandalInput" placeholder="e.g. Yacharam" /></div>
+          <div><label>School Name</label><input id="offSchoolInput" placeholder="e.g. ZPHS Medipally Nakkartha" /></div>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="addOfficialLogin()">Save Official Login</button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:12px;">Registered HM, MEO & DEO Logins</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Role</th><th>Name</th><th>Login UID</th><th>Password</th><th>Assigned Jurisdiction</th><th>Action</th></tr></thead>
+            <tbody id="ownOfficialsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
     <div id="own-teachers" class="hidden">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
@@ -500,15 +723,14 @@
 
         <div class="info-banner">
           <strong>Columns order:</strong> <code>State, District, Mandal, School Name, Teacher Name, Password (Optional)</code><br>
-          • <strong>Mandal-wise IDs:</strong> Automatically generated from Mandal name (e.g., <em>Yacharam</em> → <code>YACH-001</code>, <code>YACH-002</code>).<br>
-          • <strong>Google Sheets / Excel:</strong> Select your columns in Sheets, copy (<code>Ctrl+C</code>), and paste directly into the box below—or choose a <code>.csv</code> file.
+          • <strong>Mandal-wise IDs:</strong> Automatically generated from Mandal name (e.g., <em>Yacharam</em> → <code>YACH-001</code>).
         </div>
 
         <label>Option A: Choose CSV File (.csv)</label>
         <input type="file" id="tCsvFile" accept=".csv,.txt" onchange="handleTeacherCsvFile(event)" />
 
         <label>Option B: Paste Rows from Google Sheets / Excel or CSV</label>
-        <textarea id="tBulkPaste" rows="6" placeholder="Telangana, Rangareddy, Yacharam, ZPHS Medipally, Savyasachi&#10;Telangana, Rangareddy, Yacharam, ZPHS Nakkartha, Ramesh Kumar&#10;Telangana, Rangareddy, Ibrahimpatnam, ZPHS Ibrahimpatnam, Kavitha Devi"></textarea>
+        <textarea id="tBulkPaste" rows="5" placeholder="Telangana, Rangareddy, Yacharam, ZPHS Medipally Nakkartha, Savyasachi"></textarea>
 
         <button type="button" class="btn btn-primary" onclick="bulkAddTeachers()">⚡ Generate Mandal-Wise IDs & Save Teachers</button>
       </div>
@@ -519,7 +741,7 @@
           <div><label>State</label><input id="tState" placeholder="e.g. Telangana" /></div>
           <div><label>District</label><input id="tDistrict" placeholder="e.g. Rangareddy" /></div>
           <div><label>Mandal</label><input id="tMandal" placeholder="e.g. Yacharam" /></div>
-          <div><label>School Name</label><input id="tSchool" placeholder="e.g. ZPHS Medipally" /></div>
+          <div><label>School Name</label><input id="tSchool" placeholder="e.g. ZPHS Medipally Nakkartha" /></div>
           <div><label>Teacher Name</label><input id="tName" placeholder="Full Name" /></div>
           <div>
             <label>Mandal-Wise UID</label>
@@ -540,7 +762,7 @@
             <select id="ownFilterMandal" onchange="renderOwnerTeachers()" style="margin:0; width:auto;">
               <option value="ALL">All Mandals</option>
             </select>
-            <button type="button" class="btn btn-secondary" onclick="downloadTeachersCSV()">⬇️ Download Teachers CSV (IDs & PW)</button>
+            <button type="button" class="btn btn-secondary" onclick="downloadTeachersCSV()">⬇️ Download Teachers CSV</button>
           </div>
         </div>
         <div class="table-wrap">
@@ -552,14 +774,9 @@
       </div>
     </div>
 
-    <!-- Owner Send Data / Resources to Teachers -->
     <div id="own-teacher-share" class="hidden">
       <div class="card">
         <h3 style="margin-bottom:6px;">Send Circular, Answer Key, File or Classroom Tool to Teachers</h3>
-        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">
-          Shared items appear inside the teacher's login under <strong>Resources from Owner</strong> (hidden from students).
-        </p>
-
         <div class="grid-2">
           <div>
             <label>Title</label>
@@ -598,10 +815,10 @@
         <label>Message / Instructions / Notes for Teachers</label>
         <textarea id="trMessage" class="hindi" rows="3" placeholder="Write instructions, exam dates, syllabus notes, or key points for teachers..."></textarea>
 
-        <label>Google Drive / File Link (Optional — PDF, Word, PPT, JPG, PNG, Audio/Video)</label>
+        <label>Google Drive / File Link (Optional)</label>
         <input id="trFileUrl" placeholder="Paste Google Drive share link or web URL" />
 
-        <label>Custom HTML Code (Optional — classroom activity, timetable, or projector tool)</label>
+        <label>Custom HTML Code (Optional)</label>
         <textarea id="trHtml" rows="3" placeholder="<div>Optional interactive HTML for teachers...</div>"></textarea>
 
         <button class="btn btn-primary" onclick="sendResourceToTeachers()">📨 Send to Teachers</button>
@@ -618,14 +835,10 @@
       </div>
     </div>
 
-    <!-- Owner View & Reply to Teacher Queries -->
     <div id="own-queries" class="hidden">
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-          <div>
-            <h3>🙋 Teacher Queries & Content Requests</h3>
-            <p style="font-size:0.84rem; color:var(--muted);">Review requests from teachers across schools and reply directly to their login.</p>
-          </div>
+          <h3>🙋 Teacher Queries & Content Requests</h3>
           <select id="ownQueryFilter" onchange="renderOwnerQueries()" style="margin:0; width:auto;">
             <option value="ALL">All Queries</option>
             <option value="Pending">Pending Only</option>
@@ -636,17 +849,16 @@
       </div>
     </div>
 
-    <!-- Owner Add Study Content (With Gemini AI Generator) -->
     <div id="own-content" class="hidden">
       <div class="card">
         <h3 style="margin-bottom:12px;">Add Student Hindi Lesson / Study Material</h3>
 
         <div class="ai-box">
-          <div style="font-weight:700; color:#3730a3; margin-bottom:6px;">✨ Generate Reading Lesson & Telugu/English Meaning with Gemini AI</div>
+          <div style="font-weight:700; color:#3730a3; margin-bottom:6px;">✨ Generate Reading Lesson & Telugu/English Meaning with AI</div>
           <div class="grid-2" style="align-items:end;">
             <div>
               <label>Topic / Chapter Name</label>
-              <input id="aiLessonTopic" class="hindi" placeholder="e.g. हमारा देश भारत or पाठ 2: ईमानदारी का फल" style="margin-bottom:0;" />
+              <input id="aiLessonTopic" class="hindi" placeholder="e.g. हमारा देश भारत" style="margin-bottom:0;" />
             </div>
             <div>
               <button type="button" id="btnAiLesson" class="btn btn-ai" style="width:100%;" onclick="generateLessonWithAI()">✨ Generate Reading Passage & Meaning</button>
@@ -679,16 +891,16 @@
           </div>
         </div>
 
-        <label>Hindi Text for Reading & Pronunciation Practice (Optional for files, essential for speaking practice)</label>
-        <textarea id="lHindiText" class="hindi" rows="3" placeholder="यहाँ हिंदी वाक्य या शब्द लिखें जिन्हें छात्र सुनकर और बोलकर अभ्यास करेंगे..."></textarea>
+        <label>Hindi Text for Reading & Pronunciation Practice</label>
+        <textarea id="lHindiText" class="hindi" rows="3" placeholder="यहाँ हिंदी वाक्य या शब्द लिखें..."></textarea>
 
-        <label>Transliteration / Meaning Helper (English / Telugu / Hindi explanation)</label>
+        <label>Transliteration / Meaning Helper</label>
         <input id="lMeaning" placeholder="Meaning or pronunciation guide for students" />
 
-        <label>Google Drive / External File Link (For Word, PDF, PPT, JPG, PNG, Video)</label>
+        <label>Google Drive / External File Link</label>
         <input id="lFileUrl" placeholder="Paste Google Drive share link or web URL" />
 
-        <label>Custom HTML Code (Optional — paste interactive HTML quiz/game code here)</label>
+        <label>Custom HTML Code (Optional)</label>
         <textarea id="lHtml" rows="3" placeholder="<div>Optional interactive HTML content...</div>"></textarea>
 
         <button class="btn btn-primary" onclick="addLesson()">Publish Lesson / Material</button>
@@ -705,13 +917,12 @@
       </div>
     </div>
 
-    <!-- Owner Create Quizzes (With Gemini AI Generator) -->
     <div id="own-quizzes" class="hidden">
       <div class="card">
         <h3 style="margin-bottom:10px;">Create New Quiz / Test</h3>
 
         <div class="ai-box">
-          <div style="font-weight:700; color:#3730a3; margin-bottom:6px;">✨ Generate Quiz Questions Automatically with Gemini AI</div>
+          <div style="font-weight:700; color:#3730a3; margin-bottom:6px;">✨ Generate Quiz Questions Automatically with AI</div>
           <div class="grid-3" style="align-items:end;">
             <div>
               <label>Topic / Grammar / Chapter</label>
@@ -745,10 +956,9 @@
           </div>
         </div>
         <p style="font-size:0.84rem; color:var(--muted); margin-bottom:8px;">
-          Paste or review one question per line using this exact format:<br>
-          <strong>Question | Option A | Option B | Option C | Option D | Correct Letter (A, B, C, or D)</strong>
+          Format: <strong>Question | Option A | Option B | Option C | Option D | Correct Letter (A, B, C, or D)</strong>
         </p>
-        <textarea id="qBulkText" rows="7" class="hindi" placeholder="'कमल' का अर्थ क्या है? | Lotus | Rose | Sunflower | Lily | A&#10;हिंदी वर्णमाला में कितने स्वर हैं? | 10 | 11 | 13 | 15 | B"></textarea>
+        <textarea id="qBulkText" rows="6" class="hindi" placeholder="'कमल' का अर्थ क्या है? | Lotus | Rose | Sunflower | Lily | A"></textarea>
         <button class="btn btn-primary" onclick="createQuiz()">Publish Quiz</button>
       </div>
 
@@ -779,12 +989,10 @@
 <div id="toast" class="toast hidden"></div>
 
 <script>
-  // ====== SUPABASE CONNECTION ======
   const SUPABASE_URL = 'https://gitxdglzezfqbzamnnzt.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_ArMRJ274K9XdwuUpGFHhmQ_veuSLMAM';
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  // ====== OWNER CREDENTIALS ======
   const OWNER_UID = 'OWNER01';
   const OWNER_PASS = 'Hindi@2026';
 
@@ -795,11 +1003,142 @@
   let teacherStudentsCache = [];
   let teacherResultsCache = [];
   let teacherResourcesCache = [];
+  let officialResultsCache = [];
+  let officialStudentsCache = [];
   let ownerTeachersCache = [];
+  let ownerOfficialsCache = [];
   let ownerResultsCache = [];
   let ownerQueriesCache = [];
   let ownerChartInstance = null;
   let teacherChartInstance = null;
+  let officialChartInstance = null;
+
+  const DUO_UNITS = [
+    { id: 'u1', title: 'अभिवादन & परिचय', te: 'పలకరింపులు & పరిచయం' },
+    { id: 'u2', title: 'वर्ण, ध्वनि & चित्र', te: 'అక్షరాలు, శబ్దాలు & చిత్రాలు' },
+    { id: 'u3', title: 'लिंग & वचन', te: 'లింగం & వచనం' },
+    { id: 'u4', title: 'काल & क्रिया', te: 'కాలం & క్రియ' },
+    { id: 'u5', title: 'संधि & समास', te: 'సంధి & సమాసం' },
+    { id: 'u6', title: 'उपसर्ग & प्रत्यय', te: 'ఉపసర్గ & ప్రత్యయం' },
+    { id: 'u7', title: 'पर्याय, विलोम & मुहावरे', te: 'పర్యాయ, వ్యతిరేక పదాలు & జాతీయాలు' },
+    { id: 'u8', title: 'पाठ्यपुस्तक विशेष (कक्षा 6–10)', te: 'పాఠ్యపుస్తక ప్రశ్నలు (6–10 తరగతులు)' }
+  ];
+
+  const PSCHOOL_CATEGORIES = [
+    { id: 'वर्ण', label: 'वर्ण (Letters & Matras)', te: 'అక్షరాలు & గుణింతాలు' },
+    { id: 'ध्वनि', label: 'ध्वनि (Listening & Sounds)', te: 'వినడం & శబ్దాలు' },
+    { id: 'चित्र', label: 'चित्र (Picture & Object Words)', te: 'చిత్రాలు & పదాలు' },
+    { id: 'शब्द', label: 'शब्द (Vocabulary & Idioms)', te: 'పదజాలం & జాతీయాలు' },
+    { id: 'वाक्य', label: 'वाक्य (Sentence Building)', te: 'వాక్య నిర్మాణం' },
+    { id: 'व्याकरण', label: 'व्याकरण (Grammar Drills)', te: 'వ్యాకరణ అభ్యాసం' }
+  ];
+
+  const PRACTICE_BANK = [
+    { id: 'p1', unitId: 'u1', cat: 'वाक्य', type: 'mcq', prompt: 'सुबह मिलने पर सही हिंदी अभिवादन चुनें।', te: 'ఉదయం కలిసినప్పుడు సరైన హిందీ పలకరింపును ఎంచుకోండి.', options: ['सुप्रभात / नमस्ते', 'शुभ रात्रि', 'अलविदा'], answer: 'सुप्रभात / नमस्ते', speak: 'सुप्रभात, आप कैसे हैं?' },
+    { id: 'p2', unitId: 'u1', cat: 'शब्द', type: 'mcq', prompt: 'धन्यवाद का सही तेलुगु अर्थ क्या है?', te: 'धन्यवाद పదానికి సరైన తెలుగు అర్థం ఏమిటి?', options: ['ధన్యవాదాలు', 'నమస్కారం', 'క్షమించండి'], answer: 'ధన్యవాదాలు', speak: 'धन्यवाद' },
+    { id: 'p3', unitId: 'u1', cat: 'वाक्य', type: 'tiles', prompt: 'शब्द जोड़ें: मेरा नाम रवि है।', te: 'పదాలను సరైన క్రమంలో కలపండి.', tiles: ['रवि', 'नाम', 'है।', 'मेरा'], answer: 'मेरा नाम रवि है।', speak: 'मेरा नाम रवि है।' },
+    { id: 'p4', unitId: 'u1', cat: 'वाक्य', type: 'tiles', prompt: 'शब्द जोड़ें: मैं तेलंगाना में रहता हूँ।', te: 'పదాలను సరైన క్రమంలో కలపండి.', tiles: ['में', 'हूँ।', 'मैं', 'रहता', 'तेलंगाना'], answer: 'मैं तेलंगाना में रहता हूँ।', speak: 'मैं तेलंगाना में रहता हूँ।' },
+    { id: 'p5', unitId: 'u1', cat: 'शब्द', type: 'mcq', prompt: 'अध्यापक का सही तेलुगु अर्थ चुनें।', te: 'अध्यापक పదానికి సరైన తెలుగు అర్థం ఏమిటి?', options: ['ఉపాధ్యాయుడు', 'విద్యార్థి', 'మిత్రుడు'], answer: 'ఉపాధ్యాయుడు', speak: 'अध्यापक' },
+    { id: 'p6', unitId: 'u2', cat: 'वर्ण', type: 'mcq', prompt: 'इनमें से स्वर अक्षर कौन-सा है?', te: 'వీటిలో అచ్చు అక్షరం ఏది?', options: ['अ', 'क', 'म'], answer: 'अ', speak: 'अ' },
+    { id: 'p7', unitId: 'u2', cat: 'वर्ण', type: 'mcq', prompt: 'क + ष के मेल से कौन-सा संयुक्ताक्षर बनता है?', te: 'क + ष కలయికతో ఏర్పడే సంయుక్తాక్షరం ఏది?', options: ['क्ष', 'त्र', 'ज्ञ'], answer: 'क्ष', speak: 'क्ष, कक्षा' },
+    { id: 'p8', unitId: 'u2', cat: 'ध्वनि', type: 'mcq', prompt: '🔊 आवाज़ सुनें और सही अक्षर चुनें।', te: 'ఆడియో విని సరైన అక్షరాన్ని ఎంచుకోండి.', options: ['क', 'ख', 'ग'], answer: 'क', speak: 'क' },
+    { id: 'p9', unitId: 'u2', cat: 'ध्वनि', type: 'mcq', prompt: '🔊 आवाज़ सुनें और सही शब्द चुनें।', te: 'ఆడియో విని సరైన పదాన్ని ఎంచుకోండి.', options: ['पाठशाला', 'पुस्तकालय', 'प्रयोगशाला'], answer: 'पाठशाला', speak: 'पाठशाला' },
+    { id: 'p10', unitId: 'u2', cat: 'चित्र', type: 'mcq', prompt: '🍎 इस चित्र के लिए सही हिंदी शब्द चुनें।', te: 'ఈ చిత్రానికి సరైన హిందీ పదాన్ని ఎంచుకోండి.', options: ['सेब (Apple)', 'केला (Banana)', 'आम (Mango)'], answer: 'सेब (Apple)', speak: 'सेब' },
+    { id: 'p11', unitId: 'u2', cat: 'चित्र', type: 'mcq', prompt: '🌳 इस चित्र के लिए सही हिंदी शब्द चुनें।', te: 'ఈ చిత్రానికి సరైన హిందీ పదాన్ని ఎంచుకోండి.', options: ['पेड़ / वृक्ष', 'फूल / पुष्प', 'नदी / सरिता'], answer: 'पेड़ / वृक्ष', speak: 'पेड़, वृक्ष' },
+    { id: 'p12', unitId: 'u3', cat: 'व्याकरण', type: 'mcq', prompt: 'लड़का का स्त्रीलिंग रूप क्या है?', te: 'लड़का యొక్క స్త్రీలింగ రూపం ఏమిటి?', options: ['लड़की', 'लड़के', 'लड़कियाँ'], answer: 'लड़की', speak: 'लड़की' },
+    { id: 'p13', unitId: 'u3', cat: 'व्याकरण', type: 'mcq', prompt: 'अध्यापक का स्त्रीलिंग रूप चुनें।', te: 'अध्यापक యొక్క స్త్రీలింగ రూపం ఎంచుకోండి.', options: ['अध्यापिका', 'अध्यापकी', 'अध्यापकें'], answer: 'अध्यापिका', speak: 'अध्यापिका' },
+    { id: 'p14', unitId: 'u3', cat: 'व्याकरण', type: 'mcq', prompt: 'कवि का स्त्रीलिंग रूप क्या है?', te: 'कवि యొక్క స్త్రీలింగ రూపం ఏమిటి?', options: ['कवयित्री', 'कवियत्री', 'कविता'], answer: 'कवयित्री', speak: 'कवयित्री' },
+    { id: 'p15', unitId: 'u3', cat: 'व्याकरण', type: 'mcq', prompt: 'पुस्तक का बहुवचन रूप चुनें।', te: 'पुस्तक యొక్క బహువచన రూపం ఎంచుకోండి.', options: ['पुस्तकें', 'पुस्तक', 'पुस्तकों'], answer: 'पुस्तकें', speak: 'पुस्तकें' },
+    { id: 'p16', unitId: 'u3', cat: 'व्याकरण', type: 'mcq', prompt: 'नदी का सही बहुवचन रूप क्या है?', te: 'नदी యొక్క సరైన బహువచన రూపం ఏమిటి?', options: ['नदियाँ', 'नदीयाँ', 'नदिएँ'], answer: 'नदियाँ', speak: 'नदियाँ' },
+    { id: 'p17', unitId: 'u4', cat: 'वाक्य', type: 'tiles', prompt: 'शब्दों को सही क्रम में जोड़ें: मैं स्कूल जाता हूँ।', te: 'పదాలను సరైన క్రమంలో కలపండి.', tiles: ['स्कूल', 'हूँ।', 'मैं', 'जाता'], answer: 'मैं स्कूल जाता हूँ।', speak: 'मैं स्कूल जाता हूँ।' },
+    { id: 'p18', unitId: 'u4', cat: 'व्याकरण', type: 'mcq', prompt: 'वह कल गाँव जाएगा। — यह वाक्य किस काल में है?', te: 'ఈ వాక్యం ఏ కాలంలో ఉంది?', options: ['भविष्यत काल', 'भूतकाल', 'वर्तमान काल'], answer: 'भविष्यत काल', speak: 'वह कल गाँव जाएगा।' },
+    { id: 'p19', unitId: 'u4', cat: 'व्याकरण', type: 'mcq', prompt: 'रमेश ने पत्र लिखा। — यह वाक्य किस काल में है?', te: 'ఈ వాక్యం ఏ కాలంలో ఉంది?', options: ['भूतकाल', 'वर्तमान काल', 'भविष्यत काल'], answer: 'भूतकाल', speak: 'रमेश ने पत्र लिखा।' },
+    { id: 'p20', unitId: 'u4', cat: 'व्याकरण', type: 'mcq', prompt: 'बच्चे मैदान में खेल रहे हैं। — काल पहचानें।', te: 'ఈ వాక్యంలోని కాలాన్ని గుర్తించండి.', options: ['वर्तमान काल', 'भूतकाल', 'भविष्यत काल'], answer: 'वर्तमान काल', speak: 'बच्चे मैदान में खेल रहे हैं।' },
+    { id: 'p21', unitId: 'u4', cat: 'वाक्य', type: 'tiles', prompt: 'सही वाक्य बनाएं: हम रोज़ हिंदी पढ़ते हैं।', te: 'సరైన వాక్యాన్ని నిర్మించండి.', tiles: ['हिंदी', 'हम', 'हैं।', 'रोज़', 'पढ़ते'], answer: 'हम रोज़ हिंदी पढ़ते हैं।', speak: 'हम रोज़ हिंदी पढ़ते हैं।' },
+    { id: 'p22', unitId: 'u5', cat: 'व्याकरण', type: 'mcq', prompt: 'विद्यालय का सही संधि-विच्छेद चुनें।', te: 'विद्यालय యొక్క సరైన సంధి విచ్ఛేదం ఎంచుకోండి.', options: ['विद्या + आलय', 'विद्य + लय', 'विद्या + लय'], answer: 'विद्या + आलय', speak: 'विद्यालय' },
+    { id: 'p23', unitId: 'u5', cat: 'व्याकरण', type: 'mcq', prompt: 'सूर्योदय (सूर्य + उदय) में कौन-सी संधि है?', te: 'सूर्योदय లో ఏ సంధి ఉంది?', options: ['गुण संधि', 'दीर्घ संधि', 'वृद्धि संधि'], answer: 'गुण संधि', speak: 'सूर्योदय' },
+    { id: 'p24', unitId: 'u5', cat: 'व्याकरण', type: 'mcq', prompt: 'स्वागत का सही संधि-विच्छेद क्या है?', te: 'स्वागत యొక్క సరైన సంధి విచ్ఛేదం ఏమిటి?', options: ['सु + आगत', 'स्व + आगत', 'सु + गत'], answer: 'सु + आगत', speak: 'स्वागत' },
+    { id: 'p25', unitId: 'u5', cat: 'व्याकरण', type: 'mcq', prompt: 'माता-पिता शब्द में कौन-सा समास है?', te: 'माता-पिता పదంలో ఏ సమాసం ఉంది?', options: ['द्वंद्व समास', 'द्विगु समास', 'तत्पुरुष समास'], answer: 'द्वंद्व समास', speak: 'माता-पिता' },
+    { id: 'p26', unitId: 'u5', cat: 'व्याकरण', type: 'mcq', prompt: 'चौराहा (चार राहों का समूह) में कौन-सा समास है?', te: 'चौराहा పదంలో ఏ సమాసం ఉంది?', options: ['द्विगु समास', 'द्वंद्व समास', 'कर्मधारय समास'], answer: 'द्विगु समास', speak: 'चौराहा' },
+    { id: 'p27', unitId: 'u5', cat: 'व्याकरण', type: 'mcq', prompt: 'नीलकमल किस समास का उदाहरण है?', te: 'नीलकमल ఏ సమాసానికి ఉదాహరణ?', options: ['कर्मधारय समास', 'द्विगु समास', 'अव्ययीभाव समास'], answer: 'कर्मधारय समास', speak: 'नीलकमल' },
+    { id: 'p28', unitId: 'u6', cat: 'व्याकरण', type: 'mcq', prompt: 'उपकार शब्द में कौन-सा उपसर्ग लगा है?', te: 'उपकार పదంలో ఏ ఉపసర్గ ఉంది?', options: ['उप', 'कार', 'उ'], answer: 'उप', speak: 'उपकार' },
+    { id: 'p29', unitId: 'u6', cat: 'व्याकरण', type: 'mcq', prompt: 'अन्याय शब्द में उपसर्ग अलग करें।', te: 'अन्याय లో ఉపసర్గను గుర్తించండి.', options: ['अ + न्याय', 'अन + याय', 'अन् + आय'], answer: 'अ + न्याय', speak: 'अन्याय' },
+    { id: 'p30', unitId: 'u6', cat: 'व्याकरण', type: 'mcq', prompt: 'विज्ञान शब्द में कौन-सा उपसर्ग है?', te: 'विज्ञान పదంలో ఏ ఉపసర్గ ఉంది?', options: ['वि', 'ज्ञान', 'विज्ञ'], answer: 'वि', speak: 'विज्ञान' },
+    { id: 'p31', unitId: 'u6', cat: 'व्याकरण', type: 'mcq', prompt: 'सफलता शब्द में कौन-सा प्रत्यय है?', te: 'सफलता పదంలో ఏ ప్రత్యయం ఉంది?', options: ['ता', 'सफल', 'स'], answer: 'ता', speak: 'सफलता' },
+    { id: 'p32', unitId: 'u6', cat: 'व्याकरण', type: 'mcq', prompt: 'भारतीय शब्द में कौन-सा प्रत्यय लगा है?', te: 'भारतीय పదంలో ఏ ప్రత్యయం ఉంది?', options: ['ईय', 'य', 'भारत'], answer: 'ईय', speak: 'भारतीय' },
+    { id: 'p33', unitId: 'u7', cat: 'शब्द', type: 'mcq', prompt: 'सूर्य का पर्यायवाची शब्द कौन-सा है?', te: 'सूर्य పదానికి పర్యాయపదం ఏది?', options: ['रवि', 'शशि', 'जल'], answer: 'रवि', speak: 'सूर्य, रवि' },
+    { id: 'p34', unitId: 'u7', cat: 'शब्द', type: 'mcq', prompt: 'पानी का पर्यायवाची शब्द चुनें।', te: 'पानी పదానికి పర్యాయపదం ఎంచుకోండి.', options: ['जल / नीर', 'अग्नि / अनल', 'पवन / वायु'], answer: 'जल / नीर', speak: 'जल, नीर' },
+    { id: 'p35', unitId: 'u7', cat: 'शब्द', type: 'mcq', prompt: 'आशा का सही विलोम शब्द क्या है?', te: 'आशा పదానికి వ్యతిరేక పదం ఏమిటి?', options: ['निराशा', 'प्रयास', 'विश्वास'], answer: 'निराशा', speak: 'आशा, निराशा' },
+    { id: 'p36', unitId: 'u7', cat: 'शब्द', type: 'mcq', prompt: 'अंधकार का विलोम शब्द चुनें।', te: 'अंधकार పదానికి వ్యతిరేక పదం ఎంచుకోండి.', options: ['प्रकाश', 'रात्रि', 'छाया'], answer: 'प्रकाश', speak: 'अंधकार, प्रकाश' },
+    { id: 'p37', unitId: 'u7', cat: 'शब्द', type: 'mcq', prompt: 'आँखों का तारा मुहावरे का सही अर्थ क्या है?', te: 'आँखों का तारा జాతీయానికి సరైన అర్థం ఏమిటి?', options: ['बहुत प्यारा होना', 'बहुत गुस्सा होना', 'तेज़ दौड़ना'], answer: 'बहुत प्यारा होना', speak: 'आँखों का तारा' },
+    { id: 'p38', unitId: 'u7', cat: 'शब्द', type: 'mcq', prompt: 'नौ दो ग्यारह होना मुहावरे का अर्थ चुनें।', te: 'नौ दो ग्यारह होना జాతీయానికి అర్థం ఎంచుకోండి.', options: ['भाग जाना', 'गिनती करना', 'वापस आना'], answer: 'भाग जाना', speak: 'नौ दो ग्यारह होना' },
+    { id: 'p39', unitId: 'u8', cat: 'वाक्य', type: 'mcq', prompt: '(हमारे त्योहार) राखी के दिन बहन भाई की कलाई पर क्या बाँधती है?', te: 'రాఖీ పండుగ రోజు సోదరి సోదరుడి మణికట్టుపై ఏమి కడుతుంది?', options: ['राखी', 'फूलमाला', 'रूमाल'], answer: 'राखी', speak: 'राखी के दिन बहन भाई की कलाई पर राखी बाँधती है।' },
+    { id: 'p40', unitId: 'u8', cat: 'वाक्य', type: 'mcq', prompt: '(ईदगाह) हामिद ने मेले से अपनी दादी अमीना के लिए क्या खरीदा?', te: 'హామిద్ జాతరలో తన నానమ్మ అమీనా కోసం ఏమి కొన్నాడు?', options: ['चिमटा', 'खिलौना', 'मिठाई'], answer: 'चिमटा', speak: 'हामिद ने अपनी दादी के लिए चिमटा खरीदा।' },
+    { id: 'p41', unitId: 'u8', cat: 'वाक्य', type: 'mcq', prompt: '(बरसते बादल) कविता के कवि कौन हैं?', te: 'बरसते बादल కవితను రచించిన కవి ఎవరు?', options: ['सुमित्रानंदन पंत', 'प्रेमचंद', 'कबीरदास'], answer: 'सुमित्रानंदन पंत', speak: 'सुमित्रानंदन पंत' },
+    { id: 'p42', unitId: 'u8', cat: 'वाक्य', type: 'mcq', prompt: '(रमज़ान) तीस दिनों के रोज़ों के बाद कौन-सा त्योहार मनाया जाता है?', te: 'ముప్పై రోజుల ఉపవాసాల తర్వాత ఏ పండుగ జరుపుకుంటారు?', options: ['ईद-उल-फ़ित्र', 'होली', 'संक्रांति'], answer: 'ईद-उल-फ़ित्र', speak: 'तीस दिनों के रोज़ों के बाद ईद-उल-फ़ित्र मनाया जाता है।' }
+  ];
+
+  const CHAT_SCENARIOS = {
+    greetings: {
+      starter: { hi: 'नमस्ते! मैं सव्यसाची हूँ। आप कैसे हैं?', tr: 'Namaste! Main Savyasachi hoon. Aap kaise hain?', te: 'నమస్తే! నేను సవ్యసాచిని. మీరు ఎలా ఉన్నారు?' },
+      replies: [
+        { user: 'मैं ठीक हूँ, धन्यवाद!', hi: 'बहुत अच्छा! आज आप कौन-सा पाठ पढ़ना चाहते हैं?', tr: 'Bahut achha! Aaj aap kaun-sa paath padhna chahte hain?', te: 'చాలా మంచిది! ఈరోజు మీరు ఏ పాఠం చదవాలనుకుంటున్నారు?' },
+        { user: 'सुप्रभात गुरु जी!', hi: 'सुप्रभात! आपकी हिंदी बहुत अच्छी है।', tr: 'Suprabhat! Aapki Hindi bahut achhi hai.', te: 'శుభోదయం! మీ హిందీ చాలా బాగుంది.' }
+      ]
+    },
+    routine: {
+      starter: { hi: 'आप सुबह कितने बजे उठते हैं?', tr: 'Aap subah kitne baje uthte hain?', te: 'మీరు ఉదయం ఎన్ని గంటలకు నిద్రలేస్తారు?' },
+      replies: [
+        { user: 'मैं सुबह छह बजे उठता हूँ।', hi: 'शाबाश! सुबह जल्दी उठना स्वास्थ्य के लिए बहुत अच्छा है।', tr: 'Shabash! Subah jaldi uthna swasthya ke liye bahut achha hai.', te: 'శభాష్! ఉదయాన్నే త్వరగా లేవడం ఆరోగ్యానికి చాలా మంచిది.' },
+        { user: 'मैं आठ बजे स्कूल जाता हूँ।', hi: 'बहुत बढ़िया! आप स्कूल कैसे जाते हैं?', tr: 'Bahut badhiya! Aap school kaise jaate hain?', te: 'చాలా బాగుంది! మీరు పాఠశాలకు ఎలా వెళతారు?' }
+      ]
+    },
+    market: {
+      starter: { hi: 'नमस्ते! आपको बाज़ार से क्या खरीदना है?', tr: 'Namaste! Aapko bazaar se kya khareedna hai?', te: 'నమస్తే! మీరు మార్కెట్ నుండి ఏమి కొనాలి?' },
+      replies: [
+        { user: 'मुझे फल और सब्ज़ियाँ चाहिए।', hi: 'ताज़े फल सेहत के लिए अच्छे होते हैं। एक किलो सेब लीजिए।', tr: 'Taaze phal sehat ke liye achhe hote hain. Ek kilo seb lijiye.', te: 'తాజా పండ్లు ఆరోగ్యానికి మంచివి. ఒక కిలో ఆపిల్ తీసుకోండి.' },
+        { user: 'इस किताब की कीमत क्या है?', hi: 'इस किताब की कीमत पचास रुपये है।', tr: 'Is kitaab ki keemat pachaas rupaye hai.', te: 'ఈ పుస్తకం ధర యాభై రూపాయలు.' }
+      ]
+    },
+    family: {
+      starter: { hi: 'अपने परिवार के बारे में कुछ वाक्य बताइए।', tr: 'Apne parivaar ke baare mein kuch vaakya bataiye.', te: 'మీ కుటుంబం గురించి కొన్ని వాక్యాలు చెప్పండి.' },
+      replies: [
+        { user: 'मेरे परिवार में चार सदस्य हैं।', hi: 'बहुत सुंदर! आपके माता-पिता क्या करते हैं?', tr: 'Bahut sundar! Aapke maata-pita kya karte hain?', te: 'చాలా బాగుంది! మీ తల్లిదండ్రులు ఏమి చేస్తారు?' },
+        { user: 'मेरी एक छोटी बहन है।', hi: 'वह किस कक्षा में पढ़ती है?', tr: 'Vah kis kaksha mein padhti hai?', te: 'ఆమె ఏ తరగతి చదువుతోంది?' }
+      ]
+    },
+    grammar: {
+      starter: { hi: 'व्याकरण में आप क्या सीखना चाहते हैं—लिंग, वचन या काल?', tr: 'Vyaakaran mein aap kya seekhna chahte hain—ling, vachan ya kaal?', te: 'వ్యాకరణంలో మీరు ఏమి నేర్చుకోవాలనుకుంటున్నారు—లింగం, వచనం లేదా కాలం?' },
+      replies: [
+        { user: 'लिंग के उदाहरण बताइए।', hi: 'पुल्लिंग से स्त्रीलिंग: लड़का → लड़की, अध्यापक → अध्यापिका।', tr: 'Pulling se streeling: ladka → ladki, adhyapak → adhyapika.', te: 'పుల్లింగం నుండి స్త్రీలింగం: అబ్బాయి → అమ్మాయి, ఉపాధ్యాయుడు → ఉపాధ్యాయిని.' },
+        { user: 'वचन के उदाहरण बताइए।', hi: 'एकवचन से बहुवचन: किताब → किताबें, बच्चा → बच्चे।', tr: 'Ekvachan se bahuvachan: kitaab → kitaabein, bachcha → bachche.', te: 'ఏకవచనం నుండి బహువచనం: పుస్తకం → పుస్తకాలు, పిల్లవాడు → పిల్లలు.' }
+      ]
+    }
+  };
+
+  function getStuProgressKey() {
+    return 'lhws_stu_prog_' + (currentUser ? currentUser.student_uid : 'guest');
+  }
+
+  function loadStuProgressState() {
+    const fallback = { xp: 0, streak: 1, hearts: 5, unlockedUnits: ['u1'], lastDate: new Date().toISOString().slice(0, 10) };
+    try {
+      const raw = localStorage.getItem(getStuProgressKey());
+      return raw ? { ...fallback, ...JSON.parse(raw) } : fallback;
+    } catch { return fallback; }
+  }
+
+  function saveStuProgressState(st) {
+    localStorage.setItem(getStuProgressKey(), JSON.stringify(st));
+    updateStudentStatBar();
+  }
+
+  function updateStudentStatBar() {
+    const st = loadStuProgressState();
+    document.getElementById('stuStatXp').textContent = st.xp;
+    document.getElementById('stuStatStreak').textContent = st.streak;
+    document.getElementById('stuStatHearts').textContent = st.hearts;
+  }
 
   function showToast(msg) {
     const t = document.getElementById('toast');
@@ -815,12 +1154,15 @@
 
   function selectLoginRole(role) {
     currentRole = role;
-    ['student', 'teacher', 'owner'].forEach(r => {
+    ['student', 'teacher', 'hm', 'meo', 'deo', 'owner'].forEach(r => {
       document.getElementById('tab-' + r).classList.toggle('active', r === role);
     });
     const labelMap = {
       student: 'Student Login ID (UID)',
       teacher: 'Teacher Login ID (UID)',
+      hm: 'Headmaster (HM) Login ID',
+      meo: 'MEO Login ID',
+      deo: 'DEO Login ID',
       owner: 'Owner Login ID'
     };
     document.getElementById('uidLabel').textContent = labelMap[role];
@@ -833,7 +1175,7 @@
 
     if (currentRole === 'owner') {
       if (uid === OWNER_UID && pw === OWNER_PASS) {
-        currentUser = { role: 'owner', name: 'App Owner' };
+        currentUser = { role: 'owner', name: 'Savyasachi (Owner)' };
         openDashboard('owner');
       } else {
         showToast('Invalid Owner ID or Password');
@@ -841,12 +1183,17 @@
       return;
     }
 
+    if (['hm', 'meo', 'deo'].includes(currentRole)) {
+      const { data, error } = await sb.from('officials').select('*').eq('role', currentRole).eq('official_uid', uid).eq('password', pw).maybeSingle();
+      if (error || !data) { showToast(`Invalid ${currentRole.toUpperCase()} ID or Password`); return; }
+      currentUser = { role: currentRole, ...data };
+      openDashboard('official');
+      return;
+    }
+
     if (currentRole === 'teacher') {
       const { data, error } = await sb.from('teachers').select('*').eq('teacher_uid', uid).eq('password', pw).maybeSingle();
-      if (error || !data) {
-        showToast('Invalid Teacher UID or Password');
-        return;
-      }
+      if (error || !data) { showToast('Invalid Teacher UID or Password'); return; }
       currentUser = { role: 'teacher', ...data };
       openDashboard('teacher');
       return;
@@ -854,10 +1201,7 @@
 
     if (currentRole === 'student') {
       const { data, error } = await sb.from('students').select('*').eq('student_uid', uid).eq('password', pw).maybeSingle();
-      if (error || !data) {
-        showToast('Invalid Student UID or Password');
-        return;
-      }
+      if (error || !data) { showToast('Invalid Student UID or Password'); return; }
       currentUser = { role: 'student', ...data };
       openDashboard('student');
     }
@@ -871,135 +1215,47 @@
       document.getElementById('studentView').classList.remove('hidden');
       document.getElementById('loggedUserLabel').textContent = `${currentUser.student_name} (${currentUser.student_uid})`;
       document.getElementById('stuWelcome').textContent = `नमस्ते, ${currentUser.student_name}!`;
-      document.getElementById('stuMeta').textContent = `${currentUser.class_name} • ${currentUser.school_name}, ${currentUser.mandal}`;
+      document.getElementById('stuMeta').textContent = `${currentUser.class_name} (Sec ${currentUser.section || 'A'}) • ${currentUser.school_name}, ${currentUser.mandal}`;
+      updateStudentStatBar();
+      renderDuoUnits();
+      renderPschoolGrid();
+      startChatScenario();
       loadStudentData();
+    } else if (role === 'official') {
+      document.getElementById('officialView').classList.remove('hidden');
+      document.getElementById('loggedUserLabel').textContent = `${currentUser.official_name} (${currentUser.role.toUpperCase()})`;
+      document.getElementById('offWelcome').textContent = `Welcome, ${currentUser.official_name} (${currentUser.role.toUpperCase()})`;
+      const scopeText = currentUser.role === 'hm'
+        ? `${currentUser.school_name}, ${currentUser.mandal}`
+        : currentUser.role === 'meo'
+          ? `Mandal: ${currentUser.mandal}, ${currentUser.district}`
+          : `District: ${currentUser.district}, ${currentUser.state}`;
+      document.getElementById('offMeta').textContent = `Jurisdiction: ${scopeText}`;
+      loadOfficialData();
     } else if (role === 'teacher') {
       document.getElementById('teacherView').classList.remove('hidden');
       document.getElementById('loggedUserLabel').textContent = `${currentUser.teacher_name} (${currentUser.teacher_uid})`;
       document.getElementById('tchWelcome').textContent = `Welcome, ${currentUser.teacher_name}`;
       document.getElementById('tchMeta').textContent = `${currentUser.school_name} • ${currentUser.mandal}, ${currentUser.district}, ${currentUser.state}`;
+      renderSectionSummary();
+      refreshBulkSectionDropdown();
       loadTeacherData();
     } else if (role === 'owner') {
       document.getElementById('ownerView').classList.remove('hidden');
-      document.getElementById('loggedUserLabel').textContent = 'Owner Admin';
+      document.getElementById('loggedUserLabel').textContent = 'Owner Admin (Full Rights)';
       loadOwnerData();
     }
   }
 
   function logout() {
     currentUser = null;
-    ['studentView', 'teacherView', 'ownerView', 'userHeaderInfo'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    ['studentView', 'officialView', 'teacherView', 'ownerView', 'userHeaderInfo'].forEach(id => document.getElementById(id).classList.add('hidden'));
     document.getElementById('loginView').classList.remove('hidden');
     document.getElementById('loginPassword').value = '';
   }
 
-  // ================= GEMINI AI HELPERS (OWNER) =================
-  async function callGeminiBackend(payload) {
-    const res = await fetch('/api/ai', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      throw new Error(data.error || 'AI service error');
-    }
-    return data.result;
-  }
-
-  async function generateQuizWithAI() {
-    const topic = document.getElementById('aiQuizTopic').value.trim();
-    const count = document.getElementById('aiQuizCount').value;
-    const className = document.getElementById('qClass').value;
-
-    if (!topic) {
-      showToast('Enter a Hindi topic or chapter name first.');
-      return;
-    }
-
-    const btn = document.getElementById('btnAiQuiz');
-    const origText = btn.textContent;
-    btn.disabled = true;
-    btn.textContent = '⏳ Generating Questions...';
-
-    try {
-      const rawText = await callGeminiBackend({
-        action: 'generate_quiz',
-        topic,
-        className,
-        count
-      });
-      const cleaned = rawText
-        .replace(/```[a-z]*\n?/gi, '')
-        .replace(/```/g, '')
-        .split('\n')
-        .map(l => l.replace(/^\d+[\).\-\s]+/, '').trim())
-        .filter(l => l.split('|').length >= 6)
-        .join('\n');
-
-      if (!cleaned) {
-        throw new Error('Could not parse generated questions. Please try again.');
-      }
-
-      document.getElementById('qBulkText').value = cleaned;
-      if (!document.getElementById('qTitle').value.trim()) {
-        document.getElementById('qTitle').value = topic;
-      }
-      showToast('Questions generated! Review them below and click Publish Quiz.');
-    } catch (err) {
-      showToast('AI Error: ' + err.message);
-    } finally {
-      btn.disabled = false;
-      btn.textContent = origText;
-    }
-  }
-
-  async function generateLessonWithAI() {
-    const topic = document.getElementById('aiLessonTopic').value.trim();
-    const className = document.getElementById('lClass').value;
-
-    if (!topic) {
-      showToast('Enter a lesson topic first.');
-      return;
-    }
-
-    const btn = document.getElementById('btnAiLesson');
-    const origText = btn.textContent;
-    btn.disabled = true;
-    btn.textContent = '⏳ Generating Lesson...';
-
-    try {
-      const rawText = await callGeminiBackend({
-        action: 'generate_lesson',
-        topic,
-        className
-      });
-      const jsonMatch = rawText.match(/\{[\s\S]*\}/);
-      if (!jsonMatch) {
-        throw new Error('Invalid AI format received. Please try again.');
-      }
-      const parsed = JSON.parse(jsonMatch[0]);
-
-      document.getElementById('lTitle').value = parsed.title || topic;
-      document.getElementById('lType').value = 'Reading & Pronunciation';
-      document.getElementById('lHindiText').value = parsed.hindi_text || '';
-      document.getElementById('lMeaning').value = parsed.meaning_helper || '';
-      showToast('Lesson generated! Review below and click Publish Lesson / Material.');
-    } catch (err) {
-      showToast('AI Error: ' + err.message);
-    } finally {
-      btn.disabled = false;
-      btn.textContent = origText;
-    }
-  }
-
-  // ================= HINDI SPEECH (READING & PRONUNCIATION) =================
-  function speakHindi(text, rate = 0.95) {
-    if (!text) return;
-    if (!('speechSynthesis' in window)) {
-      showToast('Your browser does not support voice playback.');
-      return;
-    }
+  function speakHindi(text, rate = 0.92) {
+    if (!text || !('speechSynthesis' in window)) return;
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(text);
     utter.lang = 'hi-IN';
@@ -1010,81 +1266,316 @@
     window.speechSynthesis.speak(utter);
   }
 
-  function normalizeHindi(str) {
-    return str.replace(/[।?!,.\-"'()]/g, '').replace(/\s+/g, ' ').trim();
-  }
+  let activeDuoSession = null;
 
-  function calcSimilarity(target, spoken) {
-    const tWords = normalizeHindi(target).split(' ').filter(Boolean);
-    const sWords = normalizeHindi(spoken).split(' ').filter(Boolean);
-    if (!tWords.length) return 0;
-    let matches = 0;
-    tWords.forEach(w => {
-      if (sWords.includes(w)) matches++;
-    });
-    return Math.round((matches / tWords.length) * 100);
-  }
-
-  function checkPronunciationById(lessonId) {
-    const lesson = studentLessonsCache.find(l => l.id === lessonId);
-    if (lesson) checkPronunciation(lesson.id, lesson.title, lesson.hindi_text);
-  }
-
-  function checkPronunciation(lessonId, lessonTitle, targetText) {
-    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRec) {
-      showToast('Please use Google Chrome for Hindi microphone pronunciation check.');
-      return;
-    }
-    const feedbackEl = document.getElementById('mic-feedback-' + lessonId);
-    feedbackEl.innerHTML = `<span style="color:#2563eb; font-weight:600;">🎙️ Listening... Please read the Hindi text aloud now.</span>`;
-
-    const recognition = new SpeechRec();
-    recognition.lang = 'hi-IN';
-    recognition.interimResults = false;
-    recognition.maxAlternatives = 1;
-
-    recognition.onresult = async (event) => {
-      const spoken = event.results[0][0].transcript;
-      const pct = calcSimilarity(targetText, spoken);
-      const stars = pct >= 80 ? 3 : pct >= 50 ? 2 : pct > 0 ? 1 : 0;
-      const starStr = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
-
-      feedbackEl.innerHTML = `
-        <div style="margin-top:8px; padding:10px; background:#f8fafc; border-radius:8px; border:1px solid #cbd5e1;">
-          <div><strong>You said:</strong> <span class="hindi">${esc(spoken)}</span></div>
-          <div><strong>Accuracy:</strong> ${pct}% &nbsp; <span>${starStr}</span></div>
+  function renderDuoUnits() {
+    const st = loadStuProgressState();
+    document.getElementById('duoUnitsList').innerHTML = DUO_UNITS.map((u, idx) => {
+      const unlocked = st.unlockedUnits.includes(u.id);
+      return `
+        <div class="duo-node ${unlocked ? 'unlocked' : 'locked'}">
+          <div>
+            <strong>Unit ${idx + 1}: <span class="hindi">${esc(u.title)}</span></strong>
+            <div style="font-size:0.82rem; color:var(--muted);">${esc(u.te)}</div>
+          </div>
+          <button class="btn btn-primary" ${!unlocked ? 'disabled' : ''} onclick="startDuoUnit('${u.id}')">
+            ${unlocked ? 'Start Unit ▶' : '🔒 Locked'}
+          </button>
         </div>
       `;
-
-      if (currentUser && currentUser.role === 'student') {
-        await sb.from('results').insert([{
-          student_uid: currentUser.student_uid,
-          student_name: currentUser.student_name,
-          class_name: currentUser.class_name,
-          school_name: currentUser.school_name,
-          mandal: currentUser.mandal,
-          district: currentUser.district,
-          state: currentUser.state,
-          activity_type: 'Reading & Pronunciation',
-          activity_title: lessonTitle,
-          score: stars,
-          total_marks: 3
-        }]);
-        loadStudentProgress();
-      }
-    };
-
-    recognition.onerror = () => {
-      feedbackEl.innerHTML = `<span style="color:#dc2626;">Could not hear clearly. Tap Speak again and read loudly.</span>`;
-    };
-
-    recognition.start();
+    }).join('');
   }
 
-  // ================= STUDENT FUNCTIONS =================
+  function startDuoUnit(unitId) {
+    const qs = PRACTICE_BANK.filter(p => p.unitId === unitId);
+    if (!qs.length) return;
+    activeDuoSession = { unitId, qs, index: 0, correct: 0, selected: '', tiles: [], checked: false, isOk: false };
+    renderDuoRunner();
+  }
+
+  function renderDuoRunner() {
+    const box = document.getElementById('duoLessonRunner');
+    if (!activeDuoSession) { box.classList.add('hidden'); return; }
+    box.classList.remove('hidden');
+
+    const st = loadStuProgressState();
+    if (st.hearts <= 0) {
+      box.innerHTML = `
+        <h3>❤️ Out of Hearts!</h3>
+        <p style="margin:8px 0;">Tap below for a free practice refill and continue your lesson.</p>
+        <button class="btn btn-primary" onclick="refillDuoHearts()">Refill All 5 Hearts (Free)</button>
+      `;
+      return;
+    }
+
+    const s = activeDuoSession;
+    if (s.index >= s.qs.length) {
+      const pct = Math.round((s.correct / s.qs.length) * 100);
+      const earnedXp = s.correct * 10 + (pct >= 70 ? 20 : 0);
+      st.xp += earnedXp;
+
+      const uIdx = DUO_UNITS.findIndex(u => u.id === s.unitId);
+      const nextU = DUO_UNITS[uIdx + 1];
+      let unlockNote = '';
+      if (pct >= 70 && nextU && !st.unlockedUnits.includes(nextU.id)) {
+        st.unlockedUnits.push(nextU.id);
+        unlockNote = `<p style="color:#15803d; font-weight:600;">🎉 Unlocked Next Unit: ${esc(nextU.title)}</p>`;
+      }
+      saveStuProgressState(st);
+      renderDuoUnits();
+      logPracticeToSupabase('Duolingo Unit', s.unitId.toUpperCase(), s.correct, s.qs.length);
+      speakHindi('बहुत बढ़िया! आपने यह इकाई पूरी कर ली है।');
+
+      box.innerHTML = `
+        <h3>🎉 Unit Complete!</h3>
+        <p style="margin:8px 0;">Score: <strong>${s.correct}/${s.qs.length} (${pct}%)</strong> • Earned: <strong>+${earnedXp} XP</strong></p>
+        ${unlockNote}
+        <button class="btn btn-outline" onclick="activeDuoSession=null; renderDuoRunner();">Back to Path</button>
+      `;
+      return;
+    }
+
+    const q = s.qs[s.index];
+    let bodyHtml = '';
+    if (q.type === 'mcq') {
+      bodyHtml = q.options.map(opt => `
+        <button type="button" class="quiz-option hindi ${s.selected === opt ? 'selected' : ''}" onclick="pickDuoMcq('${esc(opt)}')">${esc(opt)}</button>
+      `).join('');
+    } else {
+      const tray = s.tiles.length
+        ? s.tiles.map((t, i) => `<button type="button" class="tile-chip hindi" onclick="removeDuoTile(${i})">${esc(t)} ✕</button>`).join('')
+        : `<span style="color:var(--muted); font-size:0.86rem;">Tap Hindi words below in order...</span>`;
+      const bank = q.tiles.map(t => `<button type="button" class="tile-chip hindi" onclick="addDuoTile('${esc(t)}')">${esc(t)}</button>`).join('');
+      bodyHtml = `<div class="tile-tray">${tray}</div><div>${bank}</div>`;
+    }
+
+    const fb = s.checked
+      ? `<div class="feedback-bar ${s.isOk ? 'ok' : 'err'}">
+           ${s.isOk ? 'सही उत्तर! / చాలా బాగుంది!' : 'फिर से कोशिश करें — Answer: ' + esc(q.answer)}
+           <div style="font-weight:normal; font-size:0.85rem; margin-top:4px;">${esc(q.te)}</div>
+         </div>`
+      : '';
+
+    box.innerHTML = `
+      <div style="font-size:0.8rem; color:var(--muted);">Question ${s.index + 1} of ${s.qs.length}</div>
+      <h4 class="hindi" style="margin:6px 0;">${esc(q.prompt)}</h4>
+      <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">${esc(q.te)}</p>
+      <button type="button" class="btn btn-outline" style="margin-bottom:12px;" onclick="speakHindi('${esc(q.speak)}')">🔊 Listen Hindi</button>
+      <div>${bodyHtml}</div>
+      <div style="margin-top:12px;">
+        ${!s.checked
+          ? `<button type="button" class="btn btn-primary" onclick="checkDuoAnswer()">Check Answer</button>`
+          : `<button type="button" class="btn btn-secondary" onclick="nextDuoQuestion()">Continue ▶</button>`}
+      </div>
+      ${fb}
+    `;
+  }
+
+  function pickDuoMcq(opt) { if (!activeDuoSession.checked) { activeDuoSession.selected = opt; renderDuoRunner(); } }
+  function addDuoTile(w) { if (!activeDuoSession.checked) { activeDuoSession.tiles.push(w); renderDuoRunner(); } }
+  function removeDuoTile(i) { if (!activeDuoSession.checked) { activeDuoSession.tiles.splice(i, 1); renderDuoRunner(); } }
+
+  function checkDuoAnswer() {
+    const s = activeDuoSession;
+    const q = s.qs[s.index];
+    const ans = q.type === 'tiles' ? s.tiles.join(' ') : s.selected;
+    if (!ans) return;
+
+    s.checked = true;
+    s.isOk = ans.trim() === q.answer.trim();
+    const st = loadStuProgressState();
+    if (s.isOk) {
+      s.correct++;
+      st.xp += 10;
+      speakHindi(q.speak);
+    } else {
+      st.hearts = Math.max(0, st.hearts - 1);
+    }
+    saveStuProgressState(st);
+    renderDuoRunner();
+  }
+
+  function nextDuoQuestion() {
+    activeDuoSession.index++;
+    activeDuoSession.selected = '';
+    activeDuoSession.tiles = [];
+    activeDuoSession.checked = false;
+    renderDuoRunner();
+  }
+
+  function refillDuoHearts() {
+    const st = loadStuProgressState();
+    st.hearts = 5;
+    saveStuProgressState(st);
+    renderDuoRunner();
+  }
+
+  let activePschool = null;
+
+  function renderPschoolGrid() {
+    document.getElementById('pschoolCategoryGrid').innerHTML = PSCHOOL_CATEGORIES.map(c => `
+      <div class="pschool-card" onclick="startPschoolDrill('${c.id}')">
+        <strong class="hindi" style="font-size:1.05rem;">${esc(c.label)}</strong>
+        <div style="font-size:0.82rem; color:var(--muted); margin-top:4px;">${esc(c.te)}</div>
+      </div>
+    `).join('');
+  }
+
+  function startPschoolDrill(cat) {
+    const items = PRACTICE_BANK.filter(p => p.cat === cat);
+    activePschool = { cat, items, idx: 0, score: 0, selected: '', answered: false };
+    renderPschoolRunner();
+  }
+
+  function renderPschoolRunner() {
+    const box = document.getElementById('pschoolRunner');
+    if (!activePschool) { box.classList.add('hidden'); return; }
+    box.classList.remove('hidden');
+
+    const p = activePschool;
+    if (p.idx >= p.items.length) {
+      const st = loadStuProgressState();
+      st.xp += p.score * 10;
+      saveStuProgressState(st);
+      logPracticeToSupabase('PSchool Drill', p.cat, p.score, p.items.length);
+      box.innerHTML = `
+        <h3>🎯 ${esc(p.cat)} Drill Complete!</h3>
+        <p style="margin:8px 0;">Score: <strong>${p.score}/${p.items.length}</strong> (+${p.score * 10} XP)</p>
+        <button class="btn btn-outline" onclick="activePschool=null; renderPschoolRunner();">Close</button>
+      `;
+      return;
+    }
+
+    const q = p.items[p.idx];
+    const opts = q.type === 'tiles' ? [q.answer] : q.options;
+    box.innerHTML = `
+      <div style="font-size:0.8rem; color:var(--muted);">${esc(p.cat)} • Item ${p.idx + 1} of ${p.items.length}</div>
+      <h4 class="hindi" style="margin:6px 0;">${esc(q.prompt)}</h4>
+      <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">${esc(q.te)}</p>
+      <button type="button" class="btn btn-outline" style="margin-bottom:10px;" onclick="speakHindi('${esc(q.speak)}')">🔊 Listen</button>
+      ${opts.map(o => `<button type="button" class="quiz-option hindi ${p.selected === o ? 'selected' : ''}" onclick="checkPschoolOption('${esc(o)}')">${esc(o)}</button>`).join('')}
+      ${p.answered ? `
+        <div class="feedback-bar ${p.selected === q.answer ? 'ok' : 'err'}">
+          ${p.selected === q.answer ? 'सही! / సరైన సమాధానం!' : 'Answer: ' + esc(q.answer)}
+        </div>
+        <button type="button" class="btn btn-secondary" style="margin-top:10px;" onclick="activePschool.idx++; activePschool.answered=false; activePschool.selected=''; renderPschoolRunner();">Next ▶</button>
+      ` : ''}
+    `;
+  }
+
+  function checkPschoolOption(opt) {
+    if (activePschool.answered) return;
+    const q = activePschool.items[activePschool.idx];
+    activePschool.selected = opt;
+    activePschool.answered = true;
+    if (opt === q.answer) {
+      activePschool.score++;
+      speakHindi(q.speak);
+    }
+    renderPschoolRunner();
+  }
+
+  let chatHistory = [];
+
+  function startChatScenario() {
+    const key = document.getElementById('chatScenario').value;
+    const sc = CHAT_SCENARIOS[key];
+    chatHistory = [{ sender: 'bot', ...sc.starter }];
+    renderChatBox();
+    speakHindi(sc.starter.hi);
+  }
+
+  function renderChatBox() {
+    const key = document.getElementById('chatScenario').value;
+    const sc = CHAT_SCENARIOS[key];
+    const box = document.getElementById('chatMessages');
+
+    box.innerHTML = chatHistory.map(m => {
+      if (m.sender === 'user') {
+        return `<div class="chat-msg user hindi"><strong>You:</strong> ${esc(m.text)}</div>`;
+      }
+      return `
+        <div class="chat-msg bot">
+          <div class="hindi" style="font-weight:700; font-size:1rem; color:#15803d;">${esc(m.hi)}</div>
+          <div style="font-size:0.84rem; color:#334155;"><em>${esc(m.tr)}</em></div>
+          <div style="font-size:0.84rem; color:#1e40af;">${esc(m.te)}</div>
+          <button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:0.78rem; margin-top:6px;" onclick="speakHindi('${esc(m.hi)}')">🔊 Listen</button>
+        </div>
+      `;
+    }).join('');
+    box.scrollTop = box.scrollHeight;
+
+    document.getElementById('chatQuickReplies').innerHTML = sc.replies.map((r, idx) => `
+      <button type="button" class="btn btn-outline hindi" style="font-size:0.82rem;" onclick="pickQuickChat(${idx})">${esc(r.user)}</button>
+    `).join('');
+  }
+
+  function pickQuickChat(idx) {
+    const key = document.getElementById('chatScenario').value;
+    const item = CHAT_SCENARIOS[key].replies[idx];
+    chatHistory.push({ sender: 'user', text: item.user });
+    chatHistory.push({ sender: 'bot', hi: item.hi, tr: item.tr, te: item.te });
+    renderChatBox();
+    speakHindi(item.hi);
+  }
+
+  function sendChatMessage() {
+    const input = document.getElementById('chatUserInput');
+    const txt = input.value.trim();
+    if (!txt) return;
+    input.value = '';
+    chatHistory.push({ sender: 'user', text: txt });
+
+    const key = document.getElementById('chatScenario').value;
+    const fallback = CHAT_SCENARIOS[key].replies[0];
+    chatHistory.push({
+      sender: 'bot',
+      hi: 'बहुत अच्छा प्रयास! ' + fallback.hi,
+      tr: 'Bahut achha prayaas! ' + fallback.tr,
+      te: 'చాలా మంచి ప్రయత్నం! ' + fallback.te
+    });
+    renderChatBox();
+    speakHindi(fallback.hi);
+  }
+
+  function speakChatWithMic() {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRec) { showToast('Use Chrome for Hindi voice input.'); return; }
+    const rec = new SpeechRec();
+    rec.lang = 'hi-IN';
+    rec.onresult = (e) => {
+      document.getElementById('chatUserInput').value = e.results[0][0].transcript;
+      sendChatMessage();
+    };
+    rec.start();
+  }
+
+  async function logPracticeToSupabase(activityType, title, score, total) {
+    if (!currentUser || currentUser.role !== 'student') return;
+    await sb.from('results').insert([{
+      student_uid: currentUser.student_uid,
+      student_name: currentUser.student_name,
+      class_name: currentUser.class_name,
+      school_name: currentUser.school_name,
+      mandal: currentUser.mandal,
+      district: currentUser.district,
+      state: currentUser.state,
+      activity_type: activityType,
+      activity_title: title,
+      score,
+      total_marks: total
+    }]);
+    loadStudentProgress();
+  }
+
+  function shareStudentWhatsApp() {
+    const st = loadStuProgressState();
+    const msg = `Learn Hindi with Savyasachi - Progress Report\nStudent: ${currentUser.student_name} (${currentUser.class_name})\nSchool: ${currentUser.school_name}\nTotal XP: ${st.xp} | Streak: ${st.streak} days`;
+    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+  }
+
   function switchStuTab(tabId, btn) {
-    ['stu-lessons', 'stu-quizzes', 'stu-progress'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    ['stu-duolingo', 'stu-pschool', 'stu-chat', 'stu-lessons', 'stu-quizzes', 'stu-progress'].forEach(id => document.getElementById(id).classList.add('hidden'));
     document.getElementById(tabId).classList.remove('hidden');
     btn.parentElement.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
@@ -1096,11 +1587,11 @@
     const container = document.getElementById('studentLessonsList');
 
     if (!studentLessonsCache.length) {
-      container.innerHTML = `<div class="card"><p>No lessons uploaded yet for ${esc(currentUser.class_name)}.</p></div>`;
+      container.innerHTML = `<div class="card"><p>No extra study materials uploaded yet for ${esc(currentUser.class_name)}.</p></div>`;
     } else {
       container.innerHTML = studentLessonsCache.map(l => {
         const words = (l.hindi_text || '').split(/\s+/).filter(Boolean);
-        const wordChips = words.map(w => `<span class="word-chip hindi" data-text="${esc(w)}" onclick="speakHindi(this.dataset.text, 0.85)" title="Tap to hear word">${esc(w)}</span>`).join('');
+        const wordChips = words.map(w => `<span class="word-chip hindi" data-text="${esc(w)}" onclick="speakHindi(this.dataset.text, 0.85)">${esc(w)}</span>`).join('');
         return `
           <div class="card">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
@@ -1109,19 +1600,13 @@
             </div>
             ${l.hindi_text ? `
               <div style="background:#f0fdf4; padding:14px; border-radius:12px; margin-bottom:10px;">
-                <p style="font-size:0.8rem; color:#166534; margin-bottom:6px;">Tap any word to hear it, or use the buttons below:</p>
                 <div style="margin-bottom:10px;">${wordChips}</div>
                 ${l.meaning_helper ? `<p style="font-size:0.88rem; color:#475569; margin-bottom:10px;">💡 ${esc(l.meaning_helper)}</p>` : ''}
-                <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                  <button class="btn btn-primary" data-text="${esc(l.hindi_text)}" onclick="speakHindi(this.dataset.text, 0.95)">🔊 Listen Full Sentence</button>
-                  <button class="btn btn-outline" data-text="${esc(l.hindi_text)}" onclick="speakHindi(this.dataset.text, 0.65)">🐢 Listen Slowly</button>
-                  <button class="btn btn-accent" onclick="checkPronunciationById(${l.id})">🎙️ Speak & Check Pronunciation</button>
-                </div>
-                <div id="mic-feedback-${l.id}"></div>
+                <button class="btn btn-primary" data-text="${esc(l.hindi_text)}" onclick="speakHindi(this.dataset.text, 0.95)">🔊 Listen</button>
               </div>
             ` : ''}
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              ${l.file_url ? `<button class="btn btn-secondary" onclick="openFileLesson(${l.id})">📂 Open Study Material (${esc(l.material_type)})</button>` : ''}
+              ${l.file_url ? `<button class="btn btn-secondary" onclick="openFileLesson(${l.id})">📂 Open File</button>` : ''}
               ${l.html_content ? `<button class="btn btn-secondary" onclick="openHtmlLesson(${l.id})">🧩 Open Interactive Lesson</button>` : ''}
             </div>
           </div>
@@ -1132,19 +1617,17 @@
     const { data: quizzes } = await sb.from('quizzes').select('*').order('created_at', { ascending: false });
     studentQuizzesCache = (quizzes || []).filter(q => q.class_name === currentUser.class_name || q.class_name === 'ALL');
     const qContainer = document.getElementById('studentQuizzesList');
-    if (!studentQuizzesCache.length) {
-      qContainer.innerHTML = `<div class="card"><p>No quizzes available yet for ${esc(currentUser.class_name)}.</p></div>`;
-    } else {
-      qContainer.innerHTML = studentQuizzesCache.map(q => `
-        <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-          <div>
-            <h3>${esc(q.title)}</h3>
-            <p style="font-size:0.84rem; color:var(--muted);">${(q.questions || []).length} Questions • ${esc(q.class_name)}</p>
+    qContainer.innerHTML = studentQuizzesCache.length
+      ? studentQuizzesCache.map(q => `
+          <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+              <h3>${esc(q.title)}</h3>
+              <p style="font-size:0.84rem; color:var(--muted);">${(q.questions || []).length} Questions</p>
+            </div>
+            <button class="btn btn-primary" onclick="startQuizById(${q.id})">Start Test ▶</button>
           </div>
-          <button class="btn btn-primary" onclick="startQuizById(${q.id})">Start Test ▶</button>
-        </div>
-      `).join('');
-    }
+        `).join('')
+      : `<div class="card"><p>No class tests published yet.</p></div>`;
 
     loadStudentProgress();
   }
@@ -1152,10 +1635,6 @@
   async function loadStudentProgress() {
     const { data: results } = await sb.from('results').select('*').eq('student_uid', currentUser.student_uid).order('created_at', { ascending: false });
     const list = results || [];
-    const totalScore = list.reduce((sum, r) => sum + (r.score || 0), 0);
-    document.getElementById('stuStatStars').textContent = totalScore;
-    document.getElementById('stuStatAttempts').textContent = list.length;
-
     document.getElementById('stuResultsBody').innerHTML = list.length
       ? list.map(r => `<tr>
           <td>${new Date(r.created_at).toLocaleDateString()}</td>
@@ -1163,31 +1642,26 @@
           <td>${esc(r.activity_title)}</td>
           <td><strong>${r.score} / ${r.total_marks}</strong></td>
         </tr>`).join('')
-      : `<tr><td colspan="4">No attempts yet. Try a reading lesson or quiz!</td></tr>`;
+      : `<tr><td colspan="4">No attempts yet.</td></tr>`;
   }
 
   let currentQuiz = null;
   let studentAnswers = {};
-
   function startQuizById(id) {
     const quiz = studentQuizzesCache.find(q => q.id === id);
-    if (quiz) startQuiz(quiz);
-  }
-
-  function startQuiz(quiz) {
+    if (!quiz) return;
     currentQuiz = quiz;
     studentAnswers = {};
     document.getElementById('studentQuizzesList').classList.add('hidden');
     const card = document.getElementById('activeQuizCard');
     card.classList.remove('hidden');
-
     card.innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
         <h3>${esc(quiz.title)}</h3>
         <button class="btn btn-outline" onclick="cancelQuiz()">Cancel</button>
       </div>
       ${(quiz.questions || []).map((item, idx) => `
-        <div style="margin-bottom:18px; padding-bottom:14px; border-bottom:1px solid var(--border);">
+        <div style="margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--border);">
           <p class="hindi" style="font-weight:600; margin-bottom:8px;">${idx + 1}. ${esc(item.q)}</p>
           ${item.options.map((opt, oIdx) => `
             <button type="button" class="quiz-option hindi" id="opt-${idx}-${oIdx}" onclick="selectQuizOption(${idx}, ${oIdx})">
@@ -1196,7 +1670,7 @@
           `).join('')}
         </div>
       `).join('')}
-      <button class="btn btn-primary" style="width:100%; padding:12px;" onclick="submitQuiz()">Submit Answers</button>
+      <button class="btn btn-primary" style="width:100%;" onclick="submitQuiz()">Submit Answers</button>
     `;
   }
 
@@ -1216,57 +1690,29 @@
   async function submitQuiz() {
     const qs = currentQuiz.questions || [];
     let score = 0;
-    qs.forEach((item, idx) => {
-      if (studentAnswers[idx] === item.answer) score++;
-    });
-
-    await sb.from('results').insert([{
-      student_uid: currentUser.student_uid,
-      student_name: currentUser.student_name,
-      class_name: currentUser.class_name,
-      school_name: currentUser.school_name,
-      mandal: currentUser.mandal,
-      district: currentUser.district,
-      state: currentUser.state,
-      activity_type: 'Quiz / Test',
-      activity_title: currentQuiz.title,
-      score: score,
-      total_marks: qs.length
-    }]);
-
+    qs.forEach((item, idx) => { if (studentAnswers[idx] === item.answer) score++; });
+    await logPracticeToSupabase('Quiz / Test', currentQuiz.title, score, qs.length);
     showToast(`Test Submitted! You scored ${score} out of ${qs.length}`);
     cancelQuiz();
-    loadStudentProgress();
   }
 
   function formatDriveUrl(url) {
     const match = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
-    if (match) return `https://drive.google.com/file/d/${match[1]}/preview`;
-    return url;
+    return match ? `https://drive.google.com/file/d/${match[1]}/preview` : url;
   }
-
   function openFileLesson(id) {
-    const lesson = studentLessonsCache.find(l => l.id === id);
-    if (lesson) openFileViewer(lesson.title, lesson.file_url);
+    const l = studentLessonsCache.find(x => x.id === id);
+    if (l) openFileViewer(l.title, l.file_url);
   }
-
   function openFileViewer(title, url) {
-    const previewUrl = formatDriveUrl(url);
     document.getElementById('modalTitle').textContent = title;
-    document.getElementById('modalBody').innerHTML = `
-      <div style="margin-bottom:10px; text-align:right;">
-        <a href="${esc(url)}" target="_blank" rel="noopener" class="btn btn-secondary">Open in New Tab ↗</a>
-      </div>
-      <iframe src="${esc(previewUrl)}" style="width:100%; height:70vh; border:1px solid #cbd5e1; border-radius:8px;"></iframe>
-    `;
+    document.getElementById('modalBody').innerHTML = `<iframe src="${esc(formatDriveUrl(url))}" style="width:100%; height:70vh; border:1px solid #cbd5e1; border-radius:8px;"></iframe>`;
     document.getElementById('viewerModal').classList.remove('hidden');
   }
-
   function openHtmlLesson(id) {
-    const lesson = studentLessonsCache.find(l => l.id === id);
-    if (lesson) openHtmlViewer(lesson.title, lesson.html_content);
+    const l = studentLessonsCache.find(x => x.id === id);
+    if (l) openHtmlViewer(l.title, l.html_content);
   }
-
   function openHtmlViewer(title, html) {
     document.getElementById('modalTitle').textContent = title;
     const iframe = document.createElement('iframe');
@@ -1277,12 +1723,136 @@
     body.appendChild(iframe);
     document.getElementById('viewerModal').classList.remove('hidden');
   }
+  function closeModal(e) { if (e.target.id === 'viewerModal') e.target.classList.add('hidden'); }
 
-  function closeModal(e) {
-    if (e.target.id === 'viewerModal') e.target.classList.add('hidden');
+  async function loadOfficialData() {
+    let resQuery = sb.from('results').select('*').order('created_at', { ascending: false });
+    let stuQuery = sb.from('students').select('*');
+
+    if (currentUser.role === 'hm' && currentUser.school_name) {
+      resQuery = resQuery.eq('school_name', currentUser.school_name);
+      stuQuery = stuQuery.eq('school_name', currentUser.school_name);
+    } else if (currentUser.role === 'meo' && currentUser.mandal) {
+      resQuery = resQuery.eq('mandal', currentUser.mandal);
+      stuQuery = stuQuery.eq('mandal', currentUser.mandal);
+    } else if (currentUser.role === 'deo' && currentUser.district) {
+      resQuery = resQuery.eq('district', currentUser.district);
+      stuQuery = stuQuery.eq('district', currentUser.district);
+    }
+
+    const [{ data: res }, { data: stus }] = await Promise.all([resQuery, stuQuery]);
+    officialResultsCache = res || [];
+    officialStudentsCache = stus || [];
+
+    const schools = [...new Set(officialResultsCache.map(r => r.school_name).filter(Boolean))];
+    document.getElementById('offFilterSchool').innerHTML =
+      `<option value="ALL">All Schools in Scope</option>` + schools.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+
+    renderOfficialReports();
   }
 
-  // ================= TEACHER FUNCTIONS =================
+  function renderOfficialReports() {
+    const sch = document.getElementById('offFilterSchool').value;
+    const cls = document.getElementById('offFilterClass').value;
+
+    const filtered = officialResultsCache.filter(r => {
+      return (sch === 'ALL' || r.school_name === sch) && (cls === 'ALL' || r.class_name === cls);
+    });
+
+    document.getElementById('offStatStudents').textContent = officialStudentsCache.length;
+    document.getElementById('offStatAttempts').textContent = filtered.length;
+    const avg = filtered.length
+      ? Math.round(filtered.reduce((s, r) => s + (r.total_marks ? (r.score / r.total_marks) * 100 : 0), 0) / filtered.length)
+      : 0;
+    document.getElementById('offStatAvg').textContent = avg + '%';
+
+    document.getElementById('offResultsBody').innerHTML = filtered.length
+      ? filtered.map(r => {
+          const pct = r.total_marks ? Math.round((r.score / r.total_marks) * 100) : 0;
+          return `<tr>
+            <td>${esc(r.school_name)}</td>
+            <td>${esc(r.class_name)}</td>
+            <td>${esc(r.student_name)}</td>
+            <td>${esc(r.activity_title)}</td>
+            <td>${r.score}/${r.total_marks}</td>
+            <td><strong>${pct}%</strong></td>
+          </tr>`;
+        }).join('')
+      : `<tr><td colspan="6">No records found for this filter.</td></tr>`;
+
+    const groups = {};
+    filtered.forEach(r => {
+      const k = sch === 'ALL' ? (r.school_name || 'School') : (r.class_name || 'Class');
+      if (!groups[k]) groups[k] = { sum: 0, count: 0 };
+      groups[k].sum += r.total_marks ? (r.score / r.total_marks) * 100 : 0;
+      groups[k].count++;
+    });
+
+    const labels = Object.keys(groups);
+    const values = labels.map(k => Math.round(groups[k].sum / groups[k].count));
+    if (officialChartInstance) officialChartInstance.destroy();
+    officialChartInstance = new Chart(document.getElementById('officialChart').getContext('2d'), {
+      type: 'bar',
+      data: { labels, datasets: [{ label: 'Average Score (%)', data: values, backgroundColor: '#2563eb', borderRadius: 6 }] },
+      options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } }
+    });
+  }
+
+  function downloadOfficialReportCSV() {
+    if (!officialResultsCache.length) { showToast('No records to export.'); return; }
+    const csv = ['School,Class,Student,UID,Activity,Score,Total']
+      .concat(officialResultsCache.map(r => `"${r.school_name}","${r.class_name}","${r.student_name}","${r.student_uid}","${r.activity_title}",${r.score},${r.total_marks}`))
+      .join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    a.download = `Official_Hindi_Report_${currentUser.role.toUpperCase()}.csv`;
+    a.click();
+  }
+
+  function getSectionMapKey() {
+    return 'lhws_sections_' + (currentUser ? currentUser.school_name : 'default');
+  }
+
+  function loadSectionMap() {
+    const def = {
+      'Class 1': ['A'], 'Class 2': ['A'], 'Class 3': ['A'], 'Class 4': ['A'], 'Class 5': ['A'],
+      'Class 6': ['A', 'B'], 'Class 7': ['A', 'B'], 'Class 8': ['A', 'B'], 'Class 9': ['A'], 'Class 10': ['A']
+    };
+    try {
+      const raw = localStorage.getItem(getSectionMapKey());
+      return raw ? { ...def, ...JSON.parse(raw) } : def;
+    } catch { return def; }
+  }
+
+  function saveClassSectionCount() {
+    const cls = document.getElementById('secConfigClass').value;
+    const count = Math.max(1, Math.min(10, parseInt(document.getElementById('secConfigCount').value, 10) || 1));
+    const labels = Array.from({ length: count }, (_, i) => String.fromCharCode(65 + i));
+    const map = loadSectionMap();
+    map[cls] = labels;
+    localStorage.setItem(getSectionMapKey(), JSON.stringify(map));
+    renderSectionSummary();
+    refreshBulkSectionDropdown();
+    showToast(`${cls} set to ${count} section(s): ${labels.join(', ')}`);
+  }
+
+  function renderSectionSummary() {
+    const map = loadSectionMap();
+    const el = document.getElementById('sectionSummaryList');
+    if (!el) return;
+    el.innerHTML = '<strong>Configured Sections:</strong> ' +
+      ['Class 6', 'Class 7', 'Class 8', 'Class 9', 'Class 10']
+        .map(c => `${c}: <span class="badge badge-blue">${(map[c] || ['A']).join(', ')}</span>`)
+        .join(' &nbsp; ');
+  }
+
+  function refreshBulkSectionDropdown() {
+    const cls = document.getElementById('bulkClass').value;
+    const map = loadSectionMap();
+    const secs = map[cls] || ['A'];
+    document.getElementById('bulkSection').innerHTML = secs.map(s => `<option value="${s}">Section ${s}</option>`).join('');
+  }
+
   function switchTchTab(tabId, btn) {
     ['tch-students', 'tch-reports', 'tch-resources', 'tch-queries'].forEach(id => document.getElementById(id).classList.add('hidden'));
     document.getElementById(tabId).classList.remove('hidden');
@@ -1304,168 +1874,18 @@
     await loadTeacherQueries();
   }
 
-  async function loadTeacherResources() {
-    const { data } = await sb.from('teacher_resources').select('*').order('created_at', { ascending: false });
-    const norm = v => (v || '').trim().toLowerCase();
-
-    teacherResourcesCache = (data || []).filter(item => {
-      if (item.target_scope === 'ALL') return true;
-      if (item.target_scope === 'STATE') return norm(item.target_value) === norm(currentUser.state);
-      if (item.target_scope === 'DISTRICT') return norm(item.target_value) === norm(currentUser.district);
-      if (item.target_scope === 'MANDAL') return norm(item.target_value) === norm(currentUser.mandal);
-      if (item.target_scope === 'TEACHER') return norm(item.target_value) === norm(currentUser.teacher_uid);
-      return false;
-    });
-
-    const badge = document.getElementById('tchResBadge');
-    if (teacherResourcesCache.length > 0) {
-      badge.textContent = teacherResourcesCache.length;
-      badge.classList.remove('hidden');
-    } else {
-      badge.classList.add('hidden');
-    }
-
-    const container = document.getElementById('teacherResourcesList');
-    if (!teacherResourcesCache.length) {
-      container.innerHTML = `<div class="card"><p>No circulars, answer keys, or materials sent by the Owner yet.</p></div>`;
-      return;
-    }
-
-    container.innerHTML = teacherResourcesCache.map(item => {
-      const scopeLabel = item.target_scope === 'ALL'
-        ? 'All Teachers'
-        : `${item.target_scope}: ${item.target_value}`;
-      return `
-        <div class="card">
-          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-            <div>
-              <h3 style="margin-bottom:4px;">${esc(item.title)}</h3>
-              <span style="font-size:0.78rem; color:var(--muted);">Sent on ${new Date(item.created_at).toLocaleDateString()}</span>
-            </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <span class="badge">${esc(item.resource_type)}</span>
-              <span class="badge badge-blue">${esc(scopeLabel)}</span>
-            </div>
-          </div>
-
-          ${item.message_text ? `
-            <div class="hindi" style="background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:12px; white-space:pre-wrap; font-size:0.93rem;">${esc(item.message_text)}</div>
-          ` : ''}
-
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            ${item.message_text ? `<button class="btn btn-outline" onclick="copyTeacherResourceText(${item.id})">📋 Copy Text</button>` : ''}
-            ${item.file_url ? `<button class="btn btn-secondary" onclick="openTeacherFile(${item.id})">📂 Open / Download File</button>` : ''}
-            ${item.html_content ? `<button class="btn btn-primary" onclick="openTeacherHtml(${item.id})">🧩 Open Interactive Material</button>` : ''}
-          </div>
-        </div>
-      `;
-    }).join('');
-  }
-
-  function copyTeacherResourceText(id) {
-    const item = teacherResourcesCache.find(r => r.id === id);
-    if (!item || !item.message_text) return;
-    navigator.clipboard.writeText(item.message_text);
-    showToast('Copied text! You can paste it in WhatsApp or documents.');
-  }
-
-  function openTeacherFile(id) {
-    const item = teacherResourcesCache.find(r => r.id === id);
-    if (item && item.file_url) openFileViewer(item.title, item.file_url);
-  }
-
-  function openTeacherHtml(id) {
-    const item = teacherResourcesCache.find(r => r.id === id);
-    if (item && item.html_content) openHtmlViewer(item.title, item.html_content);
-  }
-
-  async function submitTeacherQuery() {
-    const subject = document.getElementById('tqSubject').value.trim();
-    const message = document.getElementById('tqMessage').value.trim();
-    if (!subject || !message) {
-      showToast('Please enter both Subject and Details for your request.');
-      return;
-    }
-
-    const payload = {
-      teacher_uid: currentUser.teacher_uid,
-      teacher_name: currentUser.teacher_name,
-      school_name: currentUser.school_name,
-      mandal: currentUser.mandal,
-      district: currentUser.district,
-      state: currentUser.state,
-      category: document.getElementById('tqCategory').value,
-      class_name: document.getElementById('tqClass').value,
-      subject,
-      message,
-      status: 'Pending'
-    };
-
-    const { error } = await sb.from('teacher_queries').insert([payload]);
-    if (error) {
-      showToast('Error sending request: ' + error.message);
-      return;
-    }
-
-    document.getElementById('tqSubject').value = '';
-    document.getElementById('tqMessage').value = '';
-    showToast('Request sent to Owner! You will see the reply here once answered.');
-    await loadTeacherQueries();
-  }
-
-  async function loadTeacherQueries() {
-    const { data } = await sb.from('teacher_queries').select('*').eq('teacher_uid', currentUser.teacher_uid).order('created_at', { ascending: false });
-    const list = data || [];
-    const resolvedCount = list.filter(q => q.status === 'Resolved').length;
-
-    const badge = document.getElementById('tchQueryReplyBadge');
-    if (resolvedCount > 0) {
-      badge.textContent = resolvedCount;
-      badge.style.background = '#16a34a';
-      badge.classList.remove('hidden');
-    } else {
-      badge.classList.add('hidden');
-    }
-
-    const container = document.getElementById('teacherQueriesList');
-    if (!list.length) {
-      container.innerHTML = `<p style="color:var(--muted);">You have not raised any queries or requests yet.</p>`;
-      return;
-    }
-
-    container.innerHTML = list.map(q => `
-      <div style="border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:12px; background:#fff;">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-          <div>
-            <strong>${esc(q.subject)}</strong>
-            <div style="font-size:0.78rem; color:var(--muted);">${new Date(q.created_at).toLocaleDateString()} • ${esc(q.category)} (${esc(q.class_name || 'General')})</div>
-          </div>
-          <span class="badge ${q.status === 'Resolved' ? '' : 'badge-amber'}">${q.status === 'Resolved' ? '✅ Answered by Owner' : '⏳ Pending'}</span>
-        </div>
-        <p class="hindi" style="font-size:0.92rem; color:#334155; white-space:pre-wrap;">${esc(q.message)}</p>
-        ${q.owner_reply ? `
-          <div class="reply-box hindi">
-            <strong>🛡️ Owner Reply:</strong><br>
-            <span style="white-space:pre-wrap;">${esc(q.owner_reply)}</span>
-          </div>
-        ` : ''}
-      </div>
-    `).join('');
-  }
-
   async function bulkAddStudents() {
     const className = document.getElementById('bulkClass').value;
+    const section = document.getElementById('bulkSection').value || 'A';
     const raw = document.getElementById('bulkStudentNames').value.trim();
-    if (!raw) {
-      showToast('Please enter at least one student name.');
-      return;
-    }
+    if (!raw) { showToast('Please enter at least one student name.'); return; }
+
     const names = raw.split('\n').map(n => n.trim()).filter(Boolean);
     const schoolPrefix = currentUser.school_name.replace(/[^A-Za-z]/g, '').slice(0, 4).toUpperCase() || 'SCH';
 
     const rows = names.map((name, i) => {
       const rand = Math.floor(1000 + Math.random() * 9000);
-      const uid = `${schoolPrefix}-${className.replace(/\D/g, '')}-${rand + i}`;
+      const uid = `${schoolPrefix}-${className.replace(/\D/g, '')}${section}-${rand + i}`;
       const pw = 'hin' + Math.floor(100 + Math.random() * 900);
       return {
         teacher_id: currentUser.id,
@@ -1474,6 +1894,7 @@
         mandal: currentUser.mandal,
         school_name: currentUser.school_name,
         class_name: className,
+        section,
         student_name: name,
         student_uid: uid,
         password: pw
@@ -1481,21 +1902,25 @@
     });
 
     const { error } = await sb.from('students').insert(rows);
-    if (error) {
-      showToast('Error adding students: ' + error.message);
-      return;
-    }
+    if (error) { showToast('Error adding students: ' + error.message); return; }
     document.getElementById('bulkStudentNames').value = '';
-    showToast(`${rows.length} students added with Unique IDs!`);
+    showToast(`${rows.length} students added to ${className} - Section ${section}!`);
     loadTeacherData();
   }
 
   function renderTeacherStudents() {
     const filterClass = document.getElementById('tchFilterClass').value;
-    const list = filterClass === 'ALL' ? teacherStudentsCache : teacherStudentsCache.filter(s => s.class_name === filterClass);
+    const filterSec = document.getElementById('tchFilterSection').value;
+    const list = teacherStudentsCache.filter(s => {
+      const clsOk = filterClass === 'ALL' || s.class_name === filterClass;
+      const secOk = filterSec === 'ALL' || (s.section || 'A') === filterSec;
+      return clsOk && secOk;
+    });
+
     document.getElementById('tchStudentsBody').innerHTML = list.length
       ? list.map(s => `<tr>
           <td>${esc(s.class_name)}</td>
+          <td><span class="badge badge-blue">${esc(s.section || 'A')}</span></td>
           <td><strong>${esc(s.student_name)}</strong></td>
           <td><code>${esc(s.student_uid)}</code></td>
           <td><code>${esc(s.password)}</code></td>
@@ -1504,17 +1929,13 @@
             <button class="btn btn-danger" onclick="deleteStudent(${s.id})">Delete</button>
           </td>
         </tr>`).join('')
-      : `<tr><td colspan="5">No students added yet.</td></tr>`;
+      : `<tr><td colspan="6">No students added yet.</td></tr>`;
   }
 
   async function resetStudentPw(studentId) {
-    const stu = teacherStudentsCache.find(s => s.id === studentId);
     const newPw = 'hin' + Math.floor(100 + Math.random() * 900);
     const { error } = await sb.from('students').update({ password: newPw }).eq('id', studentId);
-    if (!error) {
-      showToast(`New password for ${stu ? stu.student_name : 'student'}: ${newPw}`);
-      loadTeacherData();
-    }
+    if (!error) { showToast(`New password: ${newPw}`); loadTeacherData(); }
   }
 
   async function deleteStudent(studentId) {
@@ -1524,16 +1945,13 @@
   }
 
   function downloadStudentsCSV() {
-    const filterClass = document.getElementById('tchFilterClass').value;
-    const list = filterClass === 'ALL' ? teacherStudentsCache : teacherStudentsCache.filter(s => s.class_name === filterClass);
-    if (!list.length) { showToast('No students to download'); return; }
-    const csv = ['Class,Student Name,Login UID,Password']
-      .concat(list.map(s => `"${s.class_name}","${s.student_name}","${s.student_uid}","${s.password}"`))
+    if (!teacherStudentsCache.length) { showToast('No students to download'); return; }
+    const csv = ['Class,Section,Student Name,Login UID,Password']
+      .concat(teacherStudentsCache.map(s => `"${s.class_name}","${s.section || 'A'}","${s.student_name}","${s.student_uid}","${s.password}"`))
       .join('\n');
-    const blob = new Blob([csv], { type: 'text/csv' });
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `Students_${currentUser.school_name}_${filterClass}.csv`;
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    a.download = `Students_${currentUser.school_name}.csv`;
     a.click();
   }
 
@@ -1559,7 +1977,7 @@
             <td><strong>${pct}%</strong></td>
           </tr>`;
         }).join('')
-      : `<tr><td colspan="6">No performance records found for this filter.</td></tr>`;
+      : `<tr><td colspan="6">No performance records found.</td></tr>`;
 
     const groups = {};
     filtered.forEach(r => {
@@ -1571,38 +1989,101 @@
 
     const labels = Object.keys(groups);
     const values = labels.map(k => Math.round(groups[k].sumPct / groups[k].count));
-
     if (teacherChartInstance) teacherChartInstance.destroy();
-    const ctx = document.getElementById('teacherChart').getContext('2d');
-    teacherChartInstance = new Chart(ctx, {
+    teacherChartInstance = new Chart(document.getElementById('teacherChart').getContext('2d'), {
       type: 'bar',
-      data: {
-        labels,
-        datasets: [{ label: 'Average Score (%)', data: values, backgroundColor: '#16a34a', borderRadius: 6 }]
-      },
+      data: { labels, datasets: [{ label: 'Average Score (%)', data: values, backgroundColor: '#16a34a', borderRadius: 6 }] },
       options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } }
     });
   }
 
-  // ================= OWNER FUNCTIONS =================
+  function shareTeacherWhatsApp() {
+    const msg = `Learn Hindi with Savyasachi - School Summary\nSchool: ${currentUser.school_name}\nTotal Students: ${teacherStudentsCache.length}\nTotal Recorded Activities: ${teacherResultsCache.length}`;
+    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+  }
+
+  async function loadTeacherResources() {
+    const { data } = await sb.from('teacher_resources').select('*').order('created_at', { ascending: false });
+    const norm = v => (v || '').trim().toLowerCase();
+    teacherResourcesCache = (data || []).filter(item => {
+      if (item.target_scope === 'ALL') return true;
+      if (item.target_scope === 'STATE') return norm(item.target_value) === norm(currentUser.state);
+      if (item.target_scope === 'DISTRICT') return norm(item.target_value) === norm(currentUser.district);
+      if (item.target_scope === 'MANDAL') return norm(item.target_value) === norm(currentUser.mandal);
+      if (item.target_scope === 'TEACHER') return norm(item.target_value) === norm(currentUser.teacher_uid);
+      return false;
+    });
+    const badge = document.getElementById('tchResBadge');
+    if (teacherResourcesCache.length > 0) { badge.textContent = teacherResourcesCache.length; badge.classList.remove('hidden'); }
+    else { badge.classList.add('hidden'); }
+
+    document.getElementById('teacherResourcesList').innerHTML = teacherResourcesCache.length
+      ? teacherResourcesCache.map(item => `
+          <div class="card">
+            <h3>${esc(item.title)}</h3>
+            <p style="font-size:0.84rem; color:var(--muted); margin:6px 0;">${esc(item.message_text || '')}</p>
+            ${item.file_url ? `<button class="btn btn-secondary" onclick="openFileViewer('${esc(item.title)}', '${esc(item.file_url)}')">📂 Open File</button>` : ''}
+          </div>
+        `).join('')
+      : `<div class="card"><p>No resources sent by Owner yet.</p></div>`;
+  }
+
+  async function submitTeacherQuery() {
+    const subject = document.getElementById('tqSubject').value.trim();
+    const message = document.getElementById('tqMessage').value.trim();
+    if (!subject || !message) { showToast('Enter Subject and Details.'); return; }
+    const { error } = await sb.from('teacher_queries').insert([{
+      teacher_uid: currentUser.teacher_uid,
+      teacher_name: currentUser.teacher_name,
+      school_name: currentUser.school_name,
+      mandal: currentUser.mandal,
+      district: currentUser.district,
+      state: currentUser.state,
+      category: document.getElementById('tqCategory').value,
+      class_name: document.getElementById('tqClass').value,
+      subject,
+      message,
+      status: 'Pending'
+    }]);
+    if (error) { showToast('Error: ' + error.message); return; }
+    document.getElementById('tqSubject').value = '';
+    document.getElementById('tqMessage').value = '';
+    showToast('Request sent to Owner!');
+    loadTeacherQueries();
+  }
+
+  async function loadTeacherQueries() {
+    const { data } = await sb.from('teacher_queries').select('*').eq('teacher_uid', currentUser.teacher_uid).order('created_at', { ascending: false });
+    const list = data || [];
+    document.getElementById('teacherQueriesList').innerHTML = list.length
+      ? list.map(q => `
+          <div style="border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:10px;">
+            <strong>${esc(q.subject)}</strong> — <span class="badge">${esc(q.status)}</span>
+            <p style="font-size:0.9rem; margin-top:6px;">${esc(q.message)}</p>
+            ${q.owner_reply ? `<div class="reply-box"><strong>Owner Reply:</strong> ${esc(q.owner_reply)}</div>` : ''}
+          </div>
+        `).join('')
+      : `<p style="color:var(--muted);">No queries yet.</p>`;
+  }
+
   function switchOwnTab(tabId, btn) {
-    ['own-analytics', 'own-teachers', 'own-teacher-share', 'own-queries', 'own-content', 'own-quizzes'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    ['own-analytics', 'own-officials', 'own-teachers', 'own-teacher-share', 'own-queries', 'own-content', 'own-quizzes'].forEach(id => document.getElementById(id).classList.add('hidden'));
     document.getElementById(tabId).classList.remove('hidden');
     btn.parentElement.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     if (tabId === 'own-analytics') renderOwnerAnalytics();
+    if (tabId === 'own-officials') loadOwnerOfficials();
     if (tabId === 'own-queries') loadOwnerQueries();
   }
 
   async function loadOwnerData() {
     const { data: res } = await sb.from('results').select('*');
     ownerResultsCache = res || [];
-
     const states = [...new Set(ownerResultsCache.map(r => r.state).filter(Boolean))];
-    const stateSel = document.getElementById('ownFilterState');
-    stateSel.innerHTML = `<option value="ALL">All States</option>` + states.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
+    document.getElementById('ownFilterState').innerHTML = `<option value="ALL">All States</option>` + states.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
 
     renderOwnerAnalytics();
+    await loadOwnerOfficials();
     await loadOwnerTeachers();
     loadOwnerTeacherResources();
     await loadOwnerQueries();
@@ -1625,131 +2106,83 @@
 
     const labels = Object.keys(groups);
     const values = labels.map(k => Math.round(groups[k].sumPct / groups[k].count));
-
     document.getElementById('ownAnalyticsBody').innerHTML = labels.length
       ? labels.map((k, i) => `<tr><td><strong>${esc(k)}</strong></td><td>${groups[k].count}</td><td>${values[i]}%</td></tr>`).join('')
       : `<tr><td colspan="3">No student activity recorded yet.</td></tr>`;
 
     if (ownerChartInstance) ownerChartInstance.destroy();
-    const ctx = document.getElementById('ownerChart').getContext('2d');
-    ownerChartInstance = new Chart(ctx, {
+    ownerChartInstance = new Chart(document.getElementById('ownerChart').getContext('2d'), {
       type: 'bar',
-      data: {
-        labels,
-        datasets: [{ label: 'Average Student Performance (%)', data: values, backgroundColor: '#2563eb', borderRadius: 6 }]
-      },
+      data: { labels, datasets: [{ label: 'Average Score (%)', data: values, backgroundColor: '#2563eb', borderRadius: 6 }] },
       options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } }
     });
   }
 
-  async function loadOwnerQueries() {
-    const { data } = await sb.from('teacher_queries').select('*').order('created_at', { ascending: false });
-    ownerQueriesCache = data || [];
-    const pendingCount = ownerQueriesCache.filter(q => q.status === 'Pending').length;
+  async function addOfficialLogin() {
+    const payload = {
+      role: document.getElementById('offRoleInput').value,
+      official_name: document.getElementById('offNameInput').value.trim(),
+      official_uid: document.getElementById('offUidInput').value.trim(),
+      password: document.getElementById('offPassInput').value.trim(),
+      state: document.getElementById('offStateInput').value.trim(),
+      district: document.getElementById('offDistrictInput').value.trim(),
+      mandal: document.getElementById('offMandalInput').value.trim(),
+      school_name: document.getElementById('offSchoolInput').value.trim()
+    };
 
-    const badge = document.getElementById('ownPendingQueryBadge');
-    if (pendingCount > 0) {
-      badge.textContent = pendingCount;
-      badge.classList.remove('hidden');
-    } else {
-      badge.classList.add('hidden');
-    }
-
-    renderOwnerQueries();
-  }
-
-  function renderOwnerQueries() {
-    const filter = document.getElementById('ownQueryFilter').value;
-    const list = filter === 'ALL' ? ownerQueriesCache : ownerQueriesCache.filter(q => q.status === filter);
-    const container = document.getElementById('ownerQueriesList');
-
-    if (!list.length) {
-      container.innerHTML = `<p style="color:var(--muted);">No teacher queries found for this filter.</p>`;
+    if (!payload.official_name || !payload.official_uid || !payload.password) {
+      showToast('Enter Name, Login UID, and Password.');
       return;
     }
 
-    container.innerHTML = list.map(q => `
-      <div style="border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:14px; background:#f8fafc;">
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-          <div>
-            <h4 style="margin-bottom:2px;">${esc(q.subject)}</h4>
-            <div style="font-size:0.8rem; color:var(--muted);">
-              From: <strong>${esc(q.teacher_name)}</strong> (<code>${esc(q.teacher_uid)}</code>) • ${esc(q.school_name)}, ${esc(q.mandal)}, ${esc(q.district)}, ${esc(q.state)}
-            </div>
-            <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">
-              ${new Date(q.created_at).toLocaleDateString()} • ${esc(q.category)} • Class: ${esc(q.class_name || 'General')}
-            </div>
-          </div>
-          <div style="display:flex; gap:6px; align-items:center;">
-            <span class="badge ${q.status === 'Resolved' ? '' : 'badge-amber'}">${esc(q.status)}</span>
-            <button class="btn btn-danger" onclick="deleteTeacherQuery(${q.id})">Delete</button>
-          </div>
-        </div>
+    const { error } = await sb.from('officials').insert([payload]);
+    if (error) { showToast('Error: ' + error.message); return; }
 
-        <div class="hindi" style="background:#fff; border:1px solid var(--border); border-radius:8px; padding:10px 12px; margin-bottom:10px; white-space:pre-wrap; font-size:0.92rem;">${esc(q.message)}</div>
-
-        <label style="font-size:0.8rem;">Your Reply to Teacher:</label>
-        <textarea id="reply-input-${q.id}" class="hindi" rows="2" placeholder="Write your answer or confirm that the requested quiz/material has been published...">${esc(q.owner_reply || '')}</textarea>
-        <button type="button" class="btn btn-primary" onclick="replyToTeacherQuery(${q.id})">✅ Send Reply & Mark Resolved</button>
-      </div>
-    `).join('');
+    ['offNameInput', 'offUidInput', 'offPassInput'].forEach(id => document.getElementById(id).value = '');
+    showToast(`${payload.role.toUpperCase()} login created!`);
+    loadOwnerOfficials();
   }
 
-  async function replyToTeacherQuery(id) {
-    const replyText = document.getElementById('reply-input-' + id).value.trim();
-    if (!replyText) {
-      showToast('Please write a reply before sending.');
-      return;
-    }
-
-    const { error } = await sb.from('teacher_queries').update({
-      owner_reply: replyText,
-      status: 'Resolved',
-      replied_at: new Date().toISOString()
-    }).eq('id', id);
-
-    if (error) {
-      showToast('Error saving reply: ' + error.message);
-      return;
-    }
-
-    showToast('Reply sent and query marked as Resolved!');
-    await loadOwnerQueries();
+  async function loadOwnerOfficials() {
+    const { data } = await sb.from('officials').select('*').order('created_at', { ascending: false });
+    ownerOfficialsCache = data || [];
+    document.getElementById('ownOfficialsBody').innerHTML = ownerOfficialsCache.length
+      ? ownerOfficialsCache.map(o => {
+          const scope = o.role === 'hm' ? o.school_name : o.role === 'meo' ? o.mandal : o.district;
+          return `<tr>
+            <td><span class="badge badge-blue">${esc(o.role.toUpperCase())}</span></td>
+            <td><strong>${esc(o.official_name)}</strong></td>
+            <td><code>${esc(o.official_uid)}</code></td>
+            <td><code>${esc(o.password)}</code></td>
+            <td>${esc(scope || 'All')}</td>
+            <td><button class="btn btn-danger" onclick="deleteOfficialLogin(${o.id})">Delete</button></td>
+          </tr>`;
+        }).join('')
+      : `<tr><td colspan="6">No HM, MEO, or DEO logins created yet.</td></tr>`;
   }
 
-  async function deleteTeacherQuery(id) {
-    if (!confirm('Delete this teacher query?')) return;
-    await sb.from('teacher_queries').delete().eq('id', id);
-    await loadOwnerQueries();
+  async function deleteOfficialLogin(id) {
+    if (!confirm('Remove this official login?')) return;
+    await sb.from('officials').delete().eq('id', id);
+    loadOwnerOfficials();
   }
 
-  // ====== MANDAL-WISE UID & BULK TEACHER UPLOAD ======
   function getMandalPrefix(mandal) {
-    const clean = (mandal || '').replace(/[^A-Za-z]/g, '').toUpperCase();
-    return clean.slice(0, 4) || 'MNDL';
+    return (mandal || '').replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 4) || 'MNDL';
   }
 
   function createMandalUidTracker() {
     const existingUids = new Set(ownerTeachersCache.map(t => (t.teacher_uid || '').toUpperCase()));
     const counters = {};
-
     ownerTeachersCache.forEach(t => {
       const m = (t.teacher_uid || '').toUpperCase().match(/^([A-Z]{2,6})-(\d+)$/);
-      if (m) {
-        const pfx = m[1];
-        const num = parseInt(m[2], 10);
-        if (!counters[pfx] || num > counters[pfx]) counters[pfx] = num;
-      }
+      if (m && (!counters[m[1]] || parseInt(m[2], 10) > counters[m[1]])) counters[m[1]] = parseInt(m[2], 10);
     });
-
     return function nextUid(mandal) {
       const pfx = getMandalPrefix(mandal);
       let next = (counters[pfx] || 0) + 1;
       let candidate = `${pfx}-${String(next).padStart(3, '0')}`;
-      while (existingUids.has(candidate)) {
-        next++;
-        candidate = `${pfx}-${String(next).padStart(3, '0')}`;
-      }
+      while (existingUids.has(candidate)) { next++; candidate = `${pfx}-${String(next).padStart(3, '0')}`; }
       counters[pfx] = next;
       existingUids.add(candidate);
       return candidate;
@@ -1757,122 +2190,54 @@
   }
 
   function autoGenTeacherUid() {
-    const mandal = document.getElementById('tMandal').value.trim();
-    const nextUid = createMandalUidTracker();
-    document.getElementById('tUid').value = nextUid(mandal);
-  }
-
-  function parseDelimitedLine(line) {
-    if (line.includes('\t')) {
-      return line.split('\t').map(c => c.trim());
-    }
-    const cols = [];
-    let cur = '', inQuotes = false;
-    for (let i = 0; i < line.length; i++) {
-      const ch = line[i];
-      if (ch === '"') {
-        if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
-        else { inQuotes = !inQuotes; }
-      } else if (ch === ',' && !inQuotes) {
-        cols.push(cur.trim());
-        cur = '';
-      } else {
-        cur += ch;
-      }
-    }
-    cols.push(cur.trim());
-    return cols;
+    document.getElementById('tUid').value = createMandalUidTracker()(document.getElementById('tMandal').value.trim());
   }
 
   function handleTeacherCsvFile(event) {
     const file = event.target.files[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = (e) => {
-      document.getElementById('tBulkPaste').value = e.target.result;
-      showToast('CSV loaded! Review rows and click Generate Mandal-Wise IDs & Save Teachers.');
-    };
+    reader.onload = e => { document.getElementById('tBulkPaste').value = e.target.result; showToast('CSV loaded!'); };
     reader.readAsText(file);
   }
 
   function downloadSampleTeacherCSV() {
-    const sample = [
-      'State,District,Mandal,School Name,Teacher Name,Password',
-      'Telangana,Rangareddy,Yacharam,ZPHS Medipally,Savyasachi,',
-      'Telangana,Rangareddy,Yacharam,ZPHS Nakkartha,Ramesh Kumar,',
-      'Telangana,Rangareddy,Ibrahimpatnam,ZPHS Ibrahimpatnam,Kavitha Devi,'
-    ].join('\n');
-    const blob = new Blob([sample], { type: 'text/csv' });
+    const sample = 'State,District,Mandal,School Name,Teacher Name,Password\nTelangana,Rangareddy,Yacharam,ZPHS Medipally Nakkartha,Savyasachi,';
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
+    a.href = URL.createObjectURL(new Blob([sample], { type: 'text/csv' }));
     a.download = 'sample_teachers_upload.csv';
     a.click();
   }
 
   async function bulkAddTeachers() {
     const raw = document.getElementById('tBulkPaste').value.trim();
-    if (!raw) {
-      showToast('Please upload a CSV file or paste rows from Google Sheets / Excel.');
-      return;
-    }
-
+    if (!raw) { showToast('Paste teacher rows or select a CSV file.'); return; }
     const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
     const nextUid = createMandalUidTracker();
-    const rowsToInsert = [];
-    let skipped = 0;
+    const rows = [];
 
     lines.forEach((line, idx) => {
-      const cols = parseDelimitedLine(line);
-      if (idx === 0 && cols[0] && cols[0].toLowerCase() === 'state' && cols[2] && cols[2].toLowerCase().includes('mandal')) {
-        return;
-      }
-      if (cols.length < 5 || !cols[0] || !cols[1] || !cols[2] || !cols[3] || !cols[4]) {
-        skipped++;
-        return;
-      }
-      const state = cols[0];
-      const district = cols[1];
-      const mandal = cols[2];
-      const school_name = cols[3];
-      const teacher_name = cols[4];
-      const password = (cols[5] && cols[5].trim()) ? cols[5].trim() : ('tch' + Math.floor(100 + Math.random() * 900));
-      const teacher_uid = nextUid(mandal);
-
-      rowsToInsert.push({
-        state,
-        district,
-        mandal,
-        school_name,
-        teacher_name,
-        teacher_uid,
-        password
+      const cols = line.includes('\t') ? line.split('\t').map(c => c.trim()) : line.split(',').map(c => c.trim());
+      if (idx === 0 && cols[0] && cols[0].toLowerCase() === 'state') return;
+      if (cols.length < 5) return;
+      rows.push({
+        state: cols[0], district: cols[1], mandal: cols[2], school_name: cols[3], teacher_name: cols[4],
+        teacher_uid: nextUid(cols[2]),
+        password: cols[5] || ('tch' + Math.floor(100 + Math.random() * 900))
       });
     });
 
-    if (!rowsToInsert.length) {
-      showToast('No valid rows found. Format: State, District, Mandal, School Name, Teacher Name');
-      return;
-    }
-
-    const { error } = await sb.from('teachers').insert(rowsToInsert);
-    if (error) {
-      showToast('Error saving teachers: ' + error.message);
-      return;
-    }
-
+    if (!rows.length) { showToast('Check CSV format.'); return; }
+    const { error } = await sb.from('teachers').insert(rows);
+    if (error) { showToast('Error: ' + error.message); return; }
     document.getElementById('tBulkPaste').value = '';
-    document.getElementById('tCsvFile').value = '';
-    showToast(`${rowsToInsert.length} teachers saved with Mandal-wise IDs!${skipped ? ` (${skipped} invalid rows skipped)` : ''}`);
-    await loadOwnerTeachers();
+    showToast(`${rows.length} teachers saved!`);
+    loadOwnerTeachers();
   }
 
   async function addTeacher() {
     const mandalVal = document.getElementById('tMandal').value.trim();
-    let uidVal = document.getElementById('tUid').value.trim();
-    if (!uidVal && mandalVal) {
-      uidVal = createMandalUidTracker()(mandalVal);
-    }
-
+    let uidVal = document.getElementById('tUid').value.trim() || createMandalUidTracker()(mandalVal);
     const payload = {
       state: document.getElementById('tState').value.trim(),
       district: document.getElementById('tDistrict').value.trim(),
@@ -1882,92 +2247,55 @@
       teacher_uid: uidVal,
       password: document.getElementById('tPass').value.trim()
     };
-    if (Object.values(payload).some(v => !v)) {
-      showToast('Please fill all teacher fields.');
-      return;
-    }
+    if (Object.values(payload).some(v => !v)) { showToast('Fill all teacher fields.'); return; }
     const { error } = await sb.from('teachers').insert([payload]);
-    if (error) {
-      showToast('Error: ' + error.message);
-      return;
-    }
+    if (error) { showToast('Error: ' + error.message); return; }
     ['tName', 'tUid', 'tPass'].forEach(id => document.getElementById(id).value = '');
     showToast(`Teacher added! UID: ${payload.teacher_uid}`);
-    await loadOwnerTeachers();
+    loadOwnerTeachers();
   }
 
   async function loadOwnerTeachers() {
     const { data } = await sb.from('teachers').select('*').order('mandal').order('teacher_uid');
     ownerTeachersCache = data || [];
-
     const mandals = [...new Set(ownerTeachersCache.map(t => t.mandal).filter(Boolean))];
-    const sel = document.getElementById('ownFilterMandal');
-    const prev = sel.value;
-    sel.innerHTML = `<option value="ALL">All Mandals</option>` + mandals.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
-    if (mandals.includes(prev)) sel.value = prev;
-
+    document.getElementById('ownFilterMandal').innerHTML = `<option value="ALL">All Mandals</option>` + mandals.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
     renderOwnerTeachers();
   }
 
   function renderOwnerTeachers() {
-    const filterMandal = document.getElementById('ownFilterMandal').value;
-    const list = filterMandal === 'ALL' ? ownerTeachersCache : ownerTeachersCache.filter(t => t.mandal === filterMandal);
+    const m = document.getElementById('ownFilterMandal').value;
+    const list = m === 'ALL' ? ownerTeachersCache : ownerTeachersCache.filter(t => t.mandal === m);
     document.getElementById('ownTeacherCount').textContent = list.length;
-
-    document.getElementById('ownTeachersBody').innerHTML = list.length
-      ? list.map(t => `<tr>
-          <td>${esc(t.state)} / ${esc(t.district)} / <strong>${esc(t.mandal)}</strong></td>
-          <td>${esc(t.school_name)}</td>
-          <td><strong>${esc(t.teacher_name)}</strong></td>
-          <td><code>${esc(t.teacher_uid)}</code></td>
-          <td><code>${esc(t.password)}</code></td>
-          <td><button class="btn btn-danger" onclick="deleteTeacher(${t.id})">Delete</button></td>
-        </tr>`).join('')
-      : `<tr><td colspan="6">No teachers found.</td></tr>`;
+    document.getElementById('ownTeachersBody').innerHTML = list.map(t => `<tr>
+      <td>${esc(t.state)} / ${esc(t.district)} / <strong>${esc(t.mandal)}</strong></td>
+      <td>${esc(t.school_name)}</td>
+      <td><strong>${esc(t.teacher_name)}</strong></td>
+      <td><code>${esc(t.teacher_uid)}</code></td>
+      <td><code>${esc(t.password)}</code></td>
+      <td><button class="btn btn-danger" onclick="deleteTeacher(${t.id})">Delete</button></td>
+    </tr>`).join('');
   }
 
   function downloadTeachersCSV() {
-    const filterMandal = document.getElementById('ownFilterMandal').value;
-    const list = filterMandal === 'ALL' ? ownerTeachersCache : ownerTeachersCache.filter(t => t.mandal === filterMandal);
-    if (!list.length) { showToast('No teachers to download.'); return; }
-
     const csv = ['State,District,Mandal,School Name,Teacher Name,Teacher UID,Password']
-      .concat(list.map(t => `"${t.state}","${t.district}","${t.mandal}","${t.school_name}","${t.teacher_name}","${t.teacher_uid}","${t.password}"`))
+      .concat(ownerTeachersCache.map(t => `"${t.state}","${t.district}","${t.mandal}","${t.school_name}","${t.teacher_name}","${t.teacher_uid}","${t.password}"`))
       .join('\n');
-    const blob = new Blob([csv], { type: 'text/csv' });
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `Teachers_${filterMandal}_IDs.csv`;
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    a.download = 'Teachers_All.csv';
     a.click();
   }
 
   async function deleteTeacher(id) {
-    if (!confirm('Delete this teacher and their school student records?')) return;
+    if (!confirm('Delete this teacher?')) return;
     await sb.from('teachers').delete().eq('id', id);
-    await loadOwnerTeachers();
+    loadOwnerTeachers();
   }
 
-  // Owner -> Teacher Resource Sharing
   function toggleTargetValueBox() {
     const scope = document.getElementById('trScope').value;
-    const wrap = document.getElementById('trTargetValueWrap');
-    const label = document.getElementById('trTargetLabel');
-    const input = document.getElementById('trTargetValue');
-
-    if (scope === 'ALL') {
-      wrap.classList.add('hidden');
-      input.value = '';
-      return;
-    }
-    wrap.classList.remove('hidden');
-    const labels = {
-      STATE: ['Enter State Name', 'e.g. Telangana'],
-      DISTRICT: ['Enter District Name', 'e.g. Rangareddy'],
-      MANDAL: ['Enter Mandal Name', 'e.g. Yacharam'],
-      TEACHER: ['Enter Teacher Login UID', 'e.g. YACH-001']
-    };
-    label.textContent = labels[scope][0];
-    input.placeholder = labels[scope][1];
+    document.getElementById('trTargetValueWrap').classList.toggle('hidden', scope === 'ALL');
   }
 
   async function sendResourceToTeachers() {
@@ -1982,46 +2310,92 @@
       file_url: document.getElementById('trFileUrl').value.trim(),
       html_content: document.getElementById('trHtml').value.trim()
     };
-
-    if (!payload.title) {
-      showToast('Please enter a title.');
-      return;
-    }
-    if (scope !== 'ALL' && !targetVal) {
-      showToast('Please enter the target ' + scope.toLowerCase() + ' value.');
-      return;
-    }
-
+    if (!payload.title) { showToast('Enter title.'); return; }
     const { error } = await sb.from('teacher_resources').insert([payload]);
-    if (error) {
-      showToast('Error: ' + error.message);
-      return;
-    }
+    if (error) { showToast('Error: ' + error.message); return; }
     ['trTitle', 'trTargetValue', 'trMessage', 'trFileUrl', 'trHtml'].forEach(id => document.getElementById(id).value = '');
-    showToast('Sent to teachers successfully!');
+    showToast('Sent to teachers!');
     loadOwnerTeacherResources();
   }
 
   async function loadOwnerTeacherResources() {
     const { data } = await sb.from('teacher_resources').select('*').order('created_at', { ascending: false });
-    document.getElementById('ownTeacherResourcesBody').innerHTML = (data || []).length
-      ? data.map(r => {
-          const targetLabel = r.target_scope === 'ALL' ? 'All Teachers' : `${r.target_scope}: ${r.target_value}`;
-          return `<tr>
-            <td>${new Date(r.created_at).toLocaleDateString()}</td>
-            <td><strong>${esc(r.title)}</strong></td>
-            <td>${esc(r.resource_type)}</td>
-            <td>${esc(targetLabel)}</td>
-            <td><button class="btn btn-danger" onclick="deleteTeacherResource(${r.id})">Delete</button></td>
-          </tr>`;
-        }).join('')
-      : `<tr><td colspan="5">No items sent to teachers yet.</td></tr>`;
+    document.getElementById('ownTeacherResourcesBody').innerHTML = (data || []).map(r => `<tr>
+      <td>${new Date(r.created_at).toLocaleDateString()}</td>
+      <td><strong>${esc(r.title)}</strong></td>
+      <td>${esc(r.resource_type)}</td>
+      <td>${r.target_scope === 'ALL' ? 'All Teachers' : `${r.target_scope}: ${r.target_value}`}</td>
+      <td><button class="btn btn-danger" onclick="deleteTeacherResource(${r.id})">Delete</button></td>
+    </tr>`).join('');
   }
 
   async function deleteTeacherResource(id) {
-    if (!confirm('Delete this shared item?')) return;
     await sb.from('teacher_resources').delete().eq('id', id);
     loadOwnerTeacherResources();
+  }
+
+  async function loadOwnerQueries() {
+    const { data } = await sb.from('teacher_queries').select('*').order('created_at', { ascending: false });
+    ownerQueriesCache = data || [];
+    const pending = ownerQueriesCache.filter(q => q.status === 'Pending').length;
+    const badge = document.getElementById('ownPendingQueryBadge');
+    if (pending > 0) { badge.textContent = pending; badge.classList.remove('hidden'); }
+    else { badge.classList.add('hidden'); }
+    renderOwnerQueries();
+  }
+
+  function renderOwnerQueries() {
+    const f = document.getElementById('ownQueryFilter').value;
+    const list = f === 'ALL' ? ownerQueriesCache : ownerQueriesCache.filter(q => q.status === f);
+    document.getElementById('ownerQueriesList').innerHTML = list.map(q => `
+      <div style="border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:12px;">
+        <strong>${esc(q.subject)}</strong> (${esc(q.teacher_name)} • ${esc(q.school_name)})
+        <p style="margin:6px 0;">${esc(q.message)}</p>
+        <textarea id="reply-input-${q.id}" rows="2" placeholder="Reply...">${esc(q.owner_reply || '')}</textarea>
+        <button class="btn btn-primary" onclick="replyToTeacherQuery(${q.id})">Send Reply</button>
+      </div>
+    `).join('');
+  }
+
+  async function replyToTeacherQuery(id) {
+    const reply = document.getElementById('reply-input-' + id).value.trim();
+    if (!reply) return;
+    await sb.from('teacher_queries').update({ owner_reply: reply, status: 'Resolved' }).eq('id', id);
+    showToast('Reply sent!');
+    loadOwnerQueries();
+  }
+
+  async function callGeminiBackend(payload) {
+    const res = await fetch('/api/ai', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'AI error');
+    return data.result;
+  }
+
+  async function generateLessonWithAI() {
+    const topic = document.getElementById('aiLessonTopic').value.trim();
+    if (!topic) { showToast('Enter topic first.'); return; }
+    try {
+      const raw = await callGeminiBackend({ action: 'generate_lesson', topic, className: document.getElementById('lClass').value });
+      const parsed = JSON.parse(raw.match(/\{[\s\S]*\}/)[0]);
+      document.getElementById('lTitle').value = parsed.title || topic;
+      document.getElementById('lHindiText').value = parsed.hindi_text || '';
+      document.getElementById('lMeaning').value = parsed.meaning_helper || '';
+      showToast('Lesson generated!');
+    } catch (e) { showToast('AI Error: ' + e.message); }
+  }
+
+  async function generateQuizWithAI() {
+    const topic = document.getElementById('aiQuizTopic').value.trim();
+    if (!topic) { showToast('Enter topic first.'); return; }
+    try {
+      const raw = await callGeminiBackend({ action: 'generate_quiz', topic, className: document.getElementById('qClass').value, count: document.getElementById('aiQuizCount').value });
+      document.getElementById('qBulkText').value = raw.replace(/```[a-z]*\n?/gi, '').replace(/```/g, '').trim();
+      if (!document.getElementById('qTitle').value) document.getElementById('qTitle').value = topic;
+      showToast('Quiz generated!');
+    } catch (e) { showToast('AI Error: ' + e.message); }
   }
 
   async function addLesson() {
@@ -2034,77 +2408,250 @@
       file_url: document.getElementById('lFileUrl').value.trim(),
       html_content: document.getElementById('lHtml').value.trim()
     };
-    if (!payload.title) { showToast('Enter a lesson title.'); return; }
-    const { error } = await sb.from('lessons').insert([payload]);
-    if (error) { showToast('Error: ' + error.message); return; }
-    ['lTitle', 'lHindiText', 'lMeaning', 'lFileUrl', 'lHtml'].forEach(id => document.getElementById(id).value = '');
-    showToast('Lesson / Material published!');
+    if (!payload.title) return;
+    await sb.from('lessons').insert([payload]);
+    showToast('Lesson published!');
     loadOwnerLessons();
   }
 
   async function loadOwnerLessons() {
     const { data } = await sb.from('lessons').select('*').order('created_at', { ascending: false });
-    document.getElementById('ownLessonsBody').innerHTML = (data || []).map(l => `
-      <tr>
-        <td>${esc(l.class_name)}</td>
-        <td><strong>${esc(l.title)}</strong></td>
-        <td>${esc(l.material_type)}</td>
-        <td><button class="btn btn-danger" onclick="deleteLesson(${l.id})">Delete</button></td>
-      </tr>
-    `).join('');
+    document.getElementById('ownLessonsBody').innerHTML = (data || []).map(l => `<tr>
+      <td>${esc(l.class_name)}</td><td><strong>${esc(l.title)}</strong></td><td>${esc(l.material_type)}</td>
+      <td><button class="btn btn-danger" onclick="deleteLesson(${l.id})">Delete</button></td>
+    </tr>`).join('');
   }
 
-  async function deleteLesson(id) {
-    if (!confirm('Delete this lesson?')) return;
-    await sb.from('lessons').delete().eq('id', id);
-    loadOwnerLessons();
-  }
+  async function deleteLesson(id) { await sb.from('lessons').delete().eq('id', id); loadOwnerLessons(); }
 
   async function createQuiz() {
     const title = document.getElementById('qTitle').value.trim();
     const className = document.getElementById('qClass').value;
     const raw = document.getElementById('qBulkText').value.trim();
-    if (!title || !raw) { showToast('Enter quiz title and questions.'); return; }
-
-    const letterMap = { A: 0, B: 1, C: 2, D: 3 };
-    const questions = raw.split('\n').map(line => line.trim()).filter(Boolean).map(line => {
-      const parts = line.split('|').map(p => p.trim());
-      if (parts.length < 6) return null;
-      const ansIdx = letterMap[parts[5].toUpperCase()];
-      if (ansIdx === undefined) return null;
-      return { q: parts[0], options: [parts[1], parts[2], parts[3], parts[4]], answer: ansIdx };
-    }).filter(Boolean);
-
-    if (!questions.length) {
-      showToast('Check question format: Question | Opt A | Opt B | Opt C | Opt D | A');
-      return;
-    }
-
-    const { error } = await sb.from('quizzes').insert([{ title, class_name: className, questions }]);
-    if (error) { showToast('Error: ' + error.message); return; }
-    document.getElementById('qTitle').value = '';
-    document.getElementById('qBulkText').value = '';
-    showToast(`Quiz published with ${questions.length} questions!`);
+    if (!title || !raw) return;
+    const map = { A: 0, B: 1, C: 2, D: 3 };
+    const questions = raw.split('\n').map(l => l.split('|').map(p => p.trim())).filter(p => p.length >= 6).map(p => ({
+      q: p[0], options: [p[1], p[2], p[3], p[4]], answer: map[p[5].toUpperCase()] ?? 0
+    }));
+    await sb.from('quizzes').insert([{ title, class_name: className, questions }]);
+    showToast('Quiz published!');
     loadOwnerQuizzes();
   }
 
   async function loadOwnerQuizzes() {
     const { data } = await sb.from('quizzes').select('*').order('created_at', { ascending: false });
-    document.getElementById('ownQuizzesBody').innerHTML = (data || []).map(q => `
-      <tr>
-        <td>${esc(q.class_name)}</td>
-        <td><strong>${esc(q.title)}</strong></td>
-        <td>${(q.questions || []).length}</td>
-        <td><button class="btn btn-danger" onclick="deleteQuiz(${q.id})">Delete</button></td>
-      </tr>
-    `).join('');
+    document.getElementById('ownQuizzesBody').innerHTML = (data || []).map(q => `<tr>
+      <td>${esc(q.class_name)}</td><td><strong>${esc(q.title)}</strong></td><td>${(q.questions || []).length}</td>
+      <td><button class="btn btn-danger" onclick="deleteQuiz(${q.id})">Delete</button></td>
+    </tr>`).join('');
   }
 
-  async function deleteQuiz(id) {
-    if (!confirm('Delete this quiz?')) return;
-    await sb.from('quizzes').delete().eq('id', id);
-    loadOwnerQuizzes();
-  }
+  async function deleteQuiz(id) { await sb.from('quizzes').delete().eq('id', id); loadOwnerQuizzes(); }
+</script>
+<script>
+  (function () {
+    function getTodayDateStr() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    const origLoadStuState = typeof loadStuProgressState === "function" ? loadStuProgressState : null;
+    const origSaveStuState = typeof saveStuProgressState === "function" ? saveStuProgressState : null;
+    const origUpdateStatBar = typeof updateStudentStatBar === "function" ? updateStudentStatBar : null;
+
+    window.loadStuProgressState = function () {
+      const today = getTodayDateStr();
+      const base = origLoadStuState
+        ? origLoadStuState()
+        : { xp: 0, streak: 1, hearts: 5, unlockedUnits: ["u1"], lastDate: today };
+
+      if (!base.daily || base.daily.date !== today) {
+        base.daily = {
+          date: today,
+          duoDone: false,
+          pschoolDone: false,
+          chatCount: 0,
+          bonusClaimed: false
+        };
+      }
+      return base;
+    };
+
+    window.saveStuProgressState = function (st) {
+      if (
+        st &&
+        st.daily &&
+        st.daily.duoDone &&
+        st.daily.pschoolDone &&
+        st.daily.chatCount >= 2 &&
+        !st.daily.bonusClaimed
+      ) {
+        st.daily.bonusClaimed = true;
+        st.xp = (st.xp || 0) + 50;
+        st.hearts = Math.min(5, (st.hearts || 0) + 1);
+        if (typeof showToast === "function") {
+          showToast("🎉 All 3 Daily Tasks Complete! +50 Bonus XP & +1 Heart!");
+        }
+        if (typeof speakHindi === "function") {
+          speakHindi("शाबाश! आपने आज के सभी दैनिक कार्य पूरे कर लिए हैं।");
+        }
+      }
+
+      if (origSaveStuState) {
+        origSaveStuState(st);
+      } else if (typeof getStuProgressKey === "function") {
+        localStorage.setItem(getStuProgressKey(), JSON.stringify(st));
+      }
+
+      window.updateStudentStatBar();
+      window.renderDailyTasks();
+    };
+
+    window.updateStudentStatBar = function () {
+      if (origUpdateStatBar) origUpdateStatBar();
+      const st = window.loadStuProgressState();
+      const xpEl = document.getElementById("stuStatXp");
+      const streakEl = document.getElementById("stuStatStreak");
+      const heartsEl = document.getElementById("stuStatHearts");
+      if (xpEl) xpEl.textContent = st.xp;
+      if (streakEl) streakEl.textContent = st.streak;
+      if (heartsEl) heartsEl.textContent = st.hearts;
+    };
+
+    window.jumpToStudentTab = function (tabId) {
+      ["stu-duolingo", "stu-pschool", "stu-chat", "stu-lessons", "stu-quizzes", "stu-progress"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("hidden", id !== tabId);
+      });
+    };
+
+    window.renderDailyTasks = function () {
+      const box = document.getElementById("dailyTasksList");
+      const badge = document.getElementById("dailyTaskSummaryBadge");
+      if (!box) return;
+
+      const st = window.loadStuProgressState();
+      const d = st.daily;
+
+      const tasks = [
+        {
+          title: "1. Complete 1 Duolingo Unit (+30 XP)",
+          done: Boolean(d.duoDone),
+          actionLabel: "Go to Path ▶",
+          tab: "stu-duolingo"
+        },
+        {
+          title: "2. Finish 1 PSchool Skill Drill (+25 XP)",
+          done: Boolean(d.pschoolDone),
+          actionLabel: "Practice Drill ▶",
+          tab: "stu-pschool"
+        },
+        {
+          title: `3. Send 2 Replies in Hindi Chat Tutor (${Math.min(2, d.chatCount || 0)}/2) (+25 XP)`,
+          done: (d.chatCount || 0) >= 2,
+          actionLabel: "Open Chat ▶",
+          tab: "stu-chat"
+        }
+      ];
+
+      const doneCount = tasks.filter((t) => t.done).length;
+      if (badge) badge.textContent = `${doneCount} / 3 Completed`;
+
+      box.innerHTML = tasks
+        .map(
+          (t) => `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:#ffffff; padding:10px 12px; border-radius:10px; border:1px solid #fde68a;">
+            <span style="font-weight:600; font-size:0.88rem; ${t.done ? "text-decoration:line-through; color:#15803d;" : ""}">
+              ${t.done ? "✅" : "⬜"} ${t.title}
+            </span>
+            ${
+              t.done
+                ? `<span class="badge">Done</span>`
+                : `<button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:0.78rem;" onclick="jumpToStudentTab('${t.tab}')">${t.actionLabel}</button>`
+            }
+          </div>
+        `
+        )
+        .join("");
+    };
+
+    // Hook into student login, unit completion, drill completion, and chat replies
+    const origOpenDashboard = typeof openDashboard === "function" ? openDashboard : null;
+    if (origOpenDashboard) {
+      window.openDashboard = function (role) {
+        origOpenDashboard(role);
+        if (role === "student") {
+          window.renderDailyTasks();
+        }
+      };
+    }
+
+    const origRenderDuoRunner = typeof renderDuoRunner === "function" ? renderDuoRunner : null;
+    if (origRenderDuoRunner) {
+      window.renderDuoRunner = function () {
+        const wasDone = activeDuoSession && activeDuoSession.index >= activeDuoSession.qs.length;
+        origRenderDuoRunner();
+        if (
+          activeDuoSession &&
+          !wasDone &&
+          activeDuoSession.index >= activeDuoSession.qs.length
+        ) {
+          const st = window.loadStuProgressState();
+          if (!st.daily.duoDone) {
+            st.daily.duoDone = true;
+            st.xp = (st.xp || 0) + 30;
+            window.saveStuProgressState(st);
+          }
+        }
+      };
+    }
+
+    const origRenderPschoolRunner = typeof renderPschoolRunner === "function" ? renderPschoolRunner : null;
+    if (origRenderPschoolRunner) {
+      window.renderPschoolRunner = function () {
+        const wasDone = activePschool && activePschool.idx >= activePschool.items.length;
+        origRenderPschoolRunner();
+        if (
+          activePschool &&
+          !wasDone &&
+          activePschool.idx >= activePschool.items.length
+        ) {
+          const st = window.loadStuProgressState();
+          if (!st.daily.pschoolDone) {
+            st.daily.pschoolDone = true;
+            st.xp = (st.xp || 0) + 25;
+            window.saveStuProgressState(st);
+          }
+        }
+      };
+    }
+
+    function recordChatTaskStep() {
+      const st = window.loadStuProgressState();
+      st.daily.chatCount = (st.daily.chatCount || 0) + 1;
+      if (st.daily.chatCount === 2) {
+        st.xp = (st.xp || 0) + 25;
+      }
+      window.saveStuProgressState(st);
+    }
+
+    const origPickQuickChat = typeof pickQuickChat === "function" ? pickQuickChat : null;
+    if (origPickQuickChat) {
+      window.pickQuickChat = function (idx) {
+        origPickQuickChat(idx);
+        recordChatTaskStep();
+      };
+    }
+
+    const origSendChatMessage = typeof sendChatMessage === "function" ? sendChatMessage : null;
+    if (origSendChatMessage) {
+      window.sendChatMessage = function () {
+        const input = document.getElementById("chatUserInput");
+        const hadText = input && input.value.trim().length > 0;
+        origSendChatMessage();
+        if (hadText) recordChatTaskStep();
+      };
+    }
+  })();
 </script>
 </body>
 </html>
