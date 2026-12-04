@@ -630,6 +630,7 @@
       <button class="sub-tab" onclick="switchOwnTab('own-queries', this)">🙋 Teacher Queries <span id="ownPendingQueryBadge" class="count-pill hidden">0</span></button>
       <button class="sub-tab" onclick="switchOwnTab('own-content', this)">📚 Student Study Material</button>
       <button class="sub-tab" onclick="switchOwnTab('own-quizzes', this)">❓ Create Quizzes</button>
+      <button class="sub-tab" onclick="switchOwnTab('own-activities', this)">🎮 Path & PSchool Content</button>
     </div>
 
     <div id="own-analytics" class="card">
@@ -950,6 +951,155 @@
         </div>
       </div>
     </div>
+
+    <div id="own-activities" class="hidden">
+      <div class="card" style="border-left: 5px solid var(--secondary);">
+        <h3 style="margin-bottom:6px;">➕ Create New Duolingo Unit or PSchool Skill Category</h3>
+        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">
+          Add your own custom Unit to the Duolingo Path (e.g., <em>Unit 9: कारक & विशेषण</em>) or a new Skill Category to PSchool Drills (e.g., <em>शब्द खोज / वर्ग पहेली</em>).
+        </p>
+
+        <div class="grid-3">
+          <div>
+            <label>Create Type</label>
+            <select id="newGroupType" onchange="toggleNewGroupFields()">
+              <option value="duolingo_unit">🦉 New Duolingo Path Unit</option>
+              <option value="pschool_cat">🎯 New PSchool Skill Category</option>
+            </select>
+          </div>
+          <div>
+            <label id="newGroupTitleLabel">Unit Title (Hindi / English)</label>
+            <input id="newGroupTitle" class="hindi" placeholder="e.g. कारक एवं विशेषण" />
+          </div>
+          <div>
+            <label>Telugu Subtitle / Helper</label>
+            <input id="newGroupTe" placeholder="e.g. కారకాలు & విశేషణాలు" />
+          </div>
+        </div>
+
+        <div class="grid-2" id="newGroupBadgeWrap">
+          <div>
+            <label>Category Badge Label (for PSchool Card)</label>
+            <input id="newGroupBadge" placeholder="e.g. Word Puzzle / Grammar" />
+          </div>
+          <div>
+            <label>Unlock Mode (for Duolingo Unit)</label>
+            <select id="newGroupUnlock">
+              <option value="unlocked">Unlocked Immediately for Students</option>
+              <option value="sequential">Locked Until Previous Unit Passed (70%+)</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-secondary" onclick="createCustomGroup()">➕ Add Unit / Skill Category</button>
+
+        <div id="customGroupsListWrap" style="margin-top:14px;"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:6px;">🎮 Upload Content to Duolingo Path or PSchool Drills</h3>
+        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">
+          Add interactive HTML games/flashcards, PDF/Drive files, Hindi reading/pronunciation cards, or practice questions directly into any Duolingo Unit or PSchool Skill Category.
+        </p>
+
+        <div class="grid-3">
+          <div>
+            <label>Where to Publish</label>
+            <select id="actTargetSection" onchange="updateActivityTargetOptions()">
+              <option value="duolingo">🦉 Duolingo Learning Path</option>
+              <option value="pschool">🎯 PSchool Skill Drills</option>
+            </select>
+          </div>
+          <div>
+            <label id="actTargetSlotLabel">Select Duolingo Unit</label>
+            <select id="actTargetSlot"></select>
+          </div>
+          <div>
+            <label>Target Class</label>
+            <select id="actClass">
+              <option value="ALL">All Classes</option>
+              <option>Class 1</option><option>Class 2</option><option>Class 3</option>
+              <option>Class 4</option><option>Class 5</option><option>Class 6</option>
+              <option>Class 7</option><option>Class 8</option><option>Class 9</option><option>Class 10</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div>
+            <label>Content Format</label>
+            <select id="actContentFormat" onchange="toggleActivityFormatFields()">
+              <option value="html">🧩 Interactive HTML File / Code</option>
+              <option value="file">📂 Google Drive / PDF / Image / Video Link</option>
+              <option value="reading">🗣️ Hindi Reading & Pronunciation Passage</option>
+              <option value="question">❓ Practice Question (MCQ)</option>
+            </select>
+          </div>
+          <div>
+            <label>Title (Hindi / English)</label>
+            <input id="actTitle" class="hindi" placeholder="e.g. संज्ञा शब्द खोज खेल / पाठ अभ्यास" />
+          </div>
+          <div>
+            <label>XP Reward on Completion</label>
+            <input type="number" id="actXpReward" min="5" max="200" value="25" />
+          </div>
+        </div>
+
+        <label>Telugu Helper / Short Instructions</label>
+        <input id="actDescTe" placeholder="e.g. నామవాచక పదాలను గుర్తించే ఆట / తెలుగు అర్థం" />
+
+        <!-- FORMAT A: HTML -->
+        <div id="actFormatHtmlBox">
+          <label>Upload HTML File (.html / .htm)</label>
+          <input type="file" id="actHtmlFile" accept=".html,.htm,text/html" onchange="handleActivityHtmlFile(event)" />
+
+          <label>Or Paste / Edit HTML Code</label>
+          <textarea id="actHtmlCode" rows="6" placeholder="<!DOCTYPE html><html>...</html>"></textarea>
+        </div>
+
+        <!-- FORMAT B: FILE / DRIVE / LINK -->
+        <div id="actFormatFileBox" class="hidden">
+          <label>Google Drive Share Link / PDF / Image / Video URL</label>
+          <input id="actFileUrl" placeholder="https://drive.google.com/file/d/.../view" />
+        </div>
+
+        <!-- FORMAT C: READING & PRONUNCIATION -->
+        <div id="actFormatReadingBox" class="hidden">
+          <label>Hindi Reading Text (Devanagari)</label>
+          <textarea id="actHindiText" class="hindi" rows="3" placeholder="यहाँ हिंदी वाक्य या अनुच्छेद लिखें..."></textarea>
+        </div>
+
+        <!-- FORMAT D: PRACTICE QUESTION (MCQ) -->
+        <div id="actFormatQuestionBox" class="hidden">
+          <label>Hindi Question Prompt</label>
+          <input id="actMcqPrompt" class="hindi" placeholder="e.g. 'विद्यालय' का सही संधि-विच्छेद चुनें।" />
+          <div class="grid-2">
+            <div><label>Option 1 (Correct Answer)</label><input id="actMcqOpt1" class="hindi" placeholder="विद्या + आलय" /></div>
+            <div><label>Option 2</label><input id="actMcqOpt2" class="hindi" placeholder="विद्य + लय" /></div>
+            <div><label>Option 3</label><input id="actMcqOpt3" class="hindi" placeholder="विद्या + लय" /></div>
+            <div><label>Option 4</label><input id="actMcqOpt4" class="hindi" placeholder="विद् + आलय" /></div>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px;">
+          <button type="button" class="btn btn-outline" onclick="previewDraftActivity()">👁️ Preview Before Publishing</button>
+          <button type="button" class="btn btn-primary" onclick="publishCustomHtmlActivity()">🚀 Publish to Path / PSchool</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <h3>Uploaded Path & PSchool Content (<span id="ownActCount">0</span>)</h3>
+          <span class="badge badge-blue">Click Preview on any item to test it</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Section</th><th>Unit / Skill</th><th>Format</th><th>Class</th><th>Title</th><th>XP</th><th>Action</th></tr></thead>
+            <tbody id="ownActivitiesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -978,6 +1128,8 @@
   let currentUser = null;
   let studentLessonsCache = [];
   let studentQuizzesCache = [];
+  let customHtmlActivitiesCache = [];
+  const CUSTOM_ACT_LOCAL_KEY = 'lhws_custom_html_activities_v1';
   let teacherStudentsCache = [];
   let teacherResultsCache = [];
   let teacherResourcesCache = [];
@@ -991,25 +1143,37 @@
   let teacherChartInstance = null;
   let officialChartInstance = null;
 
-  const DUO_UNITS = [
-    { id: 'u1', title: 'अभिवादन & परिचय', te: 'పలకరింపులు & పరిచయం' },
-    { id: 'u2', title: 'वर्ण, ध्वनि & चित्र', te: 'అక్షరాలు, శబ్దాలు & చిత్రాలు' },
-    { id: 'u3', title: 'लिंग & वचन', te: 'లింగం & వచనం' },
-    { id: 'u4', title: 'काल & क्रिया', te: 'కాలం & క్రియ' },
-    { id: 'u5', title: 'संधि & समास', te: 'సంధి & సమాసం' },
-    { id: 'u6', title: 'उपसर्ग & प्रत्यय', te: 'ఉపసర్గ & ప్రత్యయం' },
-    { id: 'u7', title: 'पर्याय, विलोम & मुहावरे', te: 'పర్యాయ, వ్యతిరేక పదాలు & జాతీయాలు' },
-    { id: 'u8', title: 'पाठ्यपुस्तक विशेष (कक्षा 6–10)', te: 'పాఠ్యపుస్తక ప్రశ్నలు (6–10 తరగతులు)' }
+  const DEFAULT_DUO_UNITS = [
+    { id: 'u1', title: 'अभिवादन & परिचय', te: 'పలకరింపులు & పరిచయం', isCustom: false },
+    { id: 'u2', title: 'वर्ण, ध्वनि & चित्र', te: 'అక్షరాలు, శబ్దాలు & చిత్రాలు', isCustom: false },
+    { id: 'u3', title: 'लिंग & वचन', te: 'లింగం & వచనం', isCustom: false },
+    { id: 'u4', title: 'काल & क्रिया', te: 'కాలం & క్రియ', isCustom: false },
+    { id: 'u5', title: 'संधि & समास', te: 'సంధి & సమాసం', isCustom: false },
+    { id: 'u6', title: 'उपसर्ग & प्रत्यय', te: 'ఉపసర్గ & ప్రత్యయం', isCustom: false },
+    { id: 'u7', title: 'पर्याय, विलोम & मुहावरे', te: 'పర్యాయ, వ్యతిరేక పదాలు & జాతీయాలు', isCustom: false },
+    { id: 'u8', title: 'पाठ्यपुस्तक विशेष (कक्षा 6–10)', te: 'పాఠ్యపుస్తక ప్రశ్నలు (6–10 తరగతులు)', isCustom: false }
   ];
 
-  const PSCHOOL_CATEGORIES = [
-    { id: 'वर्ण', label: 'वर्ण (Letters & Matras)', te: 'అక్షరాలు & గుణింతాలు', badge: 'Letters & Barakhadi' },
-    { id: 'ध्वनि', label: 'ध्वनि (Listen & Match)', te: 'వినడం & శబ్ద గుర్తింపు', badge: 'Audio Drill' },
-    { id: 'चित्र', label: 'चित्र (Picture & Object Words)', te: 'చిత్రాలు & హిందీ పదాలు', badge: 'Visual Cards' },
-    { id: 'शब्द', label: 'शब्द (Vocabulary & Idioms)', te: 'పదజాలం, వ్యతిరేక పదాలు & జాతీయాలు', badge: 'Word Power' },
-    { id: 'वाक्य', label: 'वाक्य (Sentence Builder Tiles)', te: 'పదాలను కలిపి వాక్యం నిర్మించండి', badge: 'Word Tiles' },
-    { id: 'व्याकरण', label: 'व्याकरण (Grammar Drills)', te: 'లింగం, వచనం, కాలం, సంధి, సమాసం', badge: 'Grammar Lab' }
+  const DEFAULT_PSCHOOL_CATEGORIES = [
+    { id: 'वर्ण', label: 'वर्ण (Letters & Matras)', te: 'అక్షరాలు & గుణింతాలు', badge: 'Letters & Barakhadi', isCustom: false },
+    { id: 'ध्वनि', label: 'ध्वनि (Listen & Match)', te: 'వినడం & శబ్ద గుర్తింపు', badge: 'Audio Drill', isCustom: false },
+    { id: 'चित्र', label: 'चित्र (Picture & Object Words)', te: 'చిత్రాలు & హిందీ పదాలు', badge: 'Visual Cards', isCustom: false },
+    { id: 'शब्द', label: 'शब्द (Vocabulary & Idioms)', te: 'పదజాలం, వ్యతిరేక పదాలు & జాతీయాలు', badge: 'Word Power', isCustom: false },
+    { id: 'वाक्य', label: 'वाक्य (Sentence Builder Tiles)', te: 'పదాలను కలిపి వాక్యం నిర్మించండి', badge: 'Word Tiles', isCustom: false },
+    { id: 'व्याकरण', label: 'व्याकरण (Grammar Drills)', te: 'లింగం, వచనం, కాలం, సంధి, సమాసం', badge: 'Grammar Lab', isCustom: false }
   ];
+
+  const CUSTOM_GROUPS_LOCAL_KEY = 'lhws_custom_units_cats_v1';
+  let customDuoUnitsCache = [];
+  let customPschoolCatsCache = [];
+
+  function getAllDuoUnits() {
+    return [...DEFAULT_DUO_UNITS, ...customDuoUnitsCache];
+  }
+
+  function getAllPschoolCategories() {
+    return [...DEFAULT_PSCHOOL_CATEGORIES, ...customPschoolCatsCache];
+  }
 
   const BUILTIN_READING_LESSONS = [
     {
@@ -1451,27 +1615,79 @@
   // ================= DUOLINGO LEARNING PATH =================
   let activeDuoSession = null;
 
+  function getCustomActivitiesFor(section, slotId) {
+    const cls = currentUser && currentUser.class_name ? currentUser.class_name : 'ALL';
+    return customHtmlActivitiesCache.filter(a =>
+      a.section === section &&
+      a.slot_id === slotId &&
+      (a.class_name === 'ALL' || a.class_name === cls)
+    );
+  }
+
   function renderDuoUnits() {
     const st = loadStuProgressState();
-    document.getElementById('duoUnitsList').innerHTML = DUO_UNITS.map((u, idx) => {
-      const unlocked = st.unlockedUnits.includes(u.id);
-      return `
-        <div class="duo-node ${unlocked ? 'unlocked' : 'locked'}">
+    const allUnits = getAllDuoUnits();
+    document.getElementById('duoUnitsList').innerHTML = allUnits.map((u, idx) => {
+      const unlocked = st.unlockedUnits.includes(u.id) || Boolean(u.unlockedByDefault);
+      const customActs = getCustomActivitiesFor('duolingo', u.id);
+      const customBtns = customActs.map(a => `
+        <div style="margin-top:8px; padding:8px 10px; background:#ffffff; border:1px solid #86efac; border-radius:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
           <div>
-            <strong>Unit ${idx + 1}: <span class="hindi">${esc(u.title)}</span></strong>
-            <div style="font-size:0.82rem; color:var(--muted);">${esc(u.te)}</div>
+            <span class="badge badge-blue">🎮 Extra Activity</span>
+            <strong class="hindi" style="margin-left:6px;">${esc(a.title)}</strong>
+            ${a.desc_te ? `<div style="font-size:0.78rem; color:var(--muted);">${esc(a.desc_te)}</div>` : ''}
           </div>
-          <button class="btn btn-primary" ${!unlocked ? 'disabled' : ''} onclick="startDuoUnit('${u.id}')">
-            ${unlocked ? 'Start Unit ▶' : '🔒 Locked'}
+          <button type="button" class="btn btn-secondary" style="padding:6px 12px; font-size:0.82rem;" ${!unlocked ? 'disabled' : ''} onclick="launchCustomHtmlActivity('${esc(a.id)}')">
+            ${unlocked ? `Play (+${a.xp || 25} XP) ▶` : '🔒 Locked'}
           </button>
+        </div>
+      `).join('');
+
+      return `
+        <div class="duo-node ${unlocked ? 'unlocked' : 'locked'}" style="display:block;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <div>
+              <strong>Unit ${idx + 1}: <span class="hindi">${esc(u.title)}</span></strong>
+              <div style="font-size:0.82rem; color:var(--muted);">${esc(u.te)}</div>
+            </div>
+            <button class="btn btn-primary" ${!unlocked ? 'disabled' : ''} onclick="startDuoUnit('${u.id}')">
+              ${unlocked ? 'Start Unit ▶' : '🔒 Locked'}
+            </button>
+          </div>
+          ${customBtns}
         </div>
       `;
     }).join('');
   }
 
+  function buildQuestionsFromCustomActs(acts) {
+    return acts
+      .filter(a => a.format === 'question' && a.mcq && a.mcq.prompt)
+      .map(a => ({
+        id: a.id,
+        type: 'mcq',
+        prompt: a.mcq.prompt,
+        te: a.desc_te || '',
+        options: a.mcq.options || [],
+        answer: a.mcq.answer,
+        speak: a.mcq.prompt
+      }));
+  }
+
   function startDuoUnit(unitId) {
-    const qs = PRACTICE_BANK.filter(p => p.unitId === unitId);
-    if (!qs.length) return;
+    const builtInQs = PRACTICE_BANK.filter(p => p.unitId === unitId);
+    const customActs = getCustomActivitiesFor('duolingo', unitId);
+    const customMcqs = buildQuestionsFromCustomActs(customActs);
+    const qs = [...builtInQs, ...customMcqs];
+
+    if (!qs.length) {
+      if (customActs.length) {
+        launchCustomHtmlActivity(customActs[0].id, false);
+      } else {
+        showToast('No activities added to this unit yet. Owner can upload content in Path & PSchool Content!');
+      }
+      return;
+    }
     activeDuoSession = { unitId, qs, index: 0, correct: 0, selected: '', tiles: [], checked: false, isOk: false };
     renderDuoRunner();
   }
@@ -1502,8 +1718,9 @@
         st.xp += 30;
       }
 
-      const uIdx = DUO_UNITS.findIndex(u => u.id === s.unitId);
-      const nextU = DUO_UNITS[uIdx + 1];
+      const allUnits = getAllDuoUnits();
+      const uIdx = allUnits.findIndex(u => u.id === s.unitId);
+      const nextU = allUnits[uIdx + 1];
       let unlockNote = '';
       if (pct >= 70 && nextU && !st.unlockedUnits.includes(nextU.id)) {
         st.unlockedUnits.push(nextU.id);
@@ -1603,23 +1820,33 @@
   let activePschool = null;
 
   function renderPschoolGrid() {
-    document.getElementById('pschoolCategoryGrid').innerHTML = PSCHOOL_CATEGORIES.map(c => {
+    document.getElementById('pschoolCategoryGrid').innerHTML = getAllPschoolCategories().map(c => {
       const count = PRACTICE_BANK.filter(p => p.cat === c.id).length;
+      const customActs = getCustomActivitiesFor('pschool', c.id);
+      const totalCount = count + customActs.length;
       return `
-        <div class="pschool-card" onclick="startPschoolDrill('${c.id}')">
+        <div class="pschool-card" data-cat="${esc(c.id)}" onclick="startPschoolDrill(this.dataset.cat)">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <span class="badge badge-blue">${esc(c.badge)}</span>
-            <span style="font-size:0.78rem; color:var(--muted);">${count} drills</span>
+            <span class="badge badge-blue">${esc(c.badge || 'Skill Drill')}</span>
+            <span style="font-size:0.78rem; color:var(--muted);">${totalCount} items${customActs.length ? ` (${customActs.length} custom)` : ''}</span>
           </div>
           <strong class="hindi" style="font-size:1.05rem;">${esc(c.label)}</strong>
-          <div style="font-size:0.82rem; color:var(--muted); margin-top:4px;">${esc(c.te)}</div>
+          <div style="font-size:0.82rem; color:var(--muted); margin-top:4px;">${esc(c.te || '')}</div>
         </div>
       `;
     }).join('');
   }
 
   function startPschoolDrill(cat) {
-    const items = PRACTICE_BANK.filter(p => p.cat === cat);
+    const builtIn = PRACTICE_BANK.filter(p => p.cat === cat);
+    const customActs = getCustomActivitiesFor('pschool', cat);
+    const customMcqs = buildQuestionsFromCustomActs(customActs);
+    const items = [...builtIn, ...customMcqs];
+
+    if (!items.length && !customActs.length) {
+      showToast('No drills added to this skill category yet. Owner can upload content in Path & PSchool Content!');
+      return;
+    }
     activePschool = { cat, items, idx: 0, score: 0, selected: '', tiles: [], answered: false, isOk: false };
     renderPschoolRunner(true);
   }
@@ -1630,6 +1857,32 @@
     box.classList.remove('hidden');
 
     const p = activePschool;
+    const customCatActs = getCustomActivitiesFor('pschool', p.cat);
+    const customCatHtml = customCatActs.length ? `
+      <div style="background:#eff6ff; border:1px solid #93c5fd; border-radius:12px; padding:12px; margin-bottom:14px;">
+        <div style="font-weight:700; font-size:0.86rem; color:#1e40af; margin-bottom:8px;">🎮 Interactive Activities in ${esc(p.cat)}:</div>
+        <div style="display:grid; gap:8px;">
+          ${customCatActs.map(a => `
+            <div style="background:#fff; border:1px solid #bfdbfe; border-radius:8px; padding:8px 12px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <div>
+                <strong class="hindi">${esc(a.title)}</strong>
+                ${a.desc_te ? `<div style="font-size:0.78rem; color:var(--muted);">${esc(a.desc_te)}</div>` : ''}
+              </div>
+              <button type="button" class="btn btn-secondary" style="padding:5px 12px; font-size:0.82rem;" onclick="launchCustomHtmlActivity('${esc(a.id)}')">Launch Activity (+${a.xp || 25} XP) ▶</button>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    ` : '';
+
+    if (!p.items.length) {
+      box.innerHTML = `
+        ${customCatHtml}
+        <button type="button" class="btn btn-outline" onclick="activePschool=null; renderPschoolRunner();">← Back to Skill Categories</button>
+      `;
+      return;
+    }
+
     if (p.idx >= p.items.length) {
       const st = loadStuProgressState();
       st.xp += p.score * 10;
@@ -1674,6 +1927,7 @@
     }
 
     box.innerHTML = `
+      ${customCatHtml}
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
         <span style="font-size:0.82rem; color:var(--muted); font-weight:600;">${esc(p.cat)} • Item ${p.idx + 1} of ${p.items.length}</span>
         <span class="badge">Score: ${p.score}/${p.items.length}</span>
@@ -1773,9 +2027,169 @@
     renderDailyTasks();
   }
 
+  async function fetchCustomHtmlActivities() {
+    let remoteList = [];
+    try {
+      const { data, error } = await sb
+        .from('lessons')
+        .select('*')
+        .in('material_type', ['DUOLINGO_HTML', 'PSCHOOL_HTML', 'DUOLINGO_ITEM', 'PSCHOOL_ITEM'])
+        .order('created_at', { ascending: false });
+      if (!error && Array.isArray(data)) {
+        remoteList = data.map(row => {
+          let meta = {};
+          try { meta = JSON.parse(row.meaning_helper || '{}'); } catch {}
+          const isDuo = row.material_type.startsWith('DUOLINGO');
+          return {
+            id: 'sb_' + row.id,
+            db_id: row.id,
+            section: isDuo ? 'duolingo' : 'pschool',
+            slot_id: meta.slot_id || (isDuo ? 'u1' : 'वर्ण'),
+            format: meta.format || 'html',
+            class_name: row.class_name || 'ALL',
+            title: row.title,
+            desc_te: meta.desc_te || '',
+            xp: Number(meta.xp) || 25,
+            html_content: row.html_content || '',
+            file_url: row.file_url || '',
+            hindi_text: row.hindi_text || '',
+            mcq: meta.mcq || null
+          };
+        });
+      }
+    } catch (e) {
+      console.warn('Supabase custom activities fallback to local:', e);
+    }
+
+    let localList = [];
+    try {
+      localList = JSON.parse(localStorage.getItem(CUSTOM_ACT_LOCAL_KEY) || '[]');
+    } catch { localList = []; }
+
+    const merged = [...remoteList];
+    localList.forEach(loc => {
+      if (!merged.some(r => r.title === loc.title && r.slot_id === loc.slot_id && r.section === loc.section)) {
+        merged.push({ format: 'html', ...loc });
+      }
+    });
+    customHtmlActivitiesCache = merged;
+    return merged;
+  }
+
+  function renderActivityModalContent(act, isOwnerPreview = false) {
+    const fmt = act.format || 'html';
+    document.getElementById('modalTitle').textContent = `${isOwnerPreview ? '👁️ Preview: ' : '🎮 '}${act.title}`;
+    const body = document.getElementById('modalBody');
+    body.innerHTML = '';
+
+    const topBar = document.createElement('div');
+    topBar.style.cssText = 'display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:#f0fdf4; border:1px solid #86efac; border-radius:10px; padding:10px 12px; margin-bottom:12px;';
+    topBar.innerHTML = isOwnerPreview
+      ? `<span style="font-size:0.84rem; color:#166534; font-weight:600;">Owner Preview Mode • Reward: <strong>+${act.xp || 25} XP</strong> (${esc(act.class_name)})</span>
+         <span class="badge">Student View</span>`
+      : `<span style="font-size:0.84rem; color:#166534; font-weight:600;">Complete the activity below and tap <strong>Mark Completed</strong> to claim <strong>+${act.xp || 25} XP</strong>!</span>
+         <button type="button" class="btn btn-primary" style="padding:6px 14px;" onclick="completeCustomHtmlActivity('${esc(act.id)}')">✅ Mark Completed (+${act.xp || 25} XP)</button>`;
+    body.appendChild(topBar);
+
+    if (act.desc_te) {
+      const desc = document.createElement('p');
+      desc.style.cssText = 'font-size:0.88rem; color:#334155; margin-bottom:10px;';
+      desc.textContent = '💡 ' + act.desc_te;
+      body.appendChild(desc);
+    }
+
+    if (fmt === 'html') {
+      const iframe = document.createElement('iframe');
+      iframe.style.cssText = 'width:100%; height:70vh; border:1px solid #cbd5e1; border-radius:10px; background:#fff;';
+      iframe.srcdoc = act.html_content || '<p style="padding:16px;">No HTML content.</p>';
+      body.appendChild(iframe);
+    } else if (fmt === 'file') {
+      const iframe = document.createElement('iframe');
+      iframe.style.cssText = 'width:100%; height:70vh; border:1px solid #cbd5e1; border-radius:10px; background:#fff;';
+      iframe.src = formatDriveUrl(act.file_url || '');
+      body.appendChild(iframe);
+    } else if (fmt === 'reading') {
+      const words = (act.hindi_text || '').split(/\s+/).filter(Boolean);
+      const chips = words.map(w => `<span class="word-chip hindi" data-text="${esc(w)}" onclick="speakHindi(this.dataset.text, 0.85)">${esc(w)}</span>`).join('');
+      const box = document.createElement('div');
+      box.style.cssText = 'background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; padding:16px;';
+      box.innerHTML = `
+        <div style="margin-bottom:12px;">${chips}</div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" data-text="${esc(act.hindi_text)}" onclick="speakHindi(this.dataset.text, 0.9)">🔊 Listen Hindi</button>
+          <button type="button" class="btn btn-secondary" data-text="${esc(act.hindi_text)}" data-title="${esc(act.title)}" onclick="checkPronunciationWithMic(this.dataset.text, 'customActPronResult', this, this.dataset.title)">🎙️ Speak & Check</button>
+        </div>
+        <div id="customActPronResult" class="pronounce-box hidden"></div>
+      `;
+      body.appendChild(box);
+    } else if (fmt === 'question' && act.mcq) {
+      const box = document.createElement('div');
+      box.style.cssText = 'background:#f8fafc; border:1px solid #cbd5e1; border-radius:12px; padding:16px;';
+      const opts = act.mcq.options || [];
+      box.innerHTML = `
+        <h4 class="hindi" style="margin-bottom:10px;">${esc(act.mcq.prompt)}</h4>
+        <button type="button" class="btn btn-outline" style="margin-bottom:12px;" data-speak="${esc(act.mcq.prompt)}" onclick="speakHindi(this.dataset.speak)">🔊 Listen Question</button>
+        <div>
+          ${opts.map(o => `<button type="button" class="quiz-option hindi" data-opt="${esc(o)}" data-ans="${esc(act.mcq.answer)}" onclick="checkCustomModalMcq(this)">${esc(o)}</button>`).join('')}
+        </div>
+        <div id="customModalMcqFb" class="feedback-bar hidden"></div>
+      `;
+      body.appendChild(box);
+    }
+
+    document.getElementById('viewerModal').classList.remove('hidden');
+  }
+
+  function checkCustomModalMcq(btn) {
+    const picked = btn.dataset.opt;
+    const ans = btn.dataset.ans;
+    const fb = document.getElementById('customModalMcqFb');
+    btn.parentElement.querySelectorAll('.quiz-option').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    const ok = picked === ans;
+    fb.className = 'feedback-bar ' + (ok ? 'ok' : 'err');
+    fb.classList.remove('hidden');
+    fb.textContent = ok ? 'सही उत्तर! / చాలా బాగుంది!' : 'फिर से कोशिश करें — Correct Answer: ' + ans;
+    speakHindi(ans);
+  }
+
+  function launchCustomHtmlActivity(actId, isOwnerPreview = false) {
+    const act = customHtmlActivitiesCache.find(a => String(a.id) === String(actId));
+    if (!act) {
+      showToast('Activity content not found.');
+      return;
+    }
+    renderActivityModalContent(act, isOwnerPreview);
+  }
+
+  async function completeCustomHtmlActivity(actId) {
+    const act = customHtmlActivitiesCache.find(a => String(a.id) === String(actId));
+    if (!act) return;
+    const xpGain = Number(act.xp) || 25;
+    const st = loadStuProgressState();
+    st.xp = (st.xp || 0) + xpGain;
+    if (act.section === 'duolingo' && !st.daily.duoDone) {
+      st.daily.duoDone = true;
+      st.xp += 30;
+    } else if (act.section === 'pschool' && !st.daily.pschoolDone) {
+      st.daily.pschoolDone = true;
+      st.xp += 25;
+    }
+    saveStuProgressState(st);
+    const label = act.section === 'duolingo' ? 'Duolingo HTML Activity' : 'PSchool HTML Drill';
+    await logPracticeToSupabase(label, act.title, 10, 10);
+    document.getElementById('viewerModal').classList.add('hidden');
+    showToast(`🎉 Activity Completed! +${xpGain} XP earned!`);
+    speakHindi('बहुत बढ़िया! आपने यह गतिविधि पूरी कर ली है।');
+  }
+
   async function loadStudentData() {
+    await fetchCustomGroups();
+    await fetchCustomHtmlActivities();
+    renderDuoUnits();
+    renderPschoolGrid();
     const { data: lessons } = await sb.from('lessons').select('*').order('created_at', { ascending: false });
-    studentLessonsCache = (lessons || []).filter(l => l.class_name === currentUser.class_name || l.class_name === 'ALL');
+    studentLessonsCache = (lessons || []).filter(l => !['DUOLINGO_HTML', 'PSCHOOL_HTML', 'DUOLINGO_ITEM', 'PSCHOOL_ITEM', 'DUO_UNIT_DEF', 'PSCHOOL_CAT_DEF'].includes(l.material_type) && (l.class_name === currentUser.class_name || l.class_name === 'ALL'));
     const container = document.getElementById('studentLessonsList');
 
     if (!studentLessonsCache.length) {
@@ -2270,13 +2684,14 @@
 
   // ================= OWNER DASHBOARD =================
   function switchOwnTab(tabId, btn) {
-    ['own-analytics', 'own-officials', 'own-teachers', 'own-teacher-share', 'own-queries', 'own-content', 'own-quizzes'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    ['own-analytics', 'own-officials', 'own-teachers', 'own-teacher-share', 'own-queries', 'own-content', 'own-quizzes', 'own-activities'].forEach(id => document.getElementById(id).classList.add('hidden'));
     document.getElementById(tabId).classList.remove('hidden');
     btn.parentElement.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     if (tabId === 'own-analytics') renderOwnerAnalytics();
     if (tabId === 'own-officials') loadOwnerOfficials();
     if (tabId === 'own-queries') loadOwnerQueries();
+    if (tabId === 'own-activities') { fetchCustomGroups().then(() => { updateActivityTargetOptions(); renderCustomGroupsManager(); loadOwnerHtmlActivities(); }); }
   }
 
   async function loadOwnerData() {
@@ -2292,6 +2707,10 @@
     await loadOwnerQueries();
     loadOwnerLessons();
     loadOwnerQuizzes();
+    await fetchCustomGroups();
+    updateActivityTargetOptions();
+    renderCustomGroupsManager();
+    loadOwnerHtmlActivities();
   }
 
   function renderOwnerAnalytics() {
@@ -2521,14 +2940,42 @@
     loadOwnerTeacherResources();
   }
 
+  let ownerTeacherResourcesCache = [];
+  let ownerLessonsCache = [];
+  let ownerQuizzesCache = [];
+
+  function previewOwnerTeacherResource(id) {
+    const r = ownerTeacherResourcesCache.find(x => x.id === id);
+    if (!r) return;
+    document.getElementById('modalTitle').textContent = `👁️ Preview: ${r.title}`;
+    const body = document.getElementById('modalBody');
+    body.innerHTML = `
+      <div style="margin-bottom:10px;"><span class="badge badge-blue">${esc(r.resource_type)}</span> • <strong>Target:</strong> ${esc(r.target_scope === 'ALL' ? 'All Teachers' : `${r.target_scope}: ${r.target_value}`)}</div>
+      ${r.message_text ? `<div class="hindi" style="background:#f8fafc; border:1px solid var(--border); padding:12px; border-radius:10px; margin-bottom:12px; white-space:pre-wrap;">${esc(r.message_text)}</div>` : ''}
+      ${r.file_url ? `<iframe src="${esc(formatDriveUrl(r.file_url))}" style="width:100%; height:62vh; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:10px;"></iframe>` : ''}
+      <div id="trPreviewHtmlMount"></div>
+    `;
+    if (r.html_content) {
+      const iframe = document.createElement('iframe');
+      iframe.style.cssText = 'width:100%; height:62vh; border:1px solid #cbd5e1; border-radius:8px;';
+      iframe.srcdoc = r.html_content;
+      document.getElementById('trPreviewHtmlMount').appendChild(iframe);
+    }
+    document.getElementById('viewerModal').classList.remove('hidden');
+  }
+
   async function loadOwnerTeacherResources() {
     const { data } = await sb.from('teacher_resources').select('*').order('created_at', { ascending: false });
-    document.getElementById('ownTeacherResourcesBody').innerHTML = (data || []).map(r => `<tr>
+    ownerTeacherResourcesCache = data || [];
+    document.getElementById('ownTeacherResourcesBody').innerHTML = ownerTeacherResourcesCache.map(r => `<tr>
       <td>${new Date(r.created_at).toLocaleDateString()}</td>
       <td><strong>${esc(r.title)}</strong></td>
       <td>${esc(r.resource_type)}</td>
       <td>${r.target_scope === 'ALL' ? 'All Teachers' : `${r.target_scope}: ${r.target_value}`}</td>
-      <td><button class="btn btn-danger" onclick="deleteTeacherResource(${r.id})">Delete</button></td>
+      <td>
+        <button type="button" class="btn btn-outline" style="padding:4px 8px; font-size:0.78rem;" onclick="previewOwnerTeacherResource(${r.id})">👁️ Preview</button>
+        <button type="button" class="btn btn-danger" onclick="deleteTeacherResource(${r.id})">Delete</button>
+      </td>
     </tr>`).join('');
   }
 
@@ -2619,11 +3066,372 @@
     loadOwnerLessons();
   }
 
+  async function fetchCustomGroups() {
+    let remoteUnits = [];
+    let remoteCats = [];
+    try {
+      const { data, error } = await sb
+        .from('lessons')
+        .select('*')
+        .in('material_type', ['DUO_UNIT_DEF', 'PSCHOOL_CAT_DEF'])
+        .order('created_at', { ascending: true });
+      if (!error && Array.isArray(data)) {
+        data.forEach(row => {
+          let meta = {};
+          try { meta = JSON.parse(row.meaning_helper || '{}'); } catch {}
+          if (row.material_type === 'DUO_UNIT_DEF') {
+            remoteUnits.push({
+              id: meta.slot_id || ('cu_' + row.id),
+              db_id: row.id,
+              title: row.title,
+              te: meta.te || '',
+              unlockedByDefault: Boolean(meta.unlockedByDefault),
+              isCustom: true
+            });
+          } else {
+            const cid = meta.slot_id || row.title;
+            remoteCats.push({
+              id: cid,
+              db_id: row.id,
+              label: row.title,
+              te: meta.te || '',
+              badge: meta.badge || 'Custom Skill',
+              isCustom: true
+            });
+          }
+        });
+      }
+    } catch (e) {
+      console.warn('Custom groups Supabase fallback:', e);
+    }
+
+    let localStore = { units: [], cats: [] };
+    try {
+      const raw = JSON.parse(localStorage.getItem(CUSTOM_GROUPS_LOCAL_KEY) || '{}');
+      localStore = { units: raw.units || [], cats: raw.cats || [] };
+    } catch {}
+
+    const mergedUnits = [...remoteUnits];
+    localStore.units.forEach(u => {
+      if (!mergedUnits.some(x => x.id === u.id || x.title === u.title)) mergedUnits.push({ ...u, isCustom: true });
+    });
+
+    const mergedCats = [...remoteCats];
+    localStore.cats.forEach(c => {
+      if (!mergedCats.some(x => x.id === c.id || x.label === c.label)) mergedCats.push({ ...c, isCustom: true });
+    });
+
+    customDuoUnitsCache = mergedUnits;
+    customPschoolCatsCache = mergedCats;
+  }
+
+  function toggleNewGroupFields() {
+    const type = document.getElementById('newGroupType').value;
+    const lbl = document.getElementById('newGroupTitleLabel');
+    const inp = document.getElementById('newGroupTitle');
+    if (type === 'duolingo_unit') {
+      lbl.textContent = 'Unit Title (Hindi / English)';
+      inp.placeholder = 'e.g. कारक एवं विशेषण';
+    } else {
+      lbl.textContent = 'PSchool Skill Category Name';
+      inp.placeholder = 'e.g. शब्द खोज (Word Search)';
+    }
+  }
+
+  async function createCustomGroup() {
+    const type = document.getElementById('newGroupType').value;
+    const title = document.getElementById('newGroupTitle').value.trim();
+    const te = document.getElementById('newGroupTe').value.trim();
+    const badge = document.getElementById('newGroupBadge').value.trim() || 'Custom Skill';
+    const unlockedByDefault = document.getElementById('newGroupUnlock').value === 'unlocked';
+
+    if (!title) {
+      showToast('Please enter a Unit or Skill Category name.');
+      return;
+    }
+
+    const slotId = type === 'duolingo_unit' ? ('cu_' + Date.now()) : title;
+    const materialType = type === 'duolingo_unit' ? 'DUO_UNIT_DEF' : 'PSCHOOL_CAT_DEF';
+    const metaJson = JSON.stringify({ slot_id: slotId, te, badge, unlockedByDefault });
+
+    const { error } = await sb.from('lessons').insert([{
+      title,
+      class_name: 'ALL',
+      material_type: materialType,
+      hindi_text: '',
+      meaning_helper: metaJson,
+      file_url: '',
+      html_content: ''
+    }]);
+
+    let localStore = { units: [], cats: [] };
+    try {
+      const raw = JSON.parse(localStorage.getItem(CUSTOM_GROUPS_LOCAL_KEY) || '{}');
+      localStore = { units: raw.units || [], cats: raw.cats || [] };
+    } catch {}
+
+    if (type === 'duolingo_unit') {
+      localStore.units.push({ id: slotId, title, te, unlockedByDefault, isCustom: true });
+    } else {
+      localStore.cats.push({ id: slotId, label: title, te, badge, isCustom: true });
+    }
+    localStorage.setItem(CUSTOM_GROUPS_LOCAL_KEY, JSON.stringify(localStore));
+
+    document.getElementById('newGroupTitle').value = '';
+    document.getElementById('newGroupTe').value = '';
+    document.getElementById('newGroupBadge').value = '';
+
+    await fetchCustomGroups();
+    updateActivityTargetOptions();
+    renderCustomGroupsManager();
+    showToast(error ? 'Saved locally!' : (type === 'duolingo_unit' ? '🦉 New Duolingo Unit added!' : '🎯 New PSchool Skill Category added!'));
+  }
+
+  async function deleteCustomGroup(type, id, dbId) {
+    if (!confirm('Remove this custom Unit / Skill Category?')) return;
+    if (dbId) {
+      await sb.from('lessons').delete().eq('id', dbId);
+    }
+    try {
+      const raw = JSON.parse(localStorage.getItem(CUSTOM_GROUPS_LOCAL_KEY) || '{}');
+      const units = (raw.units || []).filter(u => u.id !== id);
+      const cats = (raw.cats || []).filter(c => c.id !== id);
+      localStorage.setItem(CUSTOM_GROUPS_LOCAL_KEY, JSON.stringify({ units, cats }));
+    } catch {}
+    await fetchCustomGroups();
+    updateActivityTargetOptions();
+    renderCustomGroupsManager();
+    showToast('Removed.');
+  }
+
+  function renderCustomGroupsManager() {
+    const box = document.getElementById('customGroupsListWrap');
+    if (!box) return;
+    const total = customDuoUnitsCache.length + customPschoolCatsCache.length;
+    if (!total) {
+      box.innerHTML = `<p style="font-size:0.82rem; color:var(--muted);">No custom Units or Skill Categories created yet.</p>`;
+      return;
+    }
+    const unitChips = customDuoUnitsCache.map(u => `
+      <span class="badge" style="margin:3px; padding:5px 10px;">
+        🦉 ${esc(u.title)}
+        <button type="button" style="border:none; background:none; color:#dc2626; font-weight:700; margin-left:6px; cursor:pointer;" data-id="${esc(u.id)}" onclick="deleteCustomGroup('unit', this.dataset.id, ${u.db_id || 'null'})">✕</button>
+      </span>
+    `).join('');
+    const catChips = customPschoolCatsCache.map(c => `
+      <span class="badge badge-blue" style="margin:3px; padding:5px 10px;">
+        🎯 ${esc(c.label)}
+        <button type="button" style="border:none; background:none; color:#dc2626; font-weight:700; margin-left:6px; cursor:pointer;" data-id="${esc(c.id)}" onclick="deleteCustomGroup('cat', this.dataset.id, ${c.db_id || 'null'})">✕</button>
+      </span>
+    `).join('');
+    box.innerHTML = `<div style="font-size:0.82rem; font-weight:600; margin-bottom:4px;">Your Custom Units & Skill Categories:</div><div>${unitChips}${catChips}</div>`;
+  }
+
+  function updateActivityTargetOptions() {
+    const sec = document.getElementById('actTargetSection').value;
+    const label = document.getElementById('actTargetSlotLabel');
+    const select = document.getElementById('actTargetSlot');
+    if (sec === 'duolingo') {
+      label.textContent = 'Select Duolingo Unit';
+      select.innerHTML = getAllDuoUnits().map((u, i) => `<option value="${esc(u.id)}">Unit ${i + 1}: ${esc(u.title)}${u.isCustom ? ' ★' : ''}</option>`).join('');
+    } else {
+      label.textContent = 'Select PSchool Skill Category';
+      select.innerHTML = getAllPschoolCategories().map(c => `<option value="${esc(c.id)}">${esc(c.label)}${c.isCustom ? ' ★' : ''}</option>`).join('');
+    }
+  }
+
+  function handleActivityHtmlFile(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      document.getElementById('actHtmlCode').value = e.target.result;
+      if (!document.getElementById('actTitle').value.trim()) {
+        document.getElementById('actTitle').value = file.name.replace(/\.(html?|txt)$/i, '').replace(/[_-]+/g, ' ');
+      }
+      showToast('HTML file loaded! Ready to preview or publish.');
+    };
+    reader.readAsText(file);
+  }
+
+  function toggleActivityFormatFields() {
+    const fmt = document.getElementById('actContentFormat').value;
+    document.getElementById('actFormatHtmlBox').classList.toggle('hidden', fmt !== 'html');
+    document.getElementById('actFormatFileBox').classList.toggle('hidden', fmt !== 'file');
+    document.getElementById('actFormatReadingBox').classList.toggle('hidden', fmt !== 'reading');
+    document.getElementById('actFormatQuestionBox').classList.toggle('hidden', fmt !== 'question');
+  }
+
+  function buildDraftActivityObject() {
+    const fmt = document.getElementById('actContentFormat').value;
+    const opts = [
+      document.getElementById('actMcqOpt1').value.trim(),
+      document.getElementById('actMcqOpt2').value.trim(),
+      document.getElementById('actMcqOpt3').value.trim(),
+      document.getElementById('actMcqOpt4').value.trim()
+    ].filter(Boolean);
+    const shuffled = [...opts].sort(() => Math.random() - 0.5);
+    return {
+      id: 'draft_preview',
+      section: document.getElementById('actTargetSection').value,
+      slot_id: document.getElementById('actTargetSlot').value,
+      format: fmt,
+      class_name: document.getElementById('actClass').value,
+      title: document.getElementById('actTitle').value.trim() || 'Draft Content Preview',
+      desc_te: document.getElementById('actDescTe').value.trim(),
+      xp: Math.max(5, Math.min(200, parseInt(document.getElementById('actXpReward').value, 10) || 25)),
+      html_content: document.getElementById('actHtmlCode').value.trim(),
+      file_url: document.getElementById('actFileUrl').value.trim(),
+      hindi_text: document.getElementById('actHindiText').value.trim(),
+      mcq: fmt === 'question' ? {
+        prompt: document.getElementById('actMcqPrompt').value.trim(),
+        options: shuffled,
+        answer: document.getElementById('actMcqOpt1').value.trim()
+      } : null
+    };
+  }
+
+  function previewDraftActivity() {
+    const draft = buildDraftActivityObject();
+    if (draft.format === 'html' && !draft.html_content) { showToast('Upload an .html file or paste HTML code first.'); return; }
+    if (draft.format === 'file' && !draft.file_url) { showToast('Paste a Google Drive or file URL first.'); return; }
+    if (draft.format === 'reading' && !draft.hindi_text) { showToast('Enter Hindi reading text first.'); return; }
+    if (draft.format === 'question' && (!draft.mcq.prompt || draft.mcq.options.length < 2)) { showToast('Enter question prompt and at least 2 options first.'); return; }
+    renderActivityModalContent(draft, true);
+  }
+
+  async function publishCustomHtmlActivity() {
+    const draft = buildDraftActivityObject();
+    if (!document.getElementById('actTitle').value.trim()) {
+      showToast('Please enter a Title.');
+      return;
+    }
+    if (draft.format === 'html' && !draft.html_content) { showToast('Select an .html file or paste HTML code.'); return; }
+    if (draft.format === 'file' && !draft.file_url) { showToast('Enter a file / Google Drive URL.'); return; }
+    if (draft.format === 'reading' && !draft.hindi_text) { showToast('Enter Hindi reading text.'); return; }
+    if (draft.format === 'question' && (!draft.mcq.prompt || draft.mcq.options.length < 2)) { showToast('Enter question prompt and at least 2 options.'); return; }
+
+    const materialType = draft.section === 'duolingo' ? 'DUOLINGO_ITEM' : 'PSCHOOL_ITEM';
+    const metaJson = JSON.stringify({
+      slot_id: draft.slot_id,
+      desc_te: draft.desc_te,
+      xp: draft.xp,
+      format: draft.format,
+      mcq: draft.mcq
+    });
+
+    const { error } = await sb.from('lessons').insert([{
+      title: draft.title,
+      class_name: draft.class_name,
+      material_type: materialType,
+      hindi_text: draft.hindi_text,
+      meaning_helper: metaJson,
+      file_url: draft.file_url,
+      html_content: draft.html_content
+    }]);
+
+    let localList = [];
+    try { localList = JSON.parse(localStorage.getItem(CUSTOM_ACT_LOCAL_KEY) || '[]'); } catch {}
+    localList.unshift({ ...draft, id: 'loc_' + Date.now() });
+    localStorage.setItem(CUSTOM_ACT_LOCAL_KEY, JSON.stringify(localList));
+
+    ['actTitle', 'actDescTe', 'actHtmlCode', 'actFileUrl', 'actHindiText', 'actMcqPrompt', 'actMcqOpt1', 'actMcqOpt2', 'actMcqOpt3', 'actMcqOpt4'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+    const fileInput = document.getElementById('actHtmlFile');
+    if (fileInput) fileInput.value = '';
+
+    if (error) {
+      showToast('Saved locally (Supabase note: ' + error.message + ')');
+    } else {
+      showToast('🎉 Published to ' + (draft.section === 'duolingo' ? 'Duolingo Path!' : 'PSchool Drills!'));
+    }
+    loadOwnerHtmlActivities();
+  }
+
+  async function loadOwnerHtmlActivities() {
+    const list = await fetchCustomHtmlActivities();
+    const countEl = document.getElementById('ownActCount');
+    if (countEl) countEl.textContent = list.length;
+
+    const fmtLabels = {
+      html: '🧩 HTML',
+      file: '📂 File / Link',
+      reading: '🗣️ Reading',
+      question: '❓ MCQ'
+    };
+    const unitMap = Object.fromEntries(getAllDuoUnits().map((u, i) => [u.id, `Unit ${i + 1}: ${u.title}`]));
+    document.getElementById('ownActivitiesBody').innerHTML = list.length
+      ? list.map(a => {
+          const secLabel = a.section === 'duolingo' ? '🦉 Duolingo Path' : '🎯 PSchool Drills';
+          const slotLabel = a.section === 'duolingo' ? (unitMap[a.slot_id] || a.slot_id) : a.slot_id;
+          return `<tr>
+            <td>${secLabel}</td>
+            <td class="hindi">${esc(slotLabel)}</td>
+            <td><span class="badge badge-blue">${fmtLabels[a.format || 'html'] || '🧩 HTML'}</span></td>
+            <td>${esc(a.class_name)}</td>
+            <td><strong class="hindi">${esc(a.title)}</strong></td>
+            <td>+${a.xp} XP</td>
+            <td>
+              <button type="button" class="btn btn-outline" style="padding:4px 8px; font-size:0.78rem;" onclick="launchCustomHtmlActivity('${esc(a.id)}', true)">👁️ Preview</button>
+              <button type="button" class="btn btn-danger" onclick="deleteCustomHtmlActivity('${esc(a.id)}', ${a.db_id || 'null'})">Delete</button>
+            </td>
+          </tr>`;
+        }).join('')
+      : `<tr><td colspan="7">No content added to Duolingo Path or PSchool Drills yet.</td></tr>`;
+  }
+
+  async function deleteCustomHtmlActivity(actId, dbId) {
+    if (!confirm('Delete this HTML activity?')) return;
+    if (dbId) {
+      await sb.from('lessons').delete().eq('id', dbId);
+    }
+    try {
+      const localList = JSON.parse(localStorage.getItem(CUSTOM_ACT_LOCAL_KEY) || '[]');
+      localStorage.setItem(CUSTOM_ACT_LOCAL_KEY, JSON.stringify(localList.filter(x => String(x.id) !== String(actId))));
+    } catch {}
+    showToast('Activity deleted.');
+    loadOwnerHtmlActivities();
+  }
+
+  function previewOwnerLesson(id) {
+    const l = ownerLessonsCache.find(x => x.id === id);
+    if (!l) return;
+    document.getElementById('modalTitle').textContent = `👁️ Preview: ${l.title}`;
+    const body = document.getElementById('modalBody');
+    const words = (l.hindi_text || '').split(/\s+/).filter(Boolean);
+    const chips = words.map(w => `<span class="word-chip hindi" data-text="${esc(w)}" onclick="speakHindi(this.dataset.text, 0.85)">${esc(w)}</span>`).join('');
+    body.innerHTML = `
+      <div style="margin-bottom:10px;"><span class="badge">${esc(l.class_name)}</span> <span class="badge badge-blue">${esc(l.material_type)}</span></div>
+      ${l.hindi_text ? `
+        <div style="background:#f0fdf4; border:1px solid #86efac; padding:14px; border-radius:12px; margin-bottom:12px;">
+          <div style="margin-bottom:8px;">${chips}</div>
+          ${l.meaning_helper ? `<p style="font-size:0.88rem; color:#475569; margin-bottom:10px;">💡 ${esc(l.meaning_helper)}</p>` : ''}
+          <button type="button" class="btn btn-primary" data-text="${esc(l.hindi_text)}" onclick="speakHindi(this.dataset.text, 0.92)">🔊 Listen Audio</button>
+        </div>
+      ` : ''}
+      ${l.file_url ? `<iframe src="${esc(formatDriveUrl(l.file_url))}" style="width:100%; height:64vh; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:10px;"></iframe>` : ''}
+      <div id="lessonPreviewHtmlMount"></div>
+    `;
+    if (l.html_content) {
+      const iframe = document.createElement('iframe');
+      iframe.style.cssText = 'width:100%; height:64vh; border:1px solid #cbd5e1; border-radius:8px;';
+      iframe.srcdoc = l.html_content;
+      document.getElementById('lessonPreviewHtmlMount').appendChild(iframe);
+    }
+    document.getElementById('viewerModal').classList.remove('hidden');
+  }
+
   async function loadOwnerLessons() {
     const { data } = await sb.from('lessons').select('*').order('created_at', { ascending: false });
-    document.getElementById('ownLessonsBody').innerHTML = (data || []).map(l => `<tr>
+    ownerLessonsCache = (data || []).filter(l => !['DUOLINGO_HTML', 'PSCHOOL_HTML', 'DUOLINGO_ITEM', 'PSCHOOL_ITEM', 'DUO_UNIT_DEF', 'PSCHOOL_CAT_DEF'].includes(l.material_type));
+    document.getElementById('ownLessonsBody').innerHTML = ownerLessonsCache.map(l => `<tr>
       <td>${esc(l.class_name)}</td><td><strong>${esc(l.title)}</strong></td><td>${esc(l.material_type)}</td>
-      <td><button class="btn btn-danger" onclick="deleteLesson(${l.id})">Delete</button></td>
+      <td>
+        <button type="button" class="btn btn-outline" style="padding:4px 8px; font-size:0.78rem;" onclick="previewOwnerLesson(${l.id})">👁️ Preview</button>
+        <button type="button" class="btn btn-danger" onclick="deleteLesson(${l.id})">Delete</button>
+      </td>
     </tr>`).join('');
   }
 
@@ -2643,11 +3451,36 @@
     loadOwnerQuizzes();
   }
 
+  function previewOwnerQuiz(id) {
+    const q = ownerQuizzesCache.find(x => x.id === id);
+    if (!q) return;
+    document.getElementById('modalTitle').textContent = `👁️ Quiz Preview: ${q.title}`;
+    const letters = ['A', 'B', 'C', 'D'];
+    document.getElementById('modalBody').innerHTML = `
+      <div style="margin-bottom:12px;"><span class="badge">${esc(q.class_name)}</span> • <strong>${(q.questions || []).length} Questions</strong></div>
+      ${(q.questions || []).map((item, idx) => `
+        <div style="border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:10px; background:#f8fafc;">
+          <div class="hindi" style="font-weight:700; margin-bottom:6px;">${idx + 1}. ${esc(item.q)}</div>
+          ${(item.options || []).map((opt, oIdx) => `
+            <div class="hindi" style="padding:4px 8px; border-radius:6px; ${oIdx === item.answer ? 'background:#dcfce7; color:#166534; font-weight:600;' : ''}">
+              ${letters[oIdx]}. ${esc(opt)} ${oIdx === item.answer ? '✅' : ''}
+            </div>
+          `).join('')}
+        </div>
+      `).join('')}
+    `;
+    document.getElementById('viewerModal').classList.remove('hidden');
+  }
+
   async function loadOwnerQuizzes() {
     const { data } = await sb.from('quizzes').select('*').order('created_at', { ascending: false });
-    document.getElementById('ownQuizzesBody').innerHTML = (data || []).map(q => `<tr>
+    ownerQuizzesCache = data || [];
+    document.getElementById('ownQuizzesBody').innerHTML = ownerQuizzesCache.map(q => `<tr>
       <td>${esc(q.class_name)}</td><td><strong>${esc(q.title)}</strong></td><td>${(q.questions || []).length}</td>
-      <td><button class="btn btn-danger" onclick="deleteQuiz(${q.id})">Delete</button></td>
+      <td>
+        <button type="button" class="btn btn-outline" style="padding:4px 8px; font-size:0.78rem;" onclick="previewOwnerQuiz(${q.id})">👁️ Preview</button>
+        <button type="button" class="btn btn-danger" onclick="deleteQuiz(${q.id})">Delete</button>
+      </td>
     </tr>`).join('');
   }
 
