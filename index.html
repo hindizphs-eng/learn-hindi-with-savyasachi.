@@ -236,19 +236,24 @@
       cursor: pointer;
       transition: 0.15s;
     }
-    .pschool-card:hover { border-color: var(--secondary); background: #eff6ff; }
-    .chat-box {
-      max-height: 360px;
-      overflow-y: auto;
+    .pschool-card:hover { border-color: var(--secondary); background: #eff6ff; transform: translateY(-1px); }
+    .pschool-visual {
+      font-size: 3.1rem;
+      text-align: center;
       background: #f8fafc;
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px;
-      margin-bottom: 12px;
+      margin: 10px 0;
     }
-    .chat-msg { padding: 10px 14px; border-radius: 12px; margin-bottom: 10px; max-width: 88%; }
-    .chat-msg.bot { background: #ffffff; border: 1px solid #cbd5e1; }
-    .chat-msg.user { background: #dcfce7; margin-left: auto; text-align: right; }
+    .pronounce-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      font-size: 0.88rem;
+    }
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
       display: flex; align-items: center; justify-content: center;
@@ -294,7 +299,7 @@
 <header>
   <div>
     <h1>🇮🇳 Learn Hindi with Savyasachi</h1>
-    <p>Free Duolingo Path, PSchool Drills, Hindi Chat Tutor & School Analytics</p>
+    <p>Free Duolingo Path, PSchool Drills, Reading & Speaking Practice & School Analytics</p>
   </div>
   <div id="userHeaderInfo" class="hidden">
     <span id="loggedUserLabel" style="font-size:0.88rem; margin-right:10px;"></span>
@@ -345,15 +350,15 @@
       </div>
     </div>
 
-    <div class="sub-tabs">
-      <button class="sub-tab active" onclick="switchStuTab('stu-duolingo', this)">🦉 Duolingo Path</button>
-      <button class="sub-tab" onclick="switchStuTab('stu-pschool', this)">🎯 PSchool Drills</button>
-      <button class="sub-tab" onclick="switchStuTab('stu-chat', this)">💬 Hindi Chat Tutor</button>
-      <button class="sub-tab" onclick="switchStuTab('stu-lessons', this)">🗣️ Reading Material</button>
-      <button class="sub-tab" onclick="switchStuTab('stu-quizzes', this)">📝 Class Tests</button>
-      <button class="sub-tab" onclick="switchStuTab('stu-progress', this)">📊 My Performance</button>
+    <div class="sub-tabs" id="stuSubTabsBar">
+      <button class="sub-tab active" data-tab="stu-duolingo" onclick="switchStuTab('stu-duolingo', this)">🦉 Duolingo Path</button>
+      <button class="sub-tab" data-tab="stu-pschool" onclick="switchStuTab('stu-pschool', this)">🎯 PSchool Drills</button>
+      <button class="sub-tab" data-tab="stu-lessons" onclick="switchStuTab('stu-lessons', this)">🗣️ Reading & Speaking</button>
+      <button class="sub-tab" data-tab="stu-quizzes" onclick="switchStuTab('stu-quizzes', this)">📝 Class Tests</button>
+      <button class="sub-tab" data-tab="stu-progress" onclick="switchStuTab('stu-progress', this)">📊 My Performance</button>
     </div>
-<!-- DAILY TASKS / MISSIONS CARD -->
+
+    <!-- DAILY TASKS / MISSIONS CARD -->
     <div class="card" style="border-left: 5px solid #f59e0b; background: #fffbeb;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
         <div>
@@ -364,6 +369,7 @@
       </div>
       <div id="dailyTasksList" style="display:grid; gap:8px;"></div>
     </div>
+
     <div id="stu-duolingo">
       <div class="card">
         <h3 style="margin-bottom:6px;">🦉 Step-by-Step Hindi Learning Path</h3>
@@ -375,47 +381,19 @@
 
     <div id="stu-pschool" class="hidden">
       <div class="card">
-        <h3 style="margin-bottom:6px;">🎯 PSchool-Style Skill Drills</h3>
-        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">Tap any Hindi skill area below for quick practice with audio and Telugu support.</p>
+        <h3 style="margin-bottom:6px;">🎯 PSchool-Style Interactive Skill Drills</h3>
+        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">Tap any Hindi skill area below for audio, picture, word-tile, and grammar drills with Telugu support.</p>
         <div class="grid-3" id="pschoolCategoryGrid"></div>
         <div id="pschoolRunner" class="hidden" style="margin-top:18px; padding-top:16px; border-top:2px solid var(--border);"></div>
       </div>
     </div>
 
-    <div id="stu-chat" class="hidden">
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-          <div>
-            <h3>💬 Savyasachi Hindi Chat Tutor</h3>
-            <p style="font-size:0.84rem; color:var(--muted);">Every reply shows Hindi, Pronunciation, and Telugu meaning with audio.</p>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <select id="chatLevel" style="margin:0; width:auto;">
-              <option value="Beginner">Beginner (सरल)</option>
-              <option value="Intermediate">Intermediate (मध्यम)</option>
-            </select>
-            <select id="chatScenario" onchange="startChatScenario()" style="margin:0; width:auto;">
-              <option value="greetings">1. Classroom Greetings (अभिवादन)</option>
-              <option value="routine">2. Daily Routine (दिनचर्या)</option>
-              <option value="market">3. At the Shop / Market (बाज़ार)</option>
-              <option value="family">4. About My Family (मेरा परिवार)</option>
-              <option value="grammar">5. Grammar Doubt Helper (व्याकरण)</option>
-            </select>
-          </div>
-        </div>
-
-        <div id="chatMessages" class="chat-box"></div>
-        <div id="chatQuickReplies" style="margin-bottom:10px; display:flex; flex-wrap:wrap; gap:6px;"></div>
-
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <input id="chatUserInput" class="hindi" placeholder="Type in Hindi or English, or tap a quick reply above..." style="flex:1; margin:0;" onkeydown="if(event.key==='Enter') sendChatMessage()" />
-          <button type="button" class="btn btn-outline" onclick="speakChatWithMic()">🎙️ Speak</button>
-          <button type="button" class="btn btn-primary" onclick="sendChatMessage()">Send ▶</button>
-        </div>
-      </div>
-    </div>
-
     <div id="stu-lessons" class="hidden">
+      <div class="card" style="background:#f0fdf4; border-color:#86efac;">
+        <h3 style="margin-bottom:6px;">🎙️ Quick Hindi Pronunciation Studio (उच्चारण अभ्यास)</h3>
+        <p style="font-size:0.84rem; color:#166534; margin-bottom:10px;">Practice any sentence below or any lesson uploaded by your teacher. Tap <strong>🔊 Listen</strong> first, then tap <strong>🎙️ Speak & Check</strong>.</p>
+        <div id="builtInReadingCards"></div>
+      </div>
       <div id="studentLessonsList"></div>
     </div>
 
@@ -1025,112 +1003,147 @@
   ];
 
   const PSCHOOL_CATEGORIES = [
-    { id: 'वर्ण', label: 'वर्ण (Letters & Matras)', te: 'అక్షరాలు & గుణింతాలు' },
-    { id: 'ध्वनि', label: 'ध्वनि (Listening & Sounds)', te: 'వినడం & శబ్దాలు' },
-    { id: 'चित्र', label: 'चित्र (Picture & Object Words)', te: 'చిత్రాలు & పదాలు' },
-    { id: 'शब्द', label: 'शब्द (Vocabulary & Idioms)', te: 'పదజాలం & జాతీయాలు' },
-    { id: 'वाक्य', label: 'वाक्य (Sentence Building)', te: 'వాక్య నిర్మాణం' },
-    { id: 'व्याकरण', label: 'व्याकरण (Grammar Drills)', te: 'వ్యాకరణ అభ్యాసం' }
+    { id: 'वर्ण', label: 'वर्ण (Letters & Matras)', te: 'అక్షరాలు & గుణింతాలు', badge: 'Letters & Barakhadi' },
+    { id: 'ध्वनि', label: 'ध्वनि (Listen & Match)', te: 'వినడం & శబ్ద గుర్తింపు', badge: 'Audio Drill' },
+    { id: 'चित्र', label: 'चित्र (Picture & Object Words)', te: 'చిత్రాలు & హిందీ పదాలు', badge: 'Visual Cards' },
+    { id: 'शब्द', label: 'शब्द (Vocabulary & Idioms)', te: 'పదజాలం, వ్యతిరేక పదాలు & జాతీయాలు', badge: 'Word Power' },
+    { id: 'वाक्य', label: 'वाक्य (Sentence Builder Tiles)', te: 'పదాలను కలిపి వాక్యం నిర్మించండి', badge: 'Word Tiles' },
+    { id: 'व्याकरण', label: 'व्याकरण (Grammar Drills)', te: 'లింగం, వచనం, కాలం, సంధి, సమాసం', badge: 'Grammar Lab' }
+  ];
+
+  const BUILTIN_READING_LESSONS = [
+    {
+      id: 'b1',
+      title: 'अभ्यास 1: दैनिक अभिवादन (Daily Greetings)',
+      hindi_text: 'नमस्ते! मेरा नाम रवि है। मैं आठवीं कक्षा में पढ़ता हूँ। मुझे हिंदी पढ़ना बहुत पसंद है।',
+      meaning_helper: 'Namaste! Mera naam Ravi hai. Main aathvin kaksha mein padhta hoon. Mujhe Hindi padhna bahut pasand hai. (నమస్తే! నా పేరు రవి. నేను 8వ తరగతి చదువుతున్నాను. నాకు హిందీ చదవడం చాలా ఇష్టం.)'
+    },
+    {
+      id: 'b2',
+      title: 'अभ्यास 2: हमारा विद्यालय (Our School)',
+      hindi_text: 'हमारा विद्यालय बहुत सुंदर है। यहाँ सभी अध्यापक प्यार से पढ़ाते हैं। हम रोज़ समय पर स्कूल जाते हैं।',
+      meaning_helper: 'Hamaara vidyaalay bahut sundar hai. Yahaan sabhi adhyaapak pyaar se padhaate hain. Hum roz samay par school jaate hain. (మా పాఠశాల చాలా అందంగా ఉంది. ఇక్కడ ఉపాధ్యాయులందరూ ప్రేమగా బోధిస్తారు.)'
+    },
+    {
+      id: 'b3',
+      title: 'अभ्यास 3: प्रकृति और पेड़ (Nature & Trees)',
+      hindi_text: 'पेड़ हमें शुद्ध हवा, मीठे फल और ठंडी छाया देते हैं। हमें अधिक से अधिक पेड़ लगाने चाहिए।',
+      meaning_helper: 'Ped hamein shuddh hava, meethe phal aur thandi chhaaya dete hain. Hamein adhik se adhik ped lagaane chaahiye. (చెట్లు మనకు స్వచ్ఛమైన గాలి, తియ్యని పండ్లు మరియు చల్లని నీడను ఇస్తాయి.)'
+    }
   ];
 
   const PRACTICE_BANK = [
-    { id: 'p1', unitId: 'u1', cat: 'वाक्य', type: 'mcq', prompt: 'सुबह मिलने पर सही हिंदी अभिवादन चुनें।', te: 'ఉదయం కలిసినప్పుడు సరైన హిందీ పలకరింపును ఎంచుకోండి.', options: ['सुप्रभात / नमस्ते', 'शुभ रात्रि', 'अलविदा'], answer: 'सुप्रभात / नमस्ते', speak: 'सुप्रभात, आप कैसे हैं?' },
-    { id: 'p2', unitId: 'u1', cat: 'शब्द', type: 'mcq', prompt: 'धन्यवाद का सही तेलुगु अर्थ क्या है?', te: 'धन्यवाद పదానికి సరైన తెలుగు అర్థం ఏమిటి?', options: ['ధన్యవాదాలు', 'నమస్కారం', 'క్షమించండి'], answer: 'ధన్యవాదాలు', speak: 'धन्यवाद' },
-    { id: 'p3', unitId: 'u1', cat: 'वाक्य', type: 'tiles', prompt: 'शब्द जोड़ें: मेरा नाम रवि है।', te: 'పదాలను సరైన క్రమంలో కలపండి.', tiles: ['रवि', 'नाम', 'है।', 'मेरा'], answer: 'मेरा नाम रवि है।', speak: 'मेरा नाम रवि है।' },
-    { id: 'p4', unitId: 'u1', cat: 'वाक्य', type: 'tiles', prompt: 'शब्द जोड़ें: मैं तेलंगाना में रहता हूँ।', te: 'పదాలను సరైన క్రమంలో కలపండి.', tiles: ['में', 'हूँ।', 'मैं', 'रहता', 'तेलंगाना'], answer: 'मैं तेलंगाना में रहता हूँ।', speak: 'मैं तेलंगाना में रहता हूँ।' },
-    { id: 'p5', unitId: 'u1', cat: 'शब्द', type: 'mcq', prompt: 'अध्यापक का सही तेलुगु अर्थ चुनें।', te: 'अध्यापक పదానికి సరైన తెలుగు అర్థం ఏమిటి?', options: ['ఉపాధ్యాయుడు', 'విద్యార్థి', 'మిత్రుడు'], answer: 'ఉపాధ్యాయుడు', speak: 'अध्यापक' },
-    { id: 'p6', unitId: 'u2', cat: 'वर्ण', type: 'mcq', prompt: 'इनमें से स्वर अक्षर कौन-सा है?', te: 'వీటిలో అచ్చు అక్షరం ఏది?', options: ['अ', 'क', 'म'], answer: 'अ', speak: 'अ' },
-    { id: 'p7', unitId: 'u2', cat: 'वर्ण', type: 'mcq', prompt: 'क + ष के मेल से कौन-सा संयुक्ताक्षर बनता है?', te: 'क + ष కలయికతో ఏర్పడే సంయుక్తాక్షరం ఏది?', options: ['क्ष', 'त्र', 'ज्ञ'], answer: 'क्ष', speak: 'क्ष, कक्षा' },
-    { id: 'p8', unitId: 'u2', cat: 'ध्वनि', type: 'mcq', prompt: '🔊 आवाज़ सुनें और सही अक्षर चुनें।', te: 'ఆడియో విని సరైన అక్షరాన్ని ఎంచుకోండి.', options: ['क', 'ख', 'ग'], answer: 'क', speak: 'क' },
-    { id: 'p9', unitId: 'u2', cat: 'ध्वनि', type: 'mcq', prompt: '🔊 आवाज़ सुनें और सही शब्द चुनें।', te: 'ఆడియో విని సరైన పదాన్ని ఎంచుకోండి.', options: ['पाठशाला', 'पुस्तकालय', 'प्रयोगशाला'], answer: 'पाठशाला', speak: 'पाठशाला' },
-    { id: 'p10', unitId: 'u2', cat: 'चित्र', type: 'mcq', prompt: '🍎 इस चित्र के लिए सही हिंदी शब्द चुनें।', te: 'ఈ చిత్రానికి సరైన హిందీ పదాన్ని ఎంచుకోండి.', options: ['सेब (Apple)', 'केला (Banana)', 'आम (Mango)'], answer: 'सेब (Apple)', speak: 'सेब' },
-    { id: 'p11', unitId: 'u2', cat: 'चित्र', type: 'mcq', prompt: '🌳 इस चित्र के लिए सही हिंदी शब्द चुनें।', te: 'ఈ చిత్రానికి సరైన హిందీ పదాన్ని ఎంచుకోండి.', options: ['पेड़ / वृक्ष', 'फूल / पुष्प', 'नदी / सरिता'], answer: 'पेड़ / वृक्ष', speak: 'पेड़, वृक्ष' },
-    { id: 'p12', unitId: 'u3', cat: 'व्याकरण', type: 'mcq', prompt: 'लड़का का स्त्रीलिंग रूप क्या है?', te: 'लड़का యొక్క స్త్రీలింగ రూపం ఏమిటి?', options: ['लड़की', 'लड़के', 'लड़कियाँ'], answer: 'लड़की', speak: 'लड़की' },
-    { id: 'p13', unitId: 'u3', cat: 'व्याकरण', type: 'mcq', prompt: 'अध्यापक का स्त्रीलिंग रूप चुनें।', te: 'अध्यापक యొక్క స్త్రీలింగ రూపం ఎంచుకోండి.', options: ['अध्यापिका', 'अध्यापकी', 'अध्यापकें'], answer: 'अध्यापिका', speak: 'अध्यापिका' },
-    { id: 'p14', unitId: 'u3', cat: 'व्याकरण', type: 'mcq', prompt: 'कवि का स्त्रीलिंग रूप क्या है?', te: 'कवि యొక్క స్త్రీలింగ రూపం ఏమిటి?', options: ['कवयित्री', 'कवियत्री', 'कविता'], answer: 'कवयित्री', speak: 'कवयित्री' },
-    { id: 'p15', unitId: 'u3', cat: 'व्याकरण', type: 'mcq', prompt: 'पुस्तक का बहुवचन रूप चुनें।', te: 'पुस्तक యొక్క బహువచన రూపం ఎంచుకోండి.', options: ['पुस्तकें', 'पुस्तक', 'पुस्तकों'], answer: 'पुस्तकें', speak: 'पुस्तकें' },
-    { id: 'p16', unitId: 'u3', cat: 'व्याकरण', type: 'mcq', prompt: 'नदी का सही बहुवचन रूप क्या है?', te: 'नदी యొక్క సరైన బహువచన రూపం ఏమిటి?', options: ['नदियाँ', 'नदीयाँ', 'नदिएँ'], answer: 'नदियाँ', speak: 'नदियाँ' },
-    { id: 'p17', unitId: 'u4', cat: 'वाक्य', type: 'tiles', prompt: 'शब्दों को सही क्रम में जोड़ें: मैं स्कूल जाता हूँ।', te: 'పదాలను సరైన క్రమంలో కలపండి.', tiles: ['स्कूल', 'हूँ।', 'मैं', 'जाता'], answer: 'मैं स्कूल जाता हूँ।', speak: 'मैं स्कूल जाता हूँ।' },
+    // वर्ण (Letters & Matras)
+    { id: 'p6', unitId: 'u2', cat: 'वर्ण', type: 'mcq', prompt: 'इनमें से स्वर अक्षर कौन-सा है?', te: 'వీటిలో అచ్చు (स्वर) అక్షరం ఏది?', options: ['अ', 'क', 'म', 'र'], answer: 'अ', speak: 'अ' },
+    { id: 'p7', unitId: 'u2', cat: 'वर्ण', type: 'mcq', prompt: 'क + ष के मेल से कौन-सा संयुक्ताक्षर बनता है?', te: 'क + ष కలయికతో ఏర్పడే సంయుక్తాక్షరం ఏది?', options: ['क्ष', 'त्र', 'ज्ञ', 'श्र'], answer: 'क्ष', speak: 'क्ष, कक्षा' },
+    { id: 'p43', unitId: 'u2', cat: 'वर्ण', type: 'mcq', prompt: 'क + ि (इ की मात्रा) जोड़ने पर क्या बनता है?', te: 'क కు గుడి (ि) కలిపితే ఏ అక్షరం వస్తుంది?', options: ['कि', 'की', 'कु', 'के'], answer: 'कि', speak: 'कि, किताब' },
+    { id: 'p44', unitId: 'u2', cat: 'वर्ण', type: 'mcq', prompt: 'त + र के मेल से बनने वाला संयुक्ताक्षर चुनें।', te: 'त + र కలయికతో ఏర్పడే సంయుక్తాక్షరం ఏది?', options: ['त्र', 'क्ष', 'ज्ञ', 'द्य'], answer: 'त्र', speak: 'त्र, पत्र' },
+    { id: 'p45', unitId: 'u2', cat: 'वर्ण', type: 'mcq', prompt: 'म + ू (ऊ की मात्रा) से सही अक्षर चुनें।', te: 'म కు కొమ్ము దీర్ఘం (ू) కలిపితే ఏమి వస్తుంది?', options: ['मू', 'मु', 'मे', 'मो'], answer: 'मू', speak: 'मू, मूली' },
+
+    // ध्वनि (Listening & Sounds)
+    { id: 'p8', unitId: 'u2', cat: 'ध्वनि', type: 'mcq', autoSpeak: true, prompt: '🔊 आवाज़ सुनें और सही अक्षर चुनें।', te: 'ఆడియో విని సరైన అక్షరాన్ని ఎంచుకోండి.', options: ['क', 'ख', 'ग', 'घ'], answer: 'क', speak: 'क' },
+    { id: 'p9', unitId: 'u2', cat: 'ध्वनि', type: 'mcq', autoSpeak: true, prompt: '🔊 आवाज़ सुनें और सही शब्द चुनें।', te: 'ఆడియో విని సరైన పదాన్ని ఎంచుకోండి.', options: ['पाठशाला', 'पुस्तकालय', 'प्रयोगशाला', 'विद्यालय'], answer: 'पाठशाला', speak: 'पाठशाला' },
+    { id: 'p46', unitId: 'u2', cat: 'ध्वनि', type: 'mcq', autoSpeak: true, prompt: '🔊 आवाज़ सुनें और सही शब्द पहचानें।', te: 'ఆడియో విని సరైన హిందీ పదాన్ని గుర్తించండి.', options: ['पर्यावरण', 'परिवार', 'परिश्रम', 'परिणाम'], answer: 'पर्यावरण', speak: 'पर्यावरण' },
+    { id: 'p47', unitId: 'u2', cat: 'ध्वनि', type: 'mcq', autoSpeak: true, prompt: '🔊 ध्यान से सुनें — कौन-सा शब्द बोला गया?', te: 'జాగ్రత్తగా విని సరైన పదాన్ని ఎంచుకోండి.', options: ['स्वतंत्रता', 'समानता', 'सफलता', 'सुंदरता'], answer: 'स्वतंत्रता', speak: 'स्वतंत्रता' },
+
+    // चित्र (Picture & Object Words)
+    { id: 'p10', unitId: 'u2', cat: 'चित्र', type: 'mcq', visual: '🍎', prompt: 'इस चित्र के लिए सही हिंदी शब्द चुनें।', te: 'ఈ చిత్రానికి సరైన హిందీ పదాన్ని ఎంచుకోండి.', options: ['सेब (Apple)', 'केला (Banana)', 'आम (Mango)', 'अंगूर (Grapes)'], answer: 'सेब (Apple)', speak: 'सेब' },
+    { id: 'p11', unitId: 'u2', cat: 'चित्र', type: 'mcq', visual: '🌳', prompt: 'इस चित्र के लिए सही हिंदी शब्द चुनें।', te: 'ఈ చిత్రానికి సరైన హిందీ పదాన్ని ఎంచుకోండి.', options: ['पेड़ / वृक्ष', 'फूल / पुष्प', 'नदी / सरिता', 'पर्वत / पहाड़'], answer: 'पेड़ / वृक्ष', speak: 'पेड़, वृक्ष' },
+    { id: 'p48', unitId: 'u2', cat: 'चित्र', type: 'mcq', visual: '📚', prompt: 'इस चित्र के लिए सही हिंदी शब्द चुनें।', te: 'ఈ చిత్రానికి సరైన హిందీ పదాన్ని ఎంచుకోండి.', options: ['पुस्तकें / किताबें', 'कलम / लेखनी', 'बस्ता / थैला', 'मेज़ / कुर्सी'], answer: 'पुस्तकें / किताबें', speak: 'पुस्तकें, किताबें' },
+    { id: 'p49', unitId: 'u2', cat: 'चित्र', type: 'mcq', visual: '🦚', prompt: 'भारत के राष्ट्रीय पक्षी का सही हिंदी नाम चुनें।', te: 'భారతదేశ జాతీయ పక్షి పేరును హిందీలో ఎంచుకోండి.', options: ['मोर / मयूर', 'कबूतर', 'तोता', 'कोयल'], answer: 'मोर / मयूर', speak: 'मोर, मयूर' },
+    { id: 'p50', unitId: 'u2', cat: 'चित्र', type: 'mcq', visual: '🚂', prompt: 'इस वाहन का सही हिंदी नाम चुनें।', te: 'ఈ వాహనం యొక్క సరైన హిందీ పేరు ఎంచుకోండి.', options: ['रेलगाड़ी', 'हवाई जहाज़', 'साइकिल', 'नाव'], answer: 'रेलगाड़ी', speak: 'रेलगाड़ी' },
+
+    // शब्द (Vocabulary, Synonyms, Antonyms & Idioms)
+    { id: 'p2', unitId: 'u1', cat: 'शब्द', type: 'mcq', prompt: 'धन्यवाद का सही तेलुगु अर्थ क्या है?', te: 'धन्यवाद పదానికి సరైన తెలుగు అర్థం ఏమిటి?', options: ['ధన్యవాదాలు', 'నమస్కారం', 'క్షమించండి', 'స్వాగతం'], answer: 'ధన్యవాదాలు', speak: 'धन्यवाद' },
+    { id: 'p5', unitId: 'u1', cat: 'शब्द', type: 'mcq', prompt: 'अध्यापक का सही तेलुगु अर्थ चुनें।', te: 'अध्यापक పదానికి సరైన తెలుగు అర్థం ఏమిటి?', options: ['ఉపాధ్యాయుడు', 'విద్యార్థి', 'మిత్రుడు', 'ప్రధానోపాధ్యాయుడు'], answer: 'ఉపాధ్యాయుడు', speak: 'अध्यापक' },
+    { id: 'p33', unitId: 'u7', cat: 'शब्द', type: 'mcq', prompt: 'सूर्य का पर्यायवाची शब्द कौन-सा है?', te: 'सूर्य పదానికి పర్యాయపదం ఏది?', options: ['रवि', 'शशि', 'जल', 'पवन'], answer: 'रवि', speak: 'सूर्य, रवि' },
+    { id: 'p34', unitId: 'u7', cat: 'शब्द', type: 'mcq', prompt: 'पानी का पर्यायवाची शब्द चुनें।', te: 'पानी పదానికి పర్యాయపదం ఎంచుకోండి.', options: ['जल / नीर', 'अग्नि / अनल', 'पवन / वायु', 'धरा / भूमि'], answer: 'जल / नीर', speak: 'जल, नीर' },
+    { id: 'p35', unitId: 'u7', cat: 'शब्द', type: 'mcq', prompt: 'आशा का सही विलोम शब्द क्या है?', te: 'आशा పదానికి వ్యతిరేక పదం ఏమిటి?', options: ['निराशा', 'प्रयास', 'विश्वास', 'उत्साह'], answer: 'निराशा', speak: 'आशा, निराशा' },
+    { id: 'p36', unitId: 'u7', cat: 'शब्द', type: 'mcq', prompt: 'अंधकार का विलोम शब्द चुनें।', te: 'अंधकार పదానికి వ్యతిరేక పదం ఎంచుకోండి.', options: ['प्रकाश', 'रात्रि', 'छाया', 'संध्या'], answer: 'प्रकाश', speak: 'अंधकार, प्रकाश' },
+    { id: 'p37', unitId: 'u7', cat: 'शब्द', type: 'mcq', prompt: 'आँखों का तारा मुहावरे का सही अर्थ क्या है?', te: 'आँखों का तारा జాతీయానికి సరైన అర్థం ఏమిటి?', options: ['बहुत प्यारा होना', 'बहुत गुस्सा होना', 'तेज़ दौड़ना', 'सो जाना'], answer: 'बहुत प्यारा होना', speak: 'आँखों का तारा' },
+    { id: 'p38', unitId: 'u7', cat: 'शब्द', type: 'mcq', prompt: 'नौ दो ग्यारह होना मुहावरे का अर्थ चुनें।', te: 'नौ दो ग्यारह होना జాతీయానికి అర్థం ఎంచుకోండి.', options: ['भाग जाना', 'गिनती करना', 'वापस आना', 'चुप रहना'], answer: 'भाग जाना', speak: 'नौ दो ग्यारह होना' },
+
+    // वाक्य (Sentence Building Tiles & Textbook Sentences)
+    { id: 'p1', unitId: 'u1', cat: 'वाक्य', type: 'mcq', prompt: 'सुबह मिलने पर सही हिंदी अभिवादन चुनें।', te: 'ఉదయం కలిసినప్పుడు సరైన హిందీ పలకరింపును ఎంచుకోండి.', options: ['सुप्रभात / नमस्ते', 'शुभ रात्रि', 'अलविदा', 'क्षमा करें'], answer: 'सुप्रभात / नमस्ते', speak: 'सुप्रभात, आप कैसे हैं?' },
+    { id: 'p3', unitId: 'u1', cat: 'वाक्य', type: 'tiles', prompt: 'शब्द जोड़कर सही वाक्य बनाएं (నా పేరు రవి):', te: 'కింది పదాలను సరైన క్రమంలో నొక్కి వాక్యం తయారు చేయండి.', tiles: ['रवि', 'नाम', 'है।', 'मेरा'], answer: 'मेरा नाम रवि है।', speak: 'मेरा नाम रवि है।' },
+    { id: 'p4', unitId: 'u1', cat: 'वाक्य', type: 'tiles', prompt: 'शब्द जोड़कर सही वाक्य बनाएं (నేను తెలంగాణలో నివసిస్తున్నాను):', te: 'కింది పదాలను సరైన క్రమంలో నొక్కి వాక్యం తయారు చేయండి.', tiles: ['में', 'हूँ।', 'मैं', 'रहता', 'तेलंगाना'], answer: 'मैं तेलंगाना में रहता हूँ।', speak: 'मैं तेलंगाना में रहता हूँ।' },
+    { id: 'p17', unitId: 'u4', cat: 'वाक्य', type: 'tiles', prompt: 'शब्दों को सही क्रम में जोड़ें (నేను పాఠశాలకు వెళతాను):', te: 'కింది పదాలను సరైన క్రమంలో కలపండి.', tiles: ['स्कूल', 'हूँ।', 'मैं', 'जाता'], answer: 'मैं स्कूल जाता हूँ।', speak: 'मैं स्कूल जाता हूँ।' },
+    { id: 'p21', unitId: 'u4', cat: 'वाक्य', type: 'tiles', prompt: 'सही वाक्य बनाएं (మేము రోజూ హిందీ చదువుతాము):', te: 'సరైన వాక్యాన్ని నిర్మించండి.', tiles: ['हिंदी', 'हम', 'हैं।', 'रोज़', 'पढ़ते'], answer: 'हम रोज़ हिंदी पढ़ते हैं।', speak: 'हम रोज़ हिंदी पढ़ते हैं।' },
+    { id: 'p39', unitId: 'u8', cat: 'वाक्य', type: 'mcq', prompt: '(हमारे त्योहार) राखी के दिन बहन भाई की कलाई पर क्या बाँधती है?', te: 'రాఖీ పండుగ రోజు సోదరి సోదరుడి మణికట్టుపై ఏమి కడుతుంది?', options: ['राखी', 'फूलमाला', 'रूमाल', 'चूड़ी'], answer: 'राखी', speak: 'राखी के दिन बहन भाई की कलाई पर राखी बाँधती है।' },
+    { id: 'p40', unitId: 'u8', cat: 'वाक्य', type: 'mcq', prompt: '(ईदगाह) हामिद ने मेले से अपनी दादी अमीना के लिए क्या खरीदा?', te: 'హామిద్ జాతరలో తన నానమ్మ అమీనా కోసం ఏమి కొన్నాడు?', options: ['चिमटा', 'खिलौना', 'मिठाई', 'कपड़े'], answer: 'चिमटा', speak: 'हामिद ने अपनी दादी के लिए चिमटा खरीदा।' },
+    { id: 'p41', unitId: 'u8', cat: 'वाक्य', type: 'mcq', prompt: '(बरसते बादल) कविता के कवि कौन हैं?', te: 'बरसते बादल కవితను రచించిన కవి ఎవరు?', options: ['सुमित्रानंदन पंत', 'प्रेमचंद', 'कबीरदास', 'तुलसीदास'], answer: 'सुमित्रानंदन पंत', speak: 'सुमित्रानंदन पंत' },
+    { id: 'p42', unitId: 'u8', cat: 'वाक्य', type: 'mcq', prompt: '(रमज़ान) तीस दिनों के रोज़ों के बाद कौन-सा त्योहार मनाया जाता है?', te: 'ముప్పై రోజుల ఉపవాసాల తర్వాత ఏ పండుగ జరుపుకుంటారు?', options: ['ईद-उल-फ़ित्र', 'होली', 'संक्रांति', 'दीपावली'], answer: 'ईद-उल-फ़ित्र', speak: 'तीस दिनों के रोज़ों के बाद ईद-उल-फ़ित्र मनाया जाता है।' },
+
+    // व्याकरण (Grammar Drills)
+    { id: 'p12', unitId: 'u3', cat: 'व्याकरण', type: 'mcq', prompt: 'लड़का का स्त्रीलिंग रूप क्या है?', te: 'लड़का యొక్క స్త్రీలింగ రూపం ఏమిటి?', options: ['लड़की', 'लड़के', 'लड़कियाँ', 'लड़कों'], answer: 'लड़की', speak: 'लड़की' },
+    { id: 'p13', unitId: 'u3', cat: 'व्याकरण', type: 'mcq', prompt: 'अध्यापक का स्त्रीलिंग रूप चुनें।', te: 'अध्यापक యొక్క స్త్రీలింగ రూపం ఎంచుకోండి.', options: ['अध्यापिका', 'अध्यापकी', 'अध्यापकें', 'अध्यापकानी'], answer: 'अध्यापिका', speak: 'अध्यापिका' },
+    { id: 'p14', unitId: 'u3', cat: 'व्याकरण', type: 'mcq', prompt: 'कवि का स्त्रीलिंग रूप क्या है?', te: 'कवि యొక్క స్త్రీలింగ రూపం ఏమిటి?', options: ['कवयित्री', 'कवियत्री', 'कविता', 'काव्य'], answer: 'कवयित्री', speak: 'कवयित्री' },
+    { id: 'p15', unitId: 'u3', cat: 'व्याकरण', type: 'mcq', prompt: 'पुस्तक का बहुवचन रूप चुनें।', te: 'पुस्तक యొక్క బహువచన రూపం ఎంచుకోండి.', options: ['पुस्तकें', 'पुस्तक', 'पुस्तकों', 'पुस्तकियाँ'], answer: 'पुस्तकें', speak: 'पुस्तकें' },
+    { id: 'p16', unitId: 'u3', cat: 'व्याकरण', type: 'mcq', prompt: 'नदी का सही बहुवचन रूप क्या है?', te: 'नदी యొక్క సరైన బహువచన రూపం ఏమిటి?', options: ['नदियाँ', 'नदीयाँ', 'नदिएँ', 'नदियों'], answer: 'नदियाँ', speak: 'नदियाँ' },
     { id: 'p18', unitId: 'u4', cat: 'व्याकरण', type: 'mcq', prompt: 'वह कल गाँव जाएगा। — यह वाक्य किस काल में है?', te: 'ఈ వాక్యం ఏ కాలంలో ఉంది?', options: ['भविष्यत काल', 'भूतकाल', 'वर्तमान काल'], answer: 'भविष्यत काल', speak: 'वह कल गाँव जाएगा।' },
     { id: 'p19', unitId: 'u4', cat: 'व्याकरण', type: 'mcq', prompt: 'रमेश ने पत्र लिखा। — यह वाक्य किस काल में है?', te: 'ఈ వాక్యం ఏ కాలంలో ఉంది?', options: ['भूतकाल', 'वर्तमान काल', 'भविष्यत काल'], answer: 'भूतकाल', speak: 'रमेश ने पत्र लिखा।' },
     { id: 'p20', unitId: 'u4', cat: 'व्याकरण', type: 'mcq', prompt: 'बच्चे मैदान में खेल रहे हैं। — काल पहचानें।', te: 'ఈ వాక్యంలోని కాలాన్ని గుర్తించండి.', options: ['वर्तमान काल', 'भूतकाल', 'भविष्यत काल'], answer: 'वर्तमान काल', speak: 'बच्चे मैदान में खेल रहे हैं।' },
-    { id: 'p21', unitId: 'u4', cat: 'वाक्य', type: 'tiles', prompt: 'सही वाक्य बनाएं: हम रोज़ हिंदी पढ़ते हैं।', te: 'సరైన వాక్యాన్ని నిర్మించండి.', tiles: ['हिंदी', 'हम', 'हैं।', 'रोज़', 'पढ़ते'], answer: 'हम रोज़ हिंदी पढ़ते हैं।', speak: 'हम रोज़ हिंदी पढ़ते हैं।' },
-    { id: 'p22', unitId: 'u5', cat: 'व्याकरण', type: 'mcq', prompt: 'विद्यालय का सही संधि-विच्छेद चुनें।', te: 'विद्यालय యొక్క సరైన సంధి విచ్ఛేదం ఎంచుకోండి.', options: ['विद्या + आलय', 'विद्य + लय', 'विद्या + लय'], answer: 'विद्या + आलय', speak: 'विद्यालय' },
-    { id: 'p23', unitId: 'u5', cat: 'व्याकरण', type: 'mcq', prompt: 'सूर्योदय (सूर्य + उदय) में कौन-सी संधि है?', te: 'सूर्योदय లో ఏ సంధి ఉంది?', options: ['गुण संधि', 'दीर्घ संधि', 'वृद्धि संधि'], answer: 'गुण संधि', speak: 'सूर्योदय' },
-    { id: 'p24', unitId: 'u5', cat: 'व्याकरण', type: 'mcq', prompt: 'स्वागत का सही संधि-विच्छेद क्या है?', te: 'स्वागत యొక్క సరైన సంధి విచ్ఛేదం ఏమిటి?', options: ['सु + आगत', 'स्व + आगत', 'सु + गत'], answer: 'सु + आगत', speak: 'स्वागत' },
-    { id: 'p25', unitId: 'u5', cat: 'व्याकरण', type: 'mcq', prompt: 'माता-पिता शब्द में कौन-सा समास है?', te: 'माता-पिता పదంలో ఏ సమాసం ఉంది?', options: ['द्वंद्व समास', 'द्विगु समास', 'तत्पुरुष समास'], answer: 'द्वंद्व समास', speak: 'माता-पिता' },
-    { id: 'p26', unitId: 'u5', cat: 'व्याकरण', type: 'mcq', prompt: 'चौराहा (चार राहों का समूह) में कौन-सा समास है?', te: 'चौराहा పదంలో ఏ సమాసం ఉంది?', options: ['द्विगु समास', 'द्वंद्व समास', 'कर्मधारय समास'], answer: 'द्विगु समास', speak: 'चौराहा' },
-    { id: 'p27', unitId: 'u5', cat: 'व्याकरण', type: 'mcq', prompt: 'नीलकमल किस समास का उदाहरण है?', te: 'नीलकमल ఏ సమాసానికి ఉదాహరణ?', options: ['कर्मधारय समास', 'द्विगु समास', 'अव्ययीभाव समास'], answer: 'कर्मधारय समास', speak: 'नीलकमल' },
-    { id: 'p28', unitId: 'u6', cat: 'व्याकरण', type: 'mcq', prompt: 'उपकार शब्द में कौन-सा उपसर्ग लगा है?', te: 'उपकार పదంలో ఏ ఉపసర్గ ఉంది?', options: ['उप', 'कार', 'उ'], answer: 'उप', speak: 'उपकार' },
-    { id: 'p29', unitId: 'u6', cat: 'व्याकरण', type: 'mcq', prompt: 'अन्याय शब्द में उपसर्ग अलग करें।', te: 'अन्याय లో ఉపసర్గను గుర్తించండి.', options: ['अ + न्याय', 'अन + याय', 'अन् + आय'], answer: 'अ + न्याय', speak: 'अन्याय' },
-    { id: 'p30', unitId: 'u6', cat: 'व्याकरण', type: 'mcq', prompt: 'विज्ञान शब्द में कौन-सा उपसर्ग है?', te: 'विज्ञान పదంలో ఏ ఉపసర్గ ఉంది?', options: ['वि', 'ज्ञान', 'विज्ञ'], answer: 'वि', speak: 'विज्ञान' },
-    { id: 'p31', unitId: 'u6', cat: 'व्याकरण', type: 'mcq', prompt: 'सफलता शब्द में कौन-सा प्रत्यय है?', te: 'सफलता పదంలో ఏ ప్రత్యయం ఉంది?', options: ['ता', 'सफल', 'स'], answer: 'ता', speak: 'सफलता' },
-    { id: 'p32', unitId: 'u6', cat: 'व्याकरण', type: 'mcq', prompt: 'भारतीय शब्द में कौन-सा प्रत्यय लगा है?', te: 'भारतीय పదంలో ఏ ప్రత్యయం ఉంది?', options: ['ईय', 'य', 'भारत'], answer: 'ईय', speak: 'भारतीय' },
-    { id: 'p33', unitId: 'u7', cat: 'शब्द', type: 'mcq', prompt: 'सूर्य का पर्यायवाची शब्द कौन-सा है?', te: 'सूर्य పదానికి పర్యాయపదం ఏది?', options: ['रवि', 'शशि', 'जल'], answer: 'रवि', speak: 'सूर्य, रवि' },
-    { id: 'p34', unitId: 'u7', cat: 'शब्द', type: 'mcq', prompt: 'पानी का पर्यायवाची शब्द चुनें।', te: 'पानी పదానికి పర్యాయపదం ఎంచుకోండి.', options: ['जल / नीर', 'अग्नि / अनल', 'पवन / वायु'], answer: 'जल / नीर', speak: 'जल, नीर' },
-    { id: 'p35', unitId: 'u7', cat: 'शब्द', type: 'mcq', prompt: 'आशा का सही विलोम शब्द क्या है?', te: 'आशा పదానికి వ్యతిరేక పదం ఏమిటి?', options: ['निराशा', 'प्रयास', 'विश्वास'], answer: 'निराशा', speak: 'आशा, निराशा' },
-    { id: 'p36', unitId: 'u7', cat: 'शब्द', type: 'mcq', prompt: 'अंधकार का विलोम शब्द चुनें।', te: 'अंधकार పదానికి వ్యతిరేక పదం ఎంచుకోండి.', options: ['प्रकाश', 'रात्रि', 'छाया'], answer: 'प्रकाश', speak: 'अंधकार, प्रकाश' },
-    { id: 'p37', unitId: 'u7', cat: 'शब्द', type: 'mcq', prompt: 'आँखों का तारा मुहावरे का सही अर्थ क्या है?', te: 'आँखों का तारा జాతీయానికి సరైన అర్థం ఏమిటి?', options: ['बहुत प्यारा होना', 'बहुत गुस्सा होना', 'तेज़ दौड़ना'], answer: 'बहुत प्यारा होना', speak: 'आँखों का तारा' },
-    { id: 'p38', unitId: 'u7', cat: 'शब्द', type: 'mcq', prompt: 'नौ दो ग्यारह होना मुहावरे का अर्थ चुनें।', te: 'नौ दो ग्यारह होना జాతీయానికి అర్థం ఎంచుకోండి.', options: ['भाग जाना', 'गिनती करना', 'वापस आना'], answer: 'भाग जाना', speak: 'नौ दो ग्यारह होना' },
-    { id: 'p39', unitId: 'u8', cat: 'वाक्य', type: 'mcq', prompt: '(हमारे त्योहार) राखी के दिन बहन भाई की कलाई पर क्या बाँधती है?', te: 'రాఖీ పండుగ రోజు సోదరి సోదరుడి మణికట్టుపై ఏమి కడుతుంది?', options: ['राखी', 'फूलमाला', 'रूमाल'], answer: 'राखी', speak: 'राखी के दिन बहन भाई की कलाई पर राखी बाँधती है।' },
-    { id: 'p40', unitId: 'u8', cat: 'वाक्य', type: 'mcq', prompt: '(ईदगाह) हामिद ने मेले से अपनी दादी अमीना के लिए क्या खरीदा?', te: 'హామిద్ జాతరలో తన నానమ్మ అమీనా కోసం ఏమి కొన్నాడు?', options: ['चिमटा', 'खिलौना', 'मिठाई'], answer: 'चिमटा', speak: 'हामिद ने अपनी दादी के लिए चिमटा खरीदा।' },
-    { id: 'p41', unitId: 'u8', cat: 'वाक्य', type: 'mcq', prompt: '(बरसते बादल) कविता के कवि कौन हैं?', te: 'बरसते बादल కవితను రచించిన కవి ఎవరు?', options: ['सुमित्रानंदन पंत', 'प्रेमचंद', 'कबीरदास'], answer: 'सुमित्रानंदन पंत', speak: 'सुमित्रानंदन पंत' },
-    { id: 'p42', unitId: 'u8', cat: 'वाक्य', type: 'mcq', prompt: '(रमज़ान) तीस दिनों के रोज़ों के बाद कौन-सा त्योहार मनाया जाता है?', te: 'ముప్పై రోజుల ఉపవాసాల తర్వాత ఏ పండుగ జరుపుకుంటారు?', options: ['ईद-उल-फ़ित्र', 'होली', 'संक्रांति'], answer: 'ईद-उल-फ़ित्र', speak: 'तीस दिनों के रोज़ों के बाद ईद-उल-फ़ित्र मनाया जाता है।' }
+    { id: 'p22', unitId: 'u5', cat: 'व्याकरण', type: 'mcq', prompt: 'विद्यालय का सही संधि-विच्छेद चुनें।', te: 'विद्यालय యొక్క సరైన సంధి విచ్ఛేదం ఎంచుకోండి.', options: ['विद्या + आलय', 'विद्य + लय', 'विद्या + लय', 'विद् + आलय'], answer: 'विद्या + आलय', speak: 'विद्यालय' },
+    { id: 'p23', unitId: 'u5', cat: 'व्याकरण', type: 'mcq', prompt: 'सूर्योदय (सूर्य + उदय) में कौन-सी संधि है?', te: 'सूर्योदय లో ఏ సంధి ఉంది?', options: ['गुण संधि', 'दीर्घ संधि', 'वृद्धि संधि', 'यण संधि'], answer: 'गुण संधि', speak: 'सूर्योदय' },
+    { id: 'p24', unitId: 'u5', cat: 'व्याकरण', type: 'mcq', prompt: 'स्वागत का सही संधि-विच्छेद क्या है?', te: 'स्वागत యొక్క సరైన సంధి విచ్ఛేదం ఏమిటి?', options: ['सु + आगत', 'स्व + आगत', 'सु + गत', 'स + आगत'], answer: 'सु + आगत', speak: 'स्वागत' },
+    { id: 'p25', unitId: 'u5', cat: 'व्याकरण', type: 'mcq', prompt: 'माता-पिता शब्द में कौन-सा समास है?', te: 'माता-पिता పదంలో ఏ సమాసం ఉంది?', options: ['द्वंद्व समास', 'द्विगु समास', 'तत्पुरुष समास', 'अव्ययीभाव समास'], answer: 'द्वंद्व समास', speak: 'माता-पिता' },
+    { id: 'p26', unitId: 'u5', cat: 'व्याकरण', type: 'mcq', prompt: 'चौराहा (चार राहों का समूह) में कौन-सा समास है?', te: 'चौराहा పదంలో ఏ సమాసం ఉంది?', options: ['द्विगु समास', 'द्वंद्व समास', 'कर्मधारय समास', 'बहुव्रीहि समास'], answer: 'द्विगु समास', speak: 'चौराहा' },
+    { id: 'p27', unitId: 'u5', cat: 'व्याकरण', type: 'mcq', prompt: 'नीलकमल किस समास का उदाहरण है?', te: 'नीलकमल ఏ సమాసానికి ఉదాహరణ?', options: ['कर्मधारय समास', 'द्विगु समास', 'अव्ययीभाव समास', 'द्वंद्व समास'], answer: 'कर्मधारय समास', speak: 'नीलकमल' },
+    { id: 'p28', unitId: 'u6', cat: 'व्याकरण', type: 'mcq', prompt: 'उपकार शब्द में कौन-सा उपसर्ग लगा है?', te: 'उपकार పదంలో ఏ ఉపసర్గ ఉంది?', options: ['उप', 'कार', 'उ', 'अप'], answer: 'उप', speak: 'उपकार' },
+    { id: 'p29', unitId: 'u6', cat: 'व्याकरण', type: 'mcq', prompt: 'अन्याय शब्द में उपसर्ग अलग करें।', te: 'अन्याय లో ఉపసర్గను గుర్తించండి.', options: ['अ + न्याय', 'अन + याय', 'अन् + आय', 'अन्या + य'], answer: 'अ + न्याय', speak: 'अन्याय' },
+    { id: 'p30', unitId: 'u6', cat: 'व्याकरण', type: 'mcq', prompt: 'विज्ञान शब्द में कौन-सा उपसर्ग है?', te: 'विज्ञान పదంలో ఏ ఉపసర్గ ఉంది?', options: ['वि', 'ज्ञान', 'विज्ञ', 'व'], answer: 'वि', speak: 'विज्ञान' },
+    { id: 'p31', unitId: 'u6', cat: 'व्याकरण', type: 'mcq', prompt: 'सफलता शब्द में कौन-सा प्रत्यय है?', te: 'सफलता పదంలో ఏ ప్రత్యయం ఉంది?', options: ['ता', 'सफल', 'स', 'लता'], answer: 'ता', speak: 'सफलता' },
+    { id: 'p32', unitId: 'u6', cat: 'व्याकरण', type: 'mcq', prompt: 'भारतीय शब्द में कौन-सा प्रत्यय लगा है?', te: 'भारतीय పదంలో ఏ ప్రత్యయం ఉంది?', options: ['ईय', 'य', 'भारत', 'तीय'], answer: 'ईय', speak: 'भारतीय' }
   ];
 
-  const CHAT_SCENARIOS = {
-    greetings: {
-      starter: { hi: 'नमस्ते! मैं सव्यसाची हूँ। आप कैसे हैं?', tr: 'Namaste! Main Savyasachi hoon. Aap kaise hain?', te: 'నమస్తే! నేను సవ్యసాచిని. మీరు ఎలా ఉన్నారు?' },
-      replies: [
-        { user: 'मैं ठीक हूँ, धन्यवाद!', hi: 'बहुत अच्छा! आज आप कौन-सा पाठ पढ़ना चाहते हैं?', tr: 'Bahut achha! Aaj aap kaun-sa paath padhna chahte hain?', te: 'చాలా మంచిది! ఈరోజు మీరు ఏ పాఠం చదవాలనుకుంటున్నారు?' },
-        { user: 'सुप्रभात गुरु जी!', hi: 'सुप्रभात! आपकी हिंदी बहुत अच्छी है।', tr: 'Suprabhat! Aapki Hindi bahut achhi hai.', te: 'శుభోదయం! మీ హిందీ చాలా బాగుంది.' }
-      ]
-    },
-    routine: {
-      starter: { hi: 'आप सुबह कितने बजे उठते हैं?', tr: 'Aap subah kitne baje uthte hain?', te: 'మీరు ఉదయం ఎన్ని గంటలకు నిద్రలేస్తారు?' },
-      replies: [
-        { user: 'मैं सुबह छह बजे उठता हूँ।', hi: 'शाबाश! सुबह जल्दी उठना स्वास्थ्य के लिए बहुत अच्छा है।', tr: 'Shabash! Subah jaldi uthna swasthya ke liye bahut achha hai.', te: 'శభాష్! ఉదయాన్నే త్వరగా లేవడం ఆరోగ్యానికి చాలా మంచిది.' },
-        { user: 'मैं आठ बजे स्कूल जाता हूँ।', hi: 'बहुत बढ़िया! आप स्कूल कैसे जाते हैं?', tr: 'Bahut badhiya! Aap school kaise jaate hain?', te: 'చాలా బాగుంది! మీరు పాఠశాలకు ఎలా వెళతారు?' }
-      ]
-    },
-    market: {
-      starter: { hi: 'नमस्ते! आपको बाज़ार से क्या खरीदना है?', tr: 'Namaste! Aapko bazaar se kya khareedna hai?', te: 'నమస్తే! మీరు మార్కెట్ నుండి ఏమి కొనాలి?' },
-      replies: [
-        { user: 'मुझे फल और सब्ज़ियाँ चाहिए।', hi: 'ताज़े फल सेहत के लिए अच्छे होते हैं। एक किलो सेब लीजिए।', tr: 'Taaze phal sehat ke liye achhe hote hain. Ek kilo seb lijiye.', te: 'తాజా పండ్లు ఆరోగ్యానికి మంచివి. ఒక కిలో ఆపిల్ తీసుకోండి.' },
-        { user: 'इस किताब की कीमत क्या है?', hi: 'इस किताब की कीमत पचास रुपये है।', tr: 'Is kitaab ki keemat pachaas rupaye hai.', te: 'ఈ పుస్తకం ధర యాభై రూపాయలు.' }
-      ]
-    },
-    family: {
-      starter: { hi: 'अपने परिवार के बारे में कुछ वाक्य बताइए।', tr: 'Apne parivaar ke baare mein kuch vaakya bataiye.', te: 'మీ కుటుంబం గురించి కొన్ని వాక్యాలు చెప్పండి.' },
-      replies: [
-        { user: 'मेरे परिवार में चार सदस्य हैं।', hi: 'बहुत सुंदर! आपके माता-पिता क्या करते हैं?', tr: 'Bahut sundar! Aapke maata-pita kya karte hain?', te: 'చాలా బాగుంది! మీ తల్లిదండ్రులు ఏమి చేస్తారు?' },
-        { user: 'मेरी एक छोटी बहन है।', hi: 'वह किस कक्षा में पढ़ती है?', tr: 'Vah kis kaksha mein padhti hai?', te: 'ఆమె ఏ తరగతి చదువుతోంది?' }
-      ]
-    },
-    grammar: {
-      starter: { hi: 'व्याकरण में आप क्या सीखना चाहते हैं—लिंग, वचन या काल?', tr: 'Vyaakaran mein aap kya seekhna chahte hain—ling, vachan ya kaal?', te: 'వ్యాకరణంలో మీరు ఏమి నేర్చుకోవాలనుకుంటున్నారు—లింగం, వచనం లేదా కాలం?' },
-      replies: [
-        { user: 'लिंग के उदाहरण बताइए।', hi: 'पुल्लिंग से स्त्रीलिंग: लड़का → लड़की, अध्यापक → अध्यापिका।', tr: 'Pulling se streeling: ladka → ladki, adhyapak → adhyapika.', te: 'పుల్లింగం నుండి స్త్రీలింగం: అబ్బాయి → అమ్మాయి, ఉపాధ్యాయుడు → ఉపాధ్యాయిని.' },
-        { user: 'वचन के उदाहरण बताइए।', hi: 'एकवचन से बहुवचन: किताब → किताबें, बच्चा → बच्चे।', tr: 'Ekvachan se bahuvachan: kitaab → kitaabein, bachcha → bachche.', te: 'ఏకవచనం నుండి బహువచనం: పుస్తకం → పుస్తకాలు, పిల్లవాడు → పిల్లలు.' }
-      ]
-    }
-  };
+  function getTodayDateStr() {
+    return new Date().toISOString().slice(0, 10);
+  }
 
   function getStuProgressKey() {
     return 'lhws_stu_prog_' + (currentUser ? currentUser.student_uid : 'guest');
   }
 
   function loadStuProgressState() {
-    const fallback = { xp: 0, streak: 1, hearts: 5, unlockedUnits: ['u1'], lastDate: new Date().toISOString().slice(0, 10) };
+    const today = getTodayDateStr();
+    const fallback = {
+      xp: 0,
+      streak: 1,
+      hearts: 5,
+      unlockedUnits: ['u1'],
+      lastDate: today,
+      daily: { date: today, duoDone: false, pschoolDone: false, speakingDone: false, bonusClaimed: false }
+    };
     try {
       const raw = localStorage.getItem(getStuProgressKey());
-      return raw ? { ...fallback, ...JSON.parse(raw) } : fallback;
-    } catch { return fallback; }
+      const parsed = raw ? { ...fallback, ...JSON.parse(raw) } : fallback;
+      if (!parsed.daily || parsed.daily.date !== today) {
+        parsed.daily = { date: today, duoDone: false, pschoolDone: false, speakingDone: false, bonusClaimed: false };
+      }
+      return parsed;
+    } catch {
+      return fallback;
+    }
   }
 
   function saveStuProgressState(st) {
+    if (
+      st &&
+      st.daily &&
+      st.daily.duoDone &&
+      st.daily.pschoolDone &&
+      st.daily.speakingDone &&
+      !st.daily.bonusClaimed
+    ) {
+      st.daily.bonusClaimed = true;
+      st.xp = (st.xp || 0) + 50;
+      st.hearts = Math.min(5, (st.hearts || 0) + 1);
+      showToast('🎉 All 3 Daily Tasks Complete! +50 Bonus XP & +1 Heart!');
+      speakHindi('शाबाश! आपने आज के सभी दैनिक कार्य पूरे कर लिए हैं।');
+    }
     localStorage.setItem(getStuProgressKey(), JSON.stringify(st));
     updateStudentStatBar();
+    renderDailyTasks();
   }
 
   function updateStudentStatBar() {
@@ -1138,6 +1151,39 @@
     document.getElementById('stuStatXp').textContent = st.xp;
     document.getElementById('stuStatStreak').textContent = st.streak;
     document.getElementById('stuStatHearts').textContent = st.hearts;
+  }
+
+  function jumpToStudentTab(tabId) {
+    const btn = document.querySelector(`#stuSubTabsBar .sub-tab[data-tab="${tabId}"]`);
+    if (btn) switchStuTab(tabId, btn);
+  }
+
+  function renderDailyTasks() {
+    const box = document.getElementById('dailyTasksList');
+    const badge = document.getElementById('dailyTaskSummaryBadge');
+    if (!box) return;
+
+    const st = loadStuProgressState();
+    const d = st.daily;
+    const tasks = [
+      { title: '1. Complete 1 Duolingo Unit (+30 XP)', done: Boolean(d.duoDone), actionLabel: 'Go to Path ▶', tab: 'stu-duolingo' },
+      { title: '2. Finish 1 PSchool Skill Drill (+25 XP)', done: Boolean(d.pschoolDone), actionLabel: 'Practice Drill ▶', tab: 'stu-pschool' },
+      { title: '3. Pass 1 Reading & Speaking Pronunciation Check (+25 XP)', done: Boolean(d.speakingDone), actionLabel: 'Practice Speaking ▶', tab: 'stu-lessons' }
+    ];
+
+    const doneCount = tasks.filter(t => t.done).length;
+    if (badge) badge.textContent = `${doneCount} / 3 Completed`;
+
+    box.innerHTML = tasks.map(t => `
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:#ffffff; padding:10px 12px; border-radius:10px; border:1px solid #fde68a;">
+        <span style="font-weight:600; font-size:0.88rem; ${t.done ? 'text-decoration:line-through; color:#15803d;' : ''}">
+          ${t.done ? '✅' : '⬜'} ${t.title}
+        </span>
+        ${t.done
+          ? `<span class="badge">Done</span>`
+          : `<button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:0.78rem;" onclick="jumpToStudentTab('${t.tab}')">${t.actionLabel}</button>`}
+      </div>
+    `).join('');
   }
 
   function showToast(msg) {
@@ -1217,9 +1263,10 @@
       document.getElementById('stuWelcome').textContent = `नमस्ते, ${currentUser.student_name}!`;
       document.getElementById('stuMeta').textContent = `${currentUser.class_name} (Sec ${currentUser.section || 'A'}) • ${currentUser.school_name}, ${currentUser.mandal}`;
       updateStudentStatBar();
+      renderDailyTasks();
       renderDuoUnits();
       renderPschoolGrid();
-      startChatScenario();
+      renderBuiltInReadingCards();
       loadStudentData();
     } else if (role === 'official') {
       document.getElementById('officialView').classList.remove('hidden');
@@ -1254,18 +1301,154 @@
     document.getElementById('loginPassword').value = '';
   }
 
-  function speakHindi(text, rate = 0.92) {
-    if (!text || !('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = 'hi-IN';
-    utter.rate = rate;
-    const voices = window.speechSynthesis.getVoices();
-    const hiVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes('hi'));
-    if (hiVoice) utter.voice = hiVoice;
-    window.speechSynthesis.speak(utter);
+  // Reliable Hindi Text-to-Speech across Desktop & Android Chrome
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.getVoices();
+    window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
   }
 
+  function speakHindi(text, rate = 0.92) {
+    if (!text) return;
+    if (!('speechSynthesis' in window)) {
+      showToast('Audio playback is not supported in this browser.');
+      return;
+    }
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(String(text));
+      utter.lang = 'hi-IN';
+      utter.rate = rate;
+      const voices = window.speechSynthesis.getVoices();
+      const hiVoice = voices.find(v => v.lang && (v.lang.toLowerCase() === 'hi-in' || v.lang.toLowerCase().startsWith('hi')));
+      if (hiVoice) utter.voice = hiVoice;
+      window.speechSynthesis.speak(utter);
+    } catch (err) {
+      console.warn('TTS warning:', err);
+    }
+  }
+
+  // Pronunciation Speech Recognition & Similarity Evaluator
+  function normalizeHindiForCompare(str) {
+    return String(str || '')
+      .replace(/[।.,!?'"“”‘’\-–—()[\]{}:;]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .toLowerCase();
+  }
+
+  function scoreHindiPronunciation(targetText, spokenText) {
+    const cleanTarget = normalizeHindiForCompare(targetText);
+    const cleanSpoken = normalizeHindiForCompare(spokenText);
+    if (!cleanTarget || !cleanSpoken) return 0;
+    if (cleanTarget === cleanSpoken) return 100;
+
+    const targetWords = cleanTarget.split(' ').filter(Boolean);
+    const spokenWords = cleanSpoken.split(' ').filter(Boolean);
+    let matched = 0;
+    targetWords.forEach(tw => {
+      if (spokenWords.some(sw => sw === tw || (tw.length > 2 && (sw.includes(tw) || tw.includes(sw))))) {
+        matched++;
+      }
+    });
+    return Math.min(100, Math.round((matched / targetWords.length) * 100));
+  }
+
+  function checkPronunciationWithMic(targetText, resultBoxId, btnEl, titleLabel = 'Reading Practice') {
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const outBox = document.getElementById(resultBoxId);
+    if (!SpeechRec) {
+      if (outBox) {
+        outBox.classList.remove('hidden');
+        outBox.innerHTML = `<span style="color:#b45309;">⚠️ Speech recognition requires Google Chrome or Edge with microphone permission.</span>`;
+      }
+      showToast('Use Chrome/Edge and allow Microphone permission to check pronunciation.');
+      return;
+    }
+
+    const rec = new SpeechRec();
+    rec.lang = 'hi-IN';
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+
+    const origBtnHtml = btnEl ? btnEl.innerHTML : '';
+    if (btnEl) {
+      btnEl.disabled = true;
+      btnEl.innerHTML = '🔴 Listening... Speak Hindi now';
+    }
+    if (outBox) {
+      outBox.classList.remove('hidden');
+      outBox.innerHTML = `<span style="color:#2563eb; font-weight:600;">🎙️ Listening... Please read the Hindi text aloud clearly.</span>`;
+    }
+
+    rec.onresult = (e) => {
+      const spoken = e.results[0][0].transcript || '';
+      const pct = scoreHindiPronunciation(targetText, spoken);
+      const passed = pct >= 60;
+      const verdict = pct >= 85
+        ? '🌟 शाबाश! बहुत शुद्ध उच्चारण (Excellent pronunciation!)'
+        : pct >= 60
+          ? '👍 अच्छा प्रयास! (Good pronunciation!)'
+          : '🔁 फिर से सुनें और धीरे-धीरे बोलें (Listen again and try slowly)';
+
+      if (outBox) {
+        outBox.innerHTML = `
+          <div style="font-weight:700; color:${passed ? '#15803d' : '#b45309'}; margin-bottom:4px;">${verdict} (${pct}%)</div>
+          <div class="hindi"><strong>You said:</strong> ${esc(spoken)}</div>
+        `;
+      }
+
+      if (passed) {
+        const st = loadStuProgressState();
+        st.xp = (st.xp || 0) + 10;
+        if (!st.daily.speakingDone) {
+          st.daily.speakingDone = true;
+          st.xp += 25;
+        }
+        saveStuProgressState(st);
+        logPracticeToSupabase('Pronunciation Check', titleLabel, pct, 100);
+        speakHindi('बहुत अच्छा!');
+      }
+    };
+
+    rec.onerror = (e) => {
+      if (outBox) {
+        outBox.innerHTML = `<span style="color:#dc2626;">⚠️ Mic error (${esc(e.error || 'no-speech')}). Check microphone permission and try again.</span>`;
+      }
+    };
+
+    rec.onend = () => {
+      if (btnEl) {
+        btnEl.disabled = false;
+        btnEl.innerHTML = origBtnHtml || '🎙️ Speak & Check';
+      }
+    };
+
+    rec.start();
+  }
+
+  function renderBuiltInReadingCards() {
+    const box = document.getElementById('builtInReadingCards');
+    if (!box) return;
+    box.innerHTML = BUILTIN_READING_LESSONS.map((l, idx) => {
+      const words = l.hindi_text.split(/\s+/).filter(Boolean);
+      const chips = words.map(w => `<span class="word-chip hindi" data-text="${esc(w)}" onclick="speakHindi(this.dataset.text, 0.85)">${esc(w)}</span>`).join('');
+      const resId = `builtin-pron-${idx}`;
+      return `
+        <div style="background:#ffffff; border:1px solid #bbf7d0; border-radius:12px; padding:14px; margin-bottom:12px;">
+          <strong style="display:block; margin-bottom:6px; color:#14532d;">${esc(l.title)}</strong>
+          <div style="margin-bottom:8px;">${chips}</div>
+          <p style="font-size:0.84rem; color:#475569; margin-bottom:10px;">💡 ${esc(l.meaning_helper)}</p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" data-text="${esc(l.hindi_text)}" onclick="speakHindi(this.dataset.text, 0.9)">🔊 Listen</button>
+            <button type="button" class="btn btn-secondary" data-text="${esc(l.hindi_text)}" data-title="${esc(l.title)}" onclick="checkPronunciationWithMic(this.dataset.text, '${resId}', this, this.dataset.title)">🎙️ Speak & Check</button>
+          </div>
+          <div id="${resId}" class="pronounce-box hidden"></div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // ================= DUOLINGO LEARNING PATH =================
   let activeDuoSession = null;
 
   function renderDuoUnits() {
@@ -1314,6 +1497,11 @@
       const earnedXp = s.correct * 10 + (pct >= 70 ? 20 : 0);
       st.xp += earnedXp;
 
+      if (!st.daily.duoDone) {
+        st.daily.duoDone = true;
+        st.xp += 30;
+      }
+
       const uIdx = DUO_UNITS.findIndex(u => u.id === s.unitId);
       const nextU = DUO_UNITS[uIdx + 1];
       let unlockNote = '';
@@ -1339,13 +1527,13 @@
     let bodyHtml = '';
     if (q.type === 'mcq') {
       bodyHtml = q.options.map(opt => `
-        <button type="button" class="quiz-option hindi ${s.selected === opt ? 'selected' : ''}" onclick="pickDuoMcq('${esc(opt)}')">${esc(opt)}</button>
+        <button type="button" class="quiz-option hindi ${s.selected === opt ? 'selected' : ''}" data-opt="${esc(opt)}" onclick="pickDuoMcq(this.dataset.opt)">${esc(opt)}</button>
       `).join('');
     } else {
       const tray = s.tiles.length
         ? s.tiles.map((t, i) => `<button type="button" class="tile-chip hindi" onclick="removeDuoTile(${i})">${esc(t)} ✕</button>`).join('')
         : `<span style="color:var(--muted); font-size:0.86rem;">Tap Hindi words below in order...</span>`;
-      const bank = q.tiles.map(t => `<button type="button" class="tile-chip hindi" onclick="addDuoTile('${esc(t)}')">${esc(t)}</button>`).join('');
+      const bank = q.tiles.map(t => `<button type="button" class="tile-chip hindi" data-tile="${esc(t)}" onclick="addDuoTile(this.dataset.tile)">${esc(t)}</button>`).join('');
       bodyHtml = `<div class="tile-tray">${tray}</div><div>${bank}</div>`;
     }
 
@@ -1358,9 +1546,10 @@
 
     box.innerHTML = `
       <div style="font-size:0.8rem; color:var(--muted);">Question ${s.index + 1} of ${s.qs.length}</div>
+      ${q.visual ? `<div class="pschool-visual">${q.visual}</div>` : ''}
       <h4 class="hindi" style="margin:6px 0;">${esc(q.prompt)}</h4>
       <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">${esc(q.te)}</p>
-      <button type="button" class="btn btn-outline" style="margin-bottom:12px;" onclick="speakHindi('${esc(q.speak)}')">🔊 Listen Hindi</button>
+      <button type="button" class="btn btn-outline" style="margin-bottom:12px;" data-speak="${esc(q.speak)}" onclick="speakHindi(this.dataset.speak)">🔊 Listen Hindi</button>
       <div>${bodyHtml}</div>
       <div style="margin-top:12px;">
         ${!s.checked
@@ -1410,24 +1599,32 @@
     renderDuoRunner();
   }
 
+  // ================= UPGRADED PSCHOOL DRILLS =================
   let activePschool = null;
 
   function renderPschoolGrid() {
-    document.getElementById('pschoolCategoryGrid').innerHTML = PSCHOOL_CATEGORIES.map(c => `
-      <div class="pschool-card" onclick="startPschoolDrill('${c.id}')">
-        <strong class="hindi" style="font-size:1.05rem;">${esc(c.label)}</strong>
-        <div style="font-size:0.82rem; color:var(--muted); margin-top:4px;">${esc(c.te)}</div>
-      </div>
-    `).join('');
+    document.getElementById('pschoolCategoryGrid').innerHTML = PSCHOOL_CATEGORIES.map(c => {
+      const count = PRACTICE_BANK.filter(p => p.cat === c.id).length;
+      return `
+        <div class="pschool-card" onclick="startPschoolDrill('${c.id}')">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span class="badge badge-blue">${esc(c.badge)}</span>
+            <span style="font-size:0.78rem; color:var(--muted);">${count} drills</span>
+          </div>
+          <strong class="hindi" style="font-size:1.05rem;">${esc(c.label)}</strong>
+          <div style="font-size:0.82rem; color:var(--muted); margin-top:4px;">${esc(c.te)}</div>
+        </div>
+      `;
+    }).join('');
   }
 
   function startPschoolDrill(cat) {
     const items = PRACTICE_BANK.filter(p => p.cat === cat);
-    activePschool = { cat, items, idx: 0, score: 0, selected: '', answered: false };
-    renderPschoolRunner();
+    activePschool = { cat, items, idx: 0, score: 0, selected: '', tiles: [], answered: false, isOk: false };
+    renderPschoolRunner(true);
   }
 
-  function renderPschoolRunner() {
+  function renderPschoolRunner(autoTriggerSpeech = false) {
     const box = document.getElementById('pschoolRunner');
     if (!activePschool) { box.classList.add('hidden'); return; }
     box.classList.remove('hidden');
@@ -1436,118 +1633,110 @@
     if (p.idx >= p.items.length) {
       const st = loadStuProgressState();
       st.xp += p.score * 10;
+      if (!st.daily.pschoolDone) {
+        st.daily.pschoolDone = true;
+        st.xp += 25;
+      }
       saveStuProgressState(st);
       logPracticeToSupabase('PSchool Drill', p.cat, p.score, p.items.length);
+      speakHindi('शाबाश! आपने यह अभ्यास पूरा कर लिया है।');
       box.innerHTML = `
         <h3>🎯 ${esc(p.cat)} Drill Complete!</h3>
         <p style="margin:8px 0;">Score: <strong>${p.score}/${p.items.length}</strong> (+${p.score * 10} XP)</p>
-        <button class="btn btn-outline" onclick="activePschool=null; renderPschoolRunner();">Close</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="startPschoolDrill('${esc(p.cat)}')">Practice Again ↻</button>
+          <button class="btn btn-outline" onclick="activePschool=null; renderPschoolRunner();">All Categories</button>
+        </div>
       `;
       return;
     }
 
     const q = p.items[p.idx];
-    const opts = q.type === 'tiles' ? [q.answer] : q.options;
+    if (autoTriggerSpeech && q.autoSpeak && q.speak) {
+      setTimeout(() => speakHindi(q.speak, 0.85), 180);
+    }
+
+    let interactiveBody = '';
+    if (q.type === 'tiles') {
+      const tray = p.tiles.length
+        ? p.tiles.map((t, i) => `<button type="button" class="tile-chip hindi" onclick="removePschoolTile(${i})">${esc(t)} ✕</button>`).join('')
+        : `<span style="color:var(--muted); font-size:0.86rem;">Tap Hindi word tiles below in the right order...</span>`;
+      const bank = q.tiles.map(t => `<button type="button" class="tile-chip hindi" data-tile="${esc(t)}" onclick="addPschoolTile(this.dataset.tile)">${esc(t)}</button>`).join('');
+      interactiveBody = `
+        <div class="tile-tray">${tray}</div>
+        <div style="margin-bottom:12px;">${bank}</div>
+        ${!p.answered ? `<button type="button" class="btn btn-primary" onclick="checkPschoolTiles()">Check Sentence ✓</button>` : ''}
+      `;
+    } else {
+      interactiveBody = (q.options || []).map(o => `
+        <button type="button" class="quiz-option hindi ${p.selected === o ? 'selected' : ''}" data-opt="${esc(o)}" onclick="checkPschoolOption(this.dataset.opt)">${esc(o)}</button>
+      `).join('');
+    }
+
     box.innerHTML = `
-      <div style="font-size:0.8rem; color:var(--muted);">${esc(p.cat)} • Item ${p.idx + 1} of ${p.items.length}</div>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+        <span style="font-size:0.82rem; color:var(--muted); font-weight:600;">${esc(p.cat)} • Item ${p.idx + 1} of ${p.items.length}</span>
+        <span class="badge">Score: ${p.score}/${p.items.length}</span>
+      </div>
+      ${q.visual ? `<div class="pschool-visual">${q.visual}</div>` : ''}
       <h4 class="hindi" style="margin:6px 0;">${esc(q.prompt)}</h4>
       <p style="font-size:0.84rem; color:var(--muted); margin-bottom:10px;">${esc(q.te)}</p>
-      <button type="button" class="btn btn-outline" style="margin-bottom:10px;" onclick="speakHindi('${esc(q.speak)}')">🔊 Listen</button>
-      ${opts.map(o => `<button type="button" class="quiz-option hindi ${p.selected === o ? 'selected' : ''}" onclick="checkPschoolOption('${esc(o)}')">${esc(o)}</button>`).join('')}
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+        <button type="button" class="btn btn-outline" data-speak="${esc(q.speak)}" onclick="speakHindi(this.dataset.speak, 0.88)">🔊 Listen Audio</button>
+        <button type="button" class="btn btn-outline" data-speak="${esc(q.speak)}" onclick="speakHindi(this.dataset.speak, 0.65)">🐢 Slow Audio</button>
+      </div>
+      ${interactiveBody}
       ${p.answered ? `
-        <div class="feedback-bar ${p.selected === q.answer ? 'ok' : 'err'}">
-          ${p.selected === q.answer ? 'सही! / సరైన సమాధానం!' : 'Answer: ' + esc(q.answer)}
+        <div class="feedback-bar ${p.isOk ? 'ok' : 'err'}">
+          ${p.isOk ? 'सही! / సరైన సమాధానం! (+10 XP)' : 'सही उत्तर (Correct Answer): ' + esc(q.answer)}
+          <div style="font-weight:normal; font-size:0.84rem; margin-top:4px;">${esc(q.te)}</div>
         </div>
-        <button type="button" class="btn btn-secondary" style="margin-top:10px;" onclick="activePschool.idx++; activePschool.answered=false; activePschool.selected=''; renderPschoolRunner();">Next ▶</button>
+        <button type="button" class="btn btn-secondary" style="margin-top:10px;" onclick="nextPschoolItem()">Next Item ▶</button>
       ` : ''}
     `;
   }
 
+  function addPschoolTile(w) {
+    if (!activePschool || activePschool.answered) return;
+    activePschool.tiles.push(w);
+    renderPschoolRunner(false);
+  }
+
+  function removePschoolTile(idx) {
+    if (!activePschool || activePschool.answered) return;
+    activePschool.tiles.splice(idx, 1);
+    renderPschoolRunner(false);
+  }
+
+  function checkPschoolTiles() {
+    if (!activePschool || activePschool.answered || !activePschool.tiles.length) return;
+    const q = activePschool.items[activePschool.idx];
+    const built = activePschool.tiles.join(' ').trim();
+    activePschool.selected = built;
+    activePschool.answered = true;
+    activePschool.isOk = built === q.answer.trim();
+    if (activePschool.isOk) activePschool.score++;
+    speakHindi(q.speak);
+    renderPschoolRunner(false);
+  }
+
   function checkPschoolOption(opt) {
-    if (activePschool.answered) return;
+    if (!activePschool || activePschool.answered) return;
     const q = activePschool.items[activePschool.idx];
     activePschool.selected = opt;
     activePschool.answered = true;
-    if (opt === q.answer) {
-      activePschool.score++;
-      speakHindi(q.speak);
-    }
-    renderPschoolRunner();
+    activePschool.isOk = opt === q.answer;
+    if (activePschool.isOk) activePschool.score++;
+    speakHindi(q.speak);
+    renderPschoolRunner(false);
   }
 
-  let chatHistory = [];
-
-  function startChatScenario() {
-    const key = document.getElementById('chatScenario').value;
-    const sc = CHAT_SCENARIOS[key];
-    chatHistory = [{ sender: 'bot', ...sc.starter }];
-    renderChatBox();
-    speakHindi(sc.starter.hi);
-  }
-
-  function renderChatBox() {
-    const key = document.getElementById('chatScenario').value;
-    const sc = CHAT_SCENARIOS[key];
-    const box = document.getElementById('chatMessages');
-
-    box.innerHTML = chatHistory.map(m => {
-      if (m.sender === 'user') {
-        return `<div class="chat-msg user hindi"><strong>You:</strong> ${esc(m.text)}</div>`;
-      }
-      return `
-        <div class="chat-msg bot">
-          <div class="hindi" style="font-weight:700; font-size:1rem; color:#15803d;">${esc(m.hi)}</div>
-          <div style="font-size:0.84rem; color:#334155;"><em>${esc(m.tr)}</em></div>
-          <div style="font-size:0.84rem; color:#1e40af;">${esc(m.te)}</div>
-          <button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:0.78rem; margin-top:6px;" onclick="speakHindi('${esc(m.hi)}')">🔊 Listen</button>
-        </div>
-      `;
-    }).join('');
-    box.scrollTop = box.scrollHeight;
-
-    document.getElementById('chatQuickReplies').innerHTML = sc.replies.map((r, idx) => `
-      <button type="button" class="btn btn-outline hindi" style="font-size:0.82rem;" onclick="pickQuickChat(${idx})">${esc(r.user)}</button>
-    `).join('');
-  }
-
-  function pickQuickChat(idx) {
-    const key = document.getElementById('chatScenario').value;
-    const item = CHAT_SCENARIOS[key].replies[idx];
-    chatHistory.push({ sender: 'user', text: item.user });
-    chatHistory.push({ sender: 'bot', hi: item.hi, tr: item.tr, te: item.te });
-    renderChatBox();
-    speakHindi(item.hi);
-  }
-
-  function sendChatMessage() {
-    const input = document.getElementById('chatUserInput');
-    const txt = input.value.trim();
-    if (!txt) return;
-    input.value = '';
-    chatHistory.push({ sender: 'user', text: txt });
-
-    const key = document.getElementById('chatScenario').value;
-    const fallback = CHAT_SCENARIOS[key].replies[0];
-    chatHistory.push({
-      sender: 'bot',
-      hi: 'बहुत अच्छा प्रयास! ' + fallback.hi,
-      tr: 'Bahut achha prayaas! ' + fallback.tr,
-      te: 'చాలా మంచి ప్రయత్నం! ' + fallback.te
-    });
-    renderChatBox();
-    speakHindi(fallback.hi);
-  }
-
-  function speakChatWithMic() {
-    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRec) { showToast('Use Chrome for Hindi voice input.'); return; }
-    const rec = new SpeechRec();
-    rec.lang = 'hi-IN';
-    rec.onresult = (e) => {
-      document.getElementById('chatUserInput').value = e.results[0][0].transcript;
-      sendChatMessage();
-    };
-    rec.start();
+  function nextPschoolItem() {
+    activePschool.idx++;
+    activePschool.answered = false;
+    activePschool.selected = '';
+    activePschool.tiles = [];
+    renderPschoolRunner(true);
   }
 
   async function logPracticeToSupabase(activityType, title, score, total) {
@@ -1575,10 +1764,13 @@
   }
 
   function switchStuTab(tabId, btn) {
-    ['stu-duolingo', 'stu-pschool', 'stu-chat', 'stu-lessons', 'stu-quizzes', 'stu-progress'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    ['stu-duolingo', 'stu-pschool', 'stu-lessons', 'stu-quizzes', 'stu-progress'].forEach(id => document.getElementById(id).classList.add('hidden'));
     document.getElementById(tabId).classList.remove('hidden');
-    btn.parentElement.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
+    if (btn && btn.parentElement) {
+      btn.parentElement.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    renderDailyTasks();
   }
 
   async function loadStudentData() {
@@ -1587,11 +1779,12 @@
     const container = document.getElementById('studentLessonsList');
 
     if (!studentLessonsCache.length) {
-      container.innerHTML = `<div class="card"><p>No extra study materials uploaded yet for ${esc(currentUser.class_name)}.</p></div>`;
+      container.innerHTML = `<div class="card"><p>No extra teacher lessons uploaded yet for ${esc(currentUser.class_name)}. Practice the 3 Reading & Speaking exercises above!</p></div>`;
     } else {
       container.innerHTML = studentLessonsCache.map(l => {
         const words = (l.hindi_text || '').split(/\s+/).filter(Boolean);
         const wordChips = words.map(w => `<span class="word-chip hindi" data-text="${esc(w)}" onclick="speakHindi(this.dataset.text, 0.85)">${esc(w)}</span>`).join('');
+        const pronResultId = `lesson-pron-${l.id}`;
         return `
           <div class="card">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
@@ -1602,7 +1795,11 @@
               <div style="background:#f0fdf4; padding:14px; border-radius:12px; margin-bottom:10px;">
                 <div style="margin-bottom:10px;">${wordChips}</div>
                 ${l.meaning_helper ? `<p style="font-size:0.88rem; color:#475569; margin-bottom:10px;">💡 ${esc(l.meaning_helper)}</p>` : ''}
-                <button class="btn btn-primary" data-text="${esc(l.hindi_text)}" onclick="speakHindi(this.dataset.text, 0.95)">🔊 Listen</button>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-primary" data-text="${esc(l.hindi_text)}" onclick="speakHindi(this.dataset.text, 0.92)">🔊 Listen</button>
+                  <button type="button" class="btn btn-secondary" data-text="${esc(l.hindi_text)}" data-title="${esc(l.title)}" onclick="checkPronunciationWithMic(this.dataset.text, '${pronResultId}', this, this.dataset.title)">🎙️ Speak & Check</button>
+                </div>
+                <div id="${pronResultId}" class="pronounce-box hidden"></div>
               </div>
             ` : ''}
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -1662,7 +1859,10 @@
       </div>
       ${(quiz.questions || []).map((item, idx) => `
         <div style="margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--border);">
-          <p class="hindi" style="font-weight:600; margin-bottom:8px;">${idx + 1}. ${esc(item.q)}</p>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+            <p class="hindi" style="font-weight:600;">${idx + 1}. ${esc(item.q)}</p>
+            <button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:0.78rem;" data-speak="${esc(item.q)}" onclick="speakHindi(this.dataset.speak)">🔊</button>
+          </div>
           ${item.options.map((opt, oIdx) => `
             <button type="button" class="quiz-option hindi" id="opt-${idx}-${oIdx}" onclick="selectQuizOption(${idx}, ${oIdx})">
               ${['A', 'B', 'C', 'D'][oIdx]}. ${esc(opt)}
@@ -1725,6 +1925,7 @@
   }
   function closeModal(e) { if (e.target.id === 'viewerModal') e.target.classList.add('hidden'); }
 
+  // ================= OFFICIAL DASHBOARD =================
   async function loadOfficialData() {
     let resQuery = sb.from('results').select('*').order('created_at', { ascending: false });
     let stuQuery = sb.from('students').select('*');
@@ -1809,6 +2010,7 @@
     a.click();
   }
 
+  // ================= TEACHER DASHBOARD =================
   function getSectionMapKey() {
     return 'lhws_sections_' + (currentUser ? currentUser.school_name : 'default');
   }
@@ -2022,7 +2224,7 @@
           <div class="card">
             <h3>${esc(item.title)}</h3>
             <p style="font-size:0.84rem; color:var(--muted); margin:6px 0;">${esc(item.message_text || '')}</p>
-            ${item.file_url ? `<button class="btn btn-secondary" onclick="openFileViewer('${esc(item.title)}', '${esc(item.file_url)}')">📂 Open File</button>` : ''}
+            ${item.file_url ? `<button class="btn btn-secondary" data-title="${esc(item.title)}" data-url="${esc(item.file_url)}" onclick="openFileViewer(this.dataset.title, this.dataset.url)">📂 Open File</button>` : ''}
           </div>
         `).join('')
       : `<div class="card"><p>No resources sent by Owner yet.</p></div>`;
@@ -2066,6 +2268,7 @@
       : `<p style="color:var(--muted);">No queries yet.</p>`;
   }
 
+  // ================= OWNER DASHBOARD =================
   function switchOwnTab(tabId, btn) {
     ['own-analytics', 'own-officials', 'own-teachers', 'own-teacher-share', 'own-queries', 'own-content', 'own-quizzes'].forEach(id => document.getElementById(id).classList.add('hidden'));
     document.getElementById(tabId).classList.remove('hidden');
@@ -2379,7 +2582,9 @@
     if (!topic) { showToast('Enter topic first.'); return; }
     try {
       const raw = await callGeminiBackend({ action: 'generate_lesson', topic, className: document.getElementById('lClass').value });
-      const parsed = JSON.parse(raw.match(/\{[\s\S]*\}/)[0]);
+      const match = String(raw || '').match(/\{[\s\S]*\}/);
+      if (!match) throw new Error('Unexpected AI response format');
+      const parsed = JSON.parse(match[0]);
       document.getElementById('lTitle').value = parsed.title || topic;
       document.getElementById('lHindiText').value = parsed.hindi_text || '';
       document.getElementById('lMeaning').value = parsed.meaning_helper || '';
@@ -2447,211 +2652,6 @@
   }
 
   async function deleteQuiz(id) { await sb.from('quizzes').delete().eq('id', id); loadOwnerQuizzes(); }
-</script>
-<script>
-  (function () {
-    function getTodayDateStr() {
-      return new Date().toISOString().slice(0, 10);
-    }
-
-    const origLoadStuState = typeof loadStuProgressState === "function" ? loadStuProgressState : null;
-    const origSaveStuState = typeof saveStuProgressState === "function" ? saveStuProgressState : null;
-    const origUpdateStatBar = typeof updateStudentStatBar === "function" ? updateStudentStatBar : null;
-
-    window.loadStuProgressState = function () {
-      const today = getTodayDateStr();
-      const base = origLoadStuState
-        ? origLoadStuState()
-        : { xp: 0, streak: 1, hearts: 5, unlockedUnits: ["u1"], lastDate: today };
-
-      if (!base.daily || base.daily.date !== today) {
-        base.daily = {
-          date: today,
-          duoDone: false,
-          pschoolDone: false,
-          chatCount: 0,
-          bonusClaimed: false
-        };
-      }
-      return base;
-    };
-
-    window.saveStuProgressState = function (st) {
-      if (
-        st &&
-        st.daily &&
-        st.daily.duoDone &&
-        st.daily.pschoolDone &&
-        st.daily.chatCount >= 2 &&
-        !st.daily.bonusClaimed
-      ) {
-        st.daily.bonusClaimed = true;
-        st.xp = (st.xp || 0) + 50;
-        st.hearts = Math.min(5, (st.hearts || 0) + 1);
-        if (typeof showToast === "function") {
-          showToast("🎉 All 3 Daily Tasks Complete! +50 Bonus XP & +1 Heart!");
-        }
-        if (typeof speakHindi === "function") {
-          speakHindi("शाबाश! आपने आज के सभी दैनिक कार्य पूरे कर लिए हैं।");
-        }
-      }
-
-      if (origSaveStuState) {
-        origSaveStuState(st);
-      } else if (typeof getStuProgressKey === "function") {
-        localStorage.setItem(getStuProgressKey(), JSON.stringify(st));
-      }
-
-      window.updateStudentStatBar();
-      window.renderDailyTasks();
-    };
-
-    window.updateStudentStatBar = function () {
-      if (origUpdateStatBar) origUpdateStatBar();
-      const st = window.loadStuProgressState();
-      const xpEl = document.getElementById("stuStatXp");
-      const streakEl = document.getElementById("stuStatStreak");
-      const heartsEl = document.getElementById("stuStatHearts");
-      if (xpEl) xpEl.textContent = st.xp;
-      if (streakEl) streakEl.textContent = st.streak;
-      if (heartsEl) heartsEl.textContent = st.hearts;
-    };
-
-    window.jumpToStudentTab = function (tabId) {
-      ["stu-duolingo", "stu-pschool", "stu-chat", "stu-lessons", "stu-quizzes", "stu-progress"].forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) el.classList.toggle("hidden", id !== tabId);
-      });
-    };
-
-    window.renderDailyTasks = function () {
-      const box = document.getElementById("dailyTasksList");
-      const badge = document.getElementById("dailyTaskSummaryBadge");
-      if (!box) return;
-
-      const st = window.loadStuProgressState();
-      const d = st.daily;
-
-      const tasks = [
-        {
-          title: "1. Complete 1 Duolingo Unit (+30 XP)",
-          done: Boolean(d.duoDone),
-          actionLabel: "Go to Path ▶",
-          tab: "stu-duolingo"
-        },
-        {
-          title: "2. Finish 1 PSchool Skill Drill (+25 XP)",
-          done: Boolean(d.pschoolDone),
-          actionLabel: "Practice Drill ▶",
-          tab: "stu-pschool"
-        },
-        {
-          title: `3. Send 2 Replies in Hindi Chat Tutor (${Math.min(2, d.chatCount || 0)}/2) (+25 XP)`,
-          done: (d.chatCount || 0) >= 2,
-          actionLabel: "Open Chat ▶",
-          tab: "stu-chat"
-        }
-      ];
-
-      const doneCount = tasks.filter((t) => t.done).length;
-      if (badge) badge.textContent = `${doneCount} / 3 Completed`;
-
-      box.innerHTML = tasks
-        .map(
-          (t) => `
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:#ffffff; padding:10px 12px; border-radius:10px; border:1px solid #fde68a;">
-            <span style="font-weight:600; font-size:0.88rem; ${t.done ? "text-decoration:line-through; color:#15803d;" : ""}">
-              ${t.done ? "✅" : "⬜"} ${t.title}
-            </span>
-            ${
-              t.done
-                ? `<span class="badge">Done</span>`
-                : `<button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:0.78rem;" onclick="jumpToStudentTab('${t.tab}')">${t.actionLabel}</button>`
-            }
-          </div>
-        `
-        )
-        .join("");
-    };
-
-    // Hook into student login, unit completion, drill completion, and chat replies
-    const origOpenDashboard = typeof openDashboard === "function" ? openDashboard : null;
-    if (origOpenDashboard) {
-      window.openDashboard = function (role) {
-        origOpenDashboard(role);
-        if (role === "student") {
-          window.renderDailyTasks();
-        }
-      };
-    }
-
-    const origRenderDuoRunner = typeof renderDuoRunner === "function" ? renderDuoRunner : null;
-    if (origRenderDuoRunner) {
-      window.renderDuoRunner = function () {
-        const wasDone = activeDuoSession && activeDuoSession.index >= activeDuoSession.qs.length;
-        origRenderDuoRunner();
-        if (
-          activeDuoSession &&
-          !wasDone &&
-          activeDuoSession.index >= activeDuoSession.qs.length
-        ) {
-          const st = window.loadStuProgressState();
-          if (!st.daily.duoDone) {
-            st.daily.duoDone = true;
-            st.xp = (st.xp || 0) + 30;
-            window.saveStuProgressState(st);
-          }
-        }
-      };
-    }
-
-    const origRenderPschoolRunner = typeof renderPschoolRunner === "function" ? renderPschoolRunner : null;
-    if (origRenderPschoolRunner) {
-      window.renderPschoolRunner = function () {
-        const wasDone = activePschool && activePschool.idx >= activePschool.items.length;
-        origRenderPschoolRunner();
-        if (
-          activePschool &&
-          !wasDone &&
-          activePschool.idx >= activePschool.items.length
-        ) {
-          const st = window.loadStuProgressState();
-          if (!st.daily.pschoolDone) {
-            st.daily.pschoolDone = true;
-            st.xp = (st.xp || 0) + 25;
-            window.saveStuProgressState(st);
-          }
-        }
-      };
-    }
-
-    function recordChatTaskStep() {
-      const st = window.loadStuProgressState();
-      st.daily.chatCount = (st.daily.chatCount || 0) + 1;
-      if (st.daily.chatCount === 2) {
-        st.xp = (st.xp || 0) + 25;
-      }
-      window.saveStuProgressState(st);
-    }
-
-    const origPickQuickChat = typeof pickQuickChat === "function" ? pickQuickChat : null;
-    if (origPickQuickChat) {
-      window.pickQuickChat = function (idx) {
-        origPickQuickChat(idx);
-        recordChatTaskStep();
-      };
-    }
-
-    const origSendChatMessage = typeof sendChatMessage === "function" ? sendChatMessage : null;
-    if (origSendChatMessage) {
-      window.sendChatMessage = function () {
-        const input = document.getElementById("chatUserInput");
-        const hadText = input && input.value.trim().length > 0;
-        origSendChatMessage();
-        if (hadText) recordChatTaskStep();
-      };
-    }
-  })();
 </script>
 </body>
 </html>
