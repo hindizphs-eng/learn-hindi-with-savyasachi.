@@ -1432,9 +1432,11 @@
   }
 
   function normStr(v) {
-    return String(v || '').trim().toLowerCase().replace(/\s+/g, ' ');
-  }
-
+  return String(v || '')
+    .toLowerCase()
+    .replace(/\b(district|dist|mandal|mdl|state)\b/g, '')
+    .replace(/[^a-z0-9]/g, '');
+}
   function selectLoginRole(role) {
     currentRole = role;
     ['student', 'teacher', 'hm', 'meo', 'deo', 'owner'].forEach(r => {
@@ -2415,35 +2417,34 @@
 
   // ================= OFFICIAL DASHBOARD (STRICT JURISDICTION SCOPING) =================
   function matchesOfficialJurisdiction(record) {
-    if (!currentUser || !record) return false;
-    const uState = normStr(currentUser.state);
-    const uDist = normStr(currentUser.district);
-    const uMandal = normStr(currentUser.mandal);
-    const uSchool = normStr(currentUser.school_name);
+  if (!currentUser || !record) return false;
+  const uState = normStr(currentUser.state);
+  const uDist = normStr(currentUser.district);
+  const uMandal = normStr(currentUser.mandal);
+  const uSchool = normStr(currentUser.school_name);
 
-    const rState = normStr(record.state);
-    const rDist = normStr(record.district);
-    const rMandal = normStr(record.mandal);
-    const rSchool = normStr(record.school_name);
+  const rState = normStr(record.state);
+  const rDist = normStr(record.district);
+  const rMandal = normStr(record.mandal);
+  const rSchool = normStr(record.school_name);
 
-    if (currentUser.role === 'hm') {
-      if (uState && rState && uState !== rState) return false;
-      if (uDist && rDist && uDist !== rDist) return false;
-      if (uMandal && rMandal && uMandal !== rMandal) return false;
-      return Boolean(uSchool) && uSchool === rSchool;
-    }
-    if (currentUser.role === 'meo') {
-      if (uState && rState && uState !== rState) return false;
-      if (uDist && rDist && uDist !== rDist) return false;
-      return Boolean(uMandal) && uMandal === rMandal;
-    }
-    if (currentUser.role === 'deo') {
-      if (uState && rState && uState !== rState) return false;
-      return Boolean(uDist) && uDist === rDist;
-    }
-    return false;
+  if (currentUser.role === 'hm') {
+    if (uState && rState && uState !== rState) return false;
+    if (uDist && rDist && uDist !== rDist) return false;
+    if (uMandal && rMandal && uMandal !== rMandal) return false;
+    return Boolean(uSchool) && Boolean(rSchool) && (uSchool === rSchool || rSchool.includes(uSchool) || uSchool.includes(rSchool));
   }
-
+  if (currentUser.role === 'meo') {
+    if (uState && rState && uState !== rState) return false;
+    if (uDist && rDist && uDist !== rDist) return false;
+    return Boolean(uMandal) && uMandal === rMandal;
+  }
+  if (currentUser.role === 'deo') {
+    if (uState && rState && uState !== rState) return false;
+    return Boolean(uDist) && uDist === rDist;
+  }
+  return false;
+}
   async function loadOfficialData() {
     const [{ data: res }, { data: stus }] = await Promise.all([
       sb.from('results').select('*').order('created_at', { ascending: false }),
