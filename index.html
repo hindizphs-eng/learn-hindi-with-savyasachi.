@@ -48,7 +48,7 @@
       background: var(--card);
       border-radius: 14px;
       padding: 20px;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+      box-shadow: 0 5px 18px rgba(15,23,42,.06);
       border: 1px solid var(--border);
       margin-bottom: 20px;
     }
@@ -95,6 +95,7 @@
       background: var(--primary);
       color: #fff;
       border-color: var(--primary);
+      box-shadow: 0 4px 10px rgba(37,99,235,.18);
     }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
     .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
@@ -144,8 +145,9 @@
       background: #dcfce7;
       color: #166534;
     }
-    .badge-blue { background: #dbeafe; color: #1e40af; }
+    .badge-blue { background: #e0e7ff; color: #3730a3; }
     .badge-amber { background: #fef3c7; color: #92400e; }
+    .badge-purple { background: #f3e8ff; color: #6b21a8; }
     .count-pill {
       display: inline-block;
       background: #ef4444;
@@ -172,8 +174,9 @@
     }
     .word-chip:hover { background: #bbf7d0; }
     .stat-box {
-      background: #f8fafc;
+      background: linear-gradient(145deg,#ffffff,#eff6ff);
       border: 1px solid var(--border);
+      border-top: 3px solid #60a5fa;
       border-radius: 12px;
       padding: 12px;
       text-align: center;
@@ -260,8 +263,8 @@
       padding: 16px; z-index: 1000;
     }
     .modal-box {
-      background: #fff; border-radius: 14px; max-width: 860px; width: 100%;
-      max-height: 90vh; overflow-y: auto; padding: 20px;
+      background: #fff; border-radius: 14px; max-width: 920px; width: 100%;
+      max-height: 92vh; overflow-y: auto; padding: 20px;
     }
     .toast {
       position: fixed; bottom: 20px; right: 20px; background: #1e293b; color: #fff;
@@ -284,6 +287,13 @@
       padding: 14px;
       margin-bottom: 16px;
     }
+    .builder-box {
+      background: linear-gradient(135deg, #f8fafc, #f0fdf4);
+      border: 2px solid #86efac;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
     .reply-box {
       background: #f0fdf4;
       border-left: 4px solid var(--primary);
@@ -299,7 +309,7 @@
 <header>
   <div>
     <h1>🇮🇳 Learn Hindi with Savyasachi</h1>
-    <p>Free Duolingo Path, PSchool Drills, Reading & Speaking Practice & School Analytics</p>
+    <p>Free Duolingo Path, PSchool Drills, 15 Interactive Activity Builders & School Analytics</p>
   </div>
   <div id="userHeaderInfo" class="hidden">
     <span id="loggedUserLabel" style="font-size:0.88rem; margin-right:10px;"></span>
@@ -353,7 +363,7 @@
     <div class="sub-tabs" id="stuSubTabsBar">
       <button class="sub-tab active" data-tab="stu-duolingo" onclick="switchStuTab('stu-duolingo', this)">🦉 Duolingo Path</button>
       <button class="sub-tab" data-tab="stu-pschool" onclick="switchStuTab('stu-pschool', this)">🎯 PSchool Drills</button>
-      <button class="sub-tab" data-tab="stu-lessons" onclick="switchStuTab('stu-lessons', this)">🗣️ Reading & Speaking</button>
+      <button class="sub-tab" data-tab="stu-lessons" onclick="switchStuTab('stu-lessons', this)">🗣️ Study Material & Activities</button>
       <button class="sub-tab" data-tab="stu-quizzes" onclick="switchStuTab('stu-quizzes', this)">📝 Class Tests</button>
       <button class="sub-tab" data-tab="stu-progress" onclick="switchStuTab('stu-progress', this)">📊 My Performance</button>
     </div>
@@ -389,12 +399,12 @@
     </div>
 
     <div id="stu-lessons" class="hidden">
+      <div id="studentLessonsList"></div>
       <div class="card" style="background:#f0fdf4; border-color:#86efac;">
         <h3 style="margin-bottom:6px;">🎙️ Quick Hindi Pronunciation Studio (उच्चारण अभ्यास)</h3>
-        <p style="font-size:0.84rem; color:#166534; margin-bottom:10px;">Practice any sentence below or any lesson uploaded by your teacher. Tap <strong>🔊 Listen</strong> first, then tap <strong>🎙️ Speak & Check</strong>.</p>
+        <p style="font-size:0.84rem; color:#166534; margin-bottom:10px;">Practice any sentence below or any interactive activity published for your class. Tap <strong>🔊 Listen</strong> first, then tap <strong>🎙️ Speak & Check</strong>.</p>
         <div id="builtInReadingCards"></div>
       </div>
-      <div id="studentLessonsList"></div>
     </div>
 
     <div id="stu-quizzes" class="hidden">
@@ -581,9 +591,12 @@
           <button class="btn btn-primary" onclick="shareTeacherWhatsApp()">📲 Share Summary on WhatsApp</button>
         </div>
       </div>
-      <div style="max-height:280px; margin-bottom:20px;">
-        <canvas id="teacherChart"></canvas>
+      <div class="grid-3" style="margin:8px 0 14px;">
+        <div><label>Chart Representation</label><select id="teacherChartType" onchange="renderTeacherReports()" style="margin:0;"><option value="bar">Bar Chart</option><option value="line">Line Chart</option><option value="pie">Pie Chart</option><option value="doughnut">Doughnut Chart</option></select></div>
+        <div><label>Individual Student Report</label><select id="teacherShareStudent" style="margin:0;"><option value="">Select a student</option></select></div>
+        <div style="display:flex;align-items:end;"><button class="btn btn-primary" style="width:100%;" onclick="shareSelectedStudentWhatsApp()">📲 Share Selected Student</button></div>
       </div>
+      <div style="height:280px; margin-bottom:20px;"><canvas id="teacherChart"></canvas></div>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Student</th><th>UID</th><th>Class</th><th>Activity</th><th>Score</th><th>%</th></tr></thead>
@@ -639,7 +652,7 @@
   <div id="ownerView" class="hidden">
     <div class="card">
       <h2>🛡️ Owner Complete Control Panel</h2>
-      <p style="color:var(--muted); font-size:0.86rem;">Full administrative rights: manage HM, MEO, DEO, and Teacher logins, content, quizzes, and statewide analytics.</p>
+      <p style="color:var(--muted); font-size:0.86rem;">Full administrative rights: manage HM, MEO, DEO, and Teacher logins, 15 interactive student material activities, quizzes, and statewide analytics.</p>
     </div>
 
     <div class="sub-tabs">
@@ -662,15 +675,17 @@
             <option value="district">District-wise</option>
             <option value="mandal">Mandal-wise</option>
             <option value="school_name">School-wise</option>
+            <option value="board">Board-wise</option>
+          </select>
+          <select id="ownChartType" onchange="renderOwnerAnalytics()" style="margin:0; width:auto;">
+            <option value="bar">Bar Chart</option><option value="line">Line Chart</option><option value="pie">Pie Chart</option><option value="doughnut">Doughnut Chart</option>
           </select>
           <select id="ownFilterState" onchange="renderOwnerAnalytics()" style="margin:0; width:auto;">
             <option value="ALL">All States</option>
           </select>
         </div>
       </div>
-      <div style="max-height:320px; margin-bottom:20px;">
-        <canvas id="ownerChart"></canvas>
-      </div>
+      <div style="height:320px; margin-bottom:20px;"><canvas id="ownerChart"></canvas></div>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Region / School</th><th>Total Attempts</th><th>Average Score (%)</th></tr></thead>
@@ -761,7 +776,7 @@
         </div>
 
         <div class="info-banner">
-          <strong>Columns order:</strong> <code>State, District, Mandal, School Name, Teacher Name, Password (Optional)</code><br>
+          <strong>Columns order:</strong> <code>State, District, Mandal, School Name, Teacher Name, Board, Password (Optional)</code><br>
           • <strong>Mandal-wise IDs:</strong> Automatically generated from Mandal name (e.g., <em>Yacharam</em> → <code>YACH-001</code>).
         </div>
 
@@ -769,7 +784,7 @@
         <input type="file" id="tCsvFile" accept=".csv,.txt" onchange="handleTeacherCsvFile(event)" />
 
         <label>Option B: Paste Rows from Google Sheets / Excel or CSV</label>
-        <textarea id="tBulkPaste" rows="5" placeholder="Telangana, Rangareddy, Yacharam, ZPHS Medipally Nakkartha, Savyasachi"></textarea>
+        <textarea id="tBulkPaste" rows="5" placeholder="Telangana, Rangareddy, Yacharam, ZPHS Medipally Nakkartha, Savyasachi, Telangana State Board, optionalPassword&#10;Telangana, Hyderabad, Secunderabad, ABC School, Rani, CBSE, optionalPassword&#10;Telangana, Hyderabad, Hyderabad, XYZ School, Ravi, ICSE, optionalPassword"></textarea>
 
         <button type="button" class="btn btn-primary" onclick="bulkAddTeachers()">⚡ Generate Mandal-Wise IDs & Save Teachers</button>
       </div>
@@ -781,6 +796,7 @@
           <div><label>District</label><input id="tDistrict" placeholder="e.g. Rangareddy" /></div>
           <div><label>Mandal</label><input id="tMandal" placeholder="e.g. Yacharam" /></div>
           <div><label>School Name</label><input id="tSchool" placeholder="e.g. ZPHS Medipally Nakkartha" /></div>
+          <div><label>Board / Curriculum</label><select id="tBoard"><option value="Telangana State Board">Telangana State Board</option><option value="Andhra Pradesh State Board">Andhra Pradesh State Board</option><option value="CBSE">CBSE</option><option value="ICSE">ICSE</option><option value="CISCE">CISCE</option><option value="IB">IB</option><option value="Cambridge / IGCSE">Cambridge / IGCSE</option><option value="Other">Other</option></select></div>
           <div><label>Teacher Name</label><input id="tName" placeholder="Full Name" /></div>
           <div>
             <label>Mandal-Wise UID</label>
@@ -801,12 +817,15 @@
             <select id="ownFilterMandal" onchange="renderOwnerTeachers()" style="margin:0; width:auto;">
               <option value="ALL">All Mandals</option>
             </select>
+            <select id="ownFilterBoard" onchange="renderOwnerTeachers()" style="margin:0; width:auto;">
+              <option value="ALL">All Boards</option>
+            </select>
             <button type="button" class="btn btn-secondary" onclick="downloadTeachersCSV()">⬇️ Download Teachers CSV</button>
           </div>
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>State / Dist / Mandal</th><th>School</th><th>Teacher</th><th>Mandal UID</th><th>Password</th><th>Action</th></tr></thead>
+            <thead><tr><th>State / Dist / Mandal</th><th>School</th><th>Board</th><th>Teacher</th><th>Mandal UID</th><th>Password</th><th>Action</th></tr></thead>
             <tbody id="ownTeachersBody"></tbody>
           </table>
         </div>
@@ -817,7 +836,7 @@
       <div class="card">
         <h3 style="margin-bottom:6px;">📨 Send Content, Circular, File, or Interactive HTML Tool Directly to Teachers</h3>
         <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">
-          Deliver lesson plans, answer keys, PDFs, Google Drive links, or interactive HTML classroom tools directly into teachers' logins (to all teachers, a state, district, mandal, or a specific teacher UID).
+          Deliver lesson plans, answer keys, PDFs, Google Drive links, or interactive HTML classroom tools directly into teachers' logins.
         </p>
         <div class="grid-2">
           <div>
@@ -842,11 +861,16 @@
             <label>Send To (Target Audience)</label>
             <select id="trScope" onchange="toggleTargetValueBox()">
               <option value="ALL">All Teachers</option>
+              <option value="BOARD">All Teachers of a Board</option>
               <option value="STATE">Specific State</option>
               <option value="DISTRICT">Specific District</option>
               <option value="MANDAL">Specific Mandal</option>
               <option value="TEACHER">Specific Teacher (by UID)</option>
             </select>
+          </div>
+          <div id="trBoardWrap">
+            <label>Board / Curriculum</label>
+            <select id="trBoard"><option value="ALL">All Boards</option><option>Telangana State Board</option><option>Andhra Pradesh State Board</option><option>CBSE</option><option>ICSE</option><option>CISCE</option><option>IB</option><option>Cambridge / IGCSE</option><option>Other</option></select>
           </div>
           <div id="trTargetValueWrap" class="hidden">
             <label id="trTargetLabel">Enter State / District / Mandal / Teacher UID</label>
@@ -897,25 +921,63 @@
       </div>
     </div>
 
+    <!-- ================= STUDENT STUDY MATERIAL (15 INTERACTIVE ACTIVITIES + CLASSIC MATERIAL) ================= -->
     <div id="own-content" class="hidden">
       <div class="card">
-        <h3 style="margin-bottom:12px;">Add Student Hindi Lesson / Study Material</h3>
-
-        <div class="ai-box">
-          <div style="font-weight:700; color:#3730a3; margin-bottom:6px;">✨ Generate Reading Lesson & Telugu/English Meaning with AI</div>
-          <div class="grid-2" style="align-items:end;">
-            <div>
-              <label>Topic / Chapter Name</label>
-              <input id="aiLessonTopic" class="hindi" placeholder="e.g. हमारा देश भारत" style="margin-bottom:0;" />
-            </div>
-            <div>
-              <button type="button" id="btnAiLesson" class="btn btn-ai" style="width:100%;" onclick="generateLessonWithAI()">✨ Generate Reading Passage & Meaning</button>
-            </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
+          <div>
+            <h3>📚 Publish Student Study Material & Interactive Activities</h3>
+            <p style="font-size:0.84rem; color:var(--muted);">
+              Choose any of the <strong>15 interactive activity types</strong> (Letter tracing, Listen & identify, MCQ quiz, Matching, Drag & drop, Complete the word, Fill in the blanks, Picture identification, Reading passage, Sentence classification, Word classification, Sorting, Word search, Crossword, or Custom Interactive HTML) or classic PDF/Drive links to publish directly to Students.
+            </p>
           </div>
+          <span class="badge badge-purple">15 Interactive Formats Ready</span>
         </div>
 
         <div class="grid-3">
-          <div><label>Lesson Title</label><input id="lTitle" placeholder="e.g. पाठ 1: हमारे त्योहार" /></div>
+          <div>
+            <label>Material / Activity Type</label>
+            <select id="lType" onchange="onStudyMaterialTypeChange()">
+              <optgroup label="🎮 15 Interactive Student Activities">
+                <option value="Letter tracing">1. Letter tracing</option>
+                <option value="Listen and identify">2. Listen and identify</option>
+                <option value="MCQ quiz">3. MCQ quiz</option>
+                <option value="Matching">4. Matching</option>
+                <option value="Drag and drop">5. Drag and drop</option>
+                <option value="Complete the word">6. Complete the word</option>
+                <option value="Fill in the blanks">7. Fill in the blanks</option>
+                <option value="Picture identification">8. Picture identification</option>
+                <option value="Reading passage" selected>9. Reading passage</option>
+                <option value="Sentence classification">10. Sentence classification</option>
+                <option value="Word classification">11. Word classification</option>
+                <option value="Sorting">12. Sorting</option>
+                <option value="Word search">13. Word search</option>
+                <option value="Crossword">14. Crossword</option>
+                <option value="Other interactive activity">15. Other interactive activity</option>
+              </optgroup>
+              <optgroup label="📄 Documents & External Links">
+                <option value="PDF Document">PDF Document</option>
+                <option value="Word Document">Word Document</option>
+                <option value="PPT Presentation">PPT Presentation</option>
+                <option value="Image (JPG / PNG)">Image (JPG / PNG)</option>
+                <option value="External Video / Link">External Video / Link</option>
+              </optgroup>
+            </select>
+          </div>
+          <div>
+            <label>Board / Curriculum</label>
+            <select id="lBoard">
+              <option value="ALL">All Boards</option>
+              <option>Telangana State Board</option>
+              <option>Andhra Pradesh State Board</option>
+              <option>CBSE</option>
+              <option>ICSE</option>
+              <option>CISCE</option>
+              <option>IB</option>
+              <option>Cambridge / IGCSE</option>
+              <option>Other</option>
+            </select>
+          </div>
           <div>
             <label>Target Class</label>
             <select id="lClass">
@@ -925,40 +987,244 @@
               <option>Class 7</option><option>Class 8</option><option>Class 9</option><option>Class 10</option>
             </select>
           </div>
+        </div>
+
+        <div class="grid-2">
           <div>
-            <label>Material Type</label>
-            <select id="lType">
-              <option>Reading & Pronunciation</option>
-              <option>PDF Document</option>
-              <option>Word Document</option>
-              <option>PPT Presentation</option>
-              <option>Image (JPG / PNG)</option>
-              <option>Interactive HTML</option>
-              <option>External Video / Link</option>
-            </select>
+            <label>Activity / Lesson Title</label>
+            <input id="lTitle" class="hindi" placeholder="e.g. पाठ 1: हमारे त्योहार / स्वर पहचान" />
+          </div>
+          <div>
+            <label>Student Instructions / Telugu or English Meaning Helper</label>
+            <input id="lMeaning" class="hindi" placeholder="e.g. निर्देश पढ़ें और सही उत्तर चुनें / తెలుగు సూచన" />
           </div>
         </div>
 
-        <label>Hindi Text for Reading & Pronunciation Practice</label>
-        <textarea id="lHindiText" class="hindi" rows="3" placeholder="यहाँ हिंदी वाक्य या शब्द लिखें..."></textarea>
+        <!-- AI HELPER FOR ALL 15 ACTIVITY TYPES -->
+        <div class="ai-box">
+          <div style="font-weight:700; color:#3730a3; margin-bottom:6px;">✨ Auto-Fill Selected Activity Content with AI</div>
+          <div class="grid-2" style="align-items:end;">
+            <div>
+              <label>Topic / Chapter / Grammar Concept</label>
+              <input id="aiLessonTopic" class="hindi" placeholder="e.g. स्वर और व्यंजन, संज्ञा के भेद, हमारे त्योहार..." style="margin-bottom:0;" />
+            </div>
+            <div>
+              <button type="button" id="btnAiLesson" class="btn btn-ai" style="width:100%;" onclick="generateStudyActivityWithAI()">✨ Generate Content for Selected Activity</button>
+            </div>
+          </div>
+        </div>
 
-        <label>Transliteration / Meaning Helper</label>
-        <input id="lMeaning" placeholder="Meaning or pronunciation guide for students" />
+        <!-- DYNAMIC BUILDER PANEL FOR EACH OF THE 15 ACTIVITY TYPES -->
+        <div id="activityBuilderContainer" class="builder-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <strong id="builderHeading" style="color:#166534; font-size:1rem;">9. Reading passage — Activity Setup</strong>
+            <button type="button" class="btn btn-outline" style="padding:5px 10px; font-size:0.8rem;" onclick="loadSampleForCurrentActivity()">📋 Load Sample Data</button>
+          </div>
+          <p id="builderHint" style="font-size:0.83rem; color:#334155; margin-bottom:10px;"></p>
 
-        <label>Google Drive / External File Link</label>
-        <input id="lFileUrl" placeholder="Paste Google Drive share link or web URL" />
+          <!-- 1. Letter tracing -->
+          <div id="ab-trace" class="ab-panel hidden">
+            <div class="grid-2">
+              <div>
+                <label>Letters / Words to Trace (comma-separated)</label>
+                <input id="abTraceLetters" class="hindi" value="अ, आ, इ, ई, उ, ऊ" placeholder="अ, आ, इ, क, ख" />
+              </div>
+              <div>
+                <label>Pronunciation / Word Hint (Optional, comma-separated)</label>
+                <input id="abTraceHints" class="hindi" value="अनार, आम, इमली, ईख, उल्लू, ऊन" placeholder="अनार, आम, इमली..." />
+              </div>
+            </div>
+          </div>
 
-        <label>Custom HTML Code (Optional)</label>
-        <textarea id="lHtml" rows="3" placeholder="<div>Optional interactive HTML content...</div>"></textarea>
+          <!-- 2. Listen and identify -->
+          <div id="ab-listen" class="ab-panel hidden">
+            <label>Items (One per line: <code>Spoken Hindi Word/Sound | Correct Option | Distractor 1, Distractor 2, Distractor 3</code>)</label>
+            <textarea id="abListenRows" class="hindi" rows="4">अनार | अ | आ, इ, उ
+कमल | क | ख, ग, घ
+पाठशाला | पाठशाला | पुस्तकालय, विद्यालय, प्रयोगशाला</textarea>
+          </div>
 
-        <button class="btn btn-primary" onclick="addLesson()">Publish Lesson / Material</button>
+          <!-- 3. MCQ quiz -->
+          <div id="ab-quiz" class="ab-panel hidden">
+            <label>Questions (One per line: <code>Question | Option A | Option B | Option C | Option D | Correct Letter (A/B/C/D)</code>)</label>
+            <textarea id="abQuizRows" class="hindi" rows="5">'कमल' का अर्थ क्या है? | Lotus | Rose | Sunflower | Lily | A
+सूर्य का पर्यायवाची शब्द कौन-सा है? | रवि | शशि | जल | पवन | A
+लड़का का स्त्रीलिंग रूप क्या है? | लड़की | लड़के | लड़कियाँ | लड़कों | A</textarea>
+          </div>
+
+          <!-- 4. Matching -->
+          <div id="ab-matching" class="ab-panel hidden">
+            <label>Matching Pairs (One per line: <code>Left Item (Hindi) | Right Match (Meaning / Partner / Opposite)</code>)</label>
+            <textarea id="abMatchingRows" class="hindi" rows="5">सूर्य | सूरज / रवि
+जल | पानी / नीर
+विद्यालय | पाठशाला
+अध्यापक | शिक्षक / गुरु
+पुस्तक | किताब</textarea>
+          </div>
+
+          <!-- 5. Drag and drop -->
+          <div id="ab-dragdrop" class="ab-panel hidden">
+            <label>Sequences to Order (One per line: <code>Hint / Prompt | Token 1, Token 2, Token 3, Token 4</code>)</label>
+            <textarea id="abDragdropRows" class="hindi" rows="4">वाक्य बनाएं (My name is Ravi) | मेरा, नाम, रवि, है।
+वाक्य बनाएं (We go to school daily) | हम, रोज़, स्कूल, जाते, हैं।
+वर्णमाला क्रम | क, ख, ग, घ, ङ</textarea>
+          </div>
+
+          <!-- 6. Complete the word -->
+          <div id="ab-complete_word" class="ab-panel hidden">
+            <label>Incomplete Words (One per line: <code>Word with _ blank | Missing Letter/Matra | Extra Choices (comma-sep) | English/Telugu Hint</code>)</label>
+            <textarea id="abCompleteWordRows" class="hindi" rows="4">क _ ल | म | प, र, न | Lotus (తామర)
+वि _ लय | द्या | द्य, द, ध | School (పాఠశాల)
+पा _ शाला | ठ | ट, ड, ढ | School
+पु _ तक | स् | स, श, ष | Book (పుస్తకం)</textarea>
+          </div>
+
+          <!-- 7. Fill in the blanks -->
+          <div id="ab-fill_blanks" class="ab-panel hidden">
+            <label>Sentences with <code>___</code> blank (One per line: <code>Sentence with ___ | Correct Word | Distractor 1, Distractor 2, Distractor 3</code>)</label>
+            <textarea id="abFillBlanksRows" class="hindi" rows="4">भारत की राजधानी ___ है। | नई दिल्ली | मुंबई, कोलकाता, चेन्नई
+पेड़ हमें शुद्ध ___ देते हैं। | हवा | धुआँ, आग, पत्थर
+सूर्य ___ दिशा में उगता है। | पूर्व | पश्चिम, उत्तर, दक्षिण</textarea>
+          </div>
+
+          <!-- 8. Picture identification -->
+          <div id="ab-picture_id" class="ab-panel hidden">
+            <label>Picture Items (One per line: <code>Emoji or Image URL | Correct Hindi Word | Distractor 1, Distractor 2, Distractor 3 | Clue</code>)</label>
+            <textarea id="abPictureIdRows" class="hindi" rows="4">🍎 | सेब | केला, आम, अंगूर | एक मीठा लाल फल
+🦚 | मोर | कबूतर, तोता, कोयल | भारत का राष्ट्रीय पक्षी
+🚂 | रेलगाड़ी | हवाई जहाज़, साइकिल, नाव | पटरी पर चलने वाला वाहन
+🌳 | पेड़ | फूल, नदी, पर्वत | हमें छाया और फल देता है</textarea>
+          </div>
+
+          <!-- 9. Reading passage -->
+          <div id="ab-reading_passage" class="ab-panel">
+            <label>Hindi Reading Passage (Devanagari)</label>
+            <textarea id="lHindiText" class="hindi" rows="4" placeholder="यहाँ हिंदी अनुच्छेद या पाठ लिखें...">पेड़ हमारे सच्चे मित्र हैं। वे हमें शुद्ध हवा, मीठे फल, फूल और ठंडी छाया देते हैं। पक्षी पेड़ों की डालियों पर अपने घोंसले बनाते हैं। हमें पेड़ों की रक्षा करनी चाहिए और अधिक पेड़ लगाने चाहिए।</textarea>
+            <label>Comprehension Questions (Optional — One per line: <code>Question | Option A | Option B | Option C | Correct Letter (A/B/C)</code>)</label>
+            <textarea id="abReadingQs" class="hindi" rows="3" placeholder="पेड़ हमारे कैसे मित्र हैं? | सच्चे मित्र | बुरे मित्र | दूर के मित्र | A">पेड़ हमें क्या देते हैं? | शुद्ध हवा और फल | केवल पत्थर | धुआँ | A
+पक्षी कहाँ घोंसले बनाते हैं? | पेड़ों की डालियों पर | पानी के अंदर | सड़क पर | A</textarea>
+          </div>
+
+          <!-- 10. Sentence classification -->
+          <div id="ab-sentence_class" class="ab-panel hidden">
+            <div class="grid-2">
+              <div>
+                <label>Categories (2 to 4 categories, comma-separated)</label>
+                <input id="abSentCats" class="hindi" value="वर्तमान काल, भूतकाल, भविष्यत काल" />
+              </div>
+              <div>
+                <label>Classification Rule Hint</label>
+                <input id="abSentHint" value="प्रत्येक वाक्य का काल पहचानकर सही वर्ग चुनें।" />
+              </div>
+            </div>
+            <label>Sentences to Classify (One per line: <code>Hindi Sentence | Exact Category Name</code>)</label>
+            <textarea id="abSentRows" class="hindi" rows="5">बच्चे मैदान में खेल रहे हैं। | वर्तमान काल
+रमेश ने कल एक सुंदर पत्र लिखा। | भूतकाल
+हम कल हैदराबाद जाएंगे। | भविष्यत काल
+सूरज पूरब से निकलता है। | वर्तमान काल
+दादी ने रात को कहानी सुनाई। | भूतकाल</textarea>
+          </div>
+
+          <!-- 11. Word classification -->
+          <div id="ab-word_class" class="ab-panel hidden">
+            <div class="grid-2">
+              <div>
+                <label>Word Categories (2 to 4 categories, comma-separated)</label>
+                <input id="abWordCats" class="hindi" value="संज्ञा, सर्वनाम, विशेषण, क्रिया" />
+              </div>
+              <div>
+                <label>Classification Rule Hint</label>
+                <input id="abWordHint" value="दिए गए शब्द का सही व्याकरण भेद चुनें।" />
+              </div>
+            </div>
+            <label>Words to Classify (One per line: <code>Hindi Word | Exact Category Name</code>)</label>
+            <textarea id="abWordRows" class="hindi" rows="5">हिमालय | संज्ञा
+वह | सर्वनाम
+सुंदर | विशेषण
+दौड़ना | क्रिया
+पुस्तक | संज्ञा
+तुम | सर्वनाम
+मीठा | विशेषण
+पढ़ना | क्रिया</textarea>
+          </div>
+
+          <!-- 12. Sorting -->
+          <div id="ab-sorting" class="ab-panel hidden">
+            <div class="grid-2">
+              <div>
+                <label>Sorting Criterion / Instruction</label>
+                <input id="abSortPrompt" class="hindi" value="हिंदी संख्याओं को छोटे से बड़े (आरोही) क्रम में लगाएं:" />
+              </div>
+              <div>
+                <label>Items in Correct Sorted Order (Top to Bottom, one per line)</label>
+                <textarea id="abSortRows" class="hindi" rows="5">एक (1)
+दो (2)
+तीन (3)
+चार (4)
+पाँच (5)</textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- 13. Word search -->
+          <div id="ab-word_search" class="ab-panel hidden">
+            <div class="grid-2">
+              <div>
+                <label>Grid Size</label>
+                <select id="abWsSize">
+                  <option value="7">7 × 7 (Easy)</option>
+                  <option value="8" selected>8 × 8 (Standard)</option>
+                  <option value="10">10 × 10 (Challenge)</option>
+                </select>
+              </div>
+              <div>
+                <label>Hidden Hindi Words (Comma-separated, 2–6 aksharas each)</label>
+                <input id="abWsWords" class="hindi" value="कमल, भारत, सूरज, नदी, मित्र, फल" />
+              </div>
+            </div>
+            <label>Word Clues / Meanings (Optional, one per line: <code>Word | Clue</code>)</label>
+            <textarea id="abWsClues" class="hindi" rows="3">कमल | हमारा राष्ट्रीय फूल
+भारत | हमारे देश का नाम
+सूरज | दिन में प्रकाश देने वाला
+नदी | बहता हुआ मीठा जल</textarea>
+          </div>
+
+          <!-- 14. Crossword -->
+          <div id="ab-crossword" class="ab-panel hidden">
+            <p style="font-size:0.82rem; color:#475569; margin-bottom:8px;">
+              Enter 3 to 6 Hindi words (separated into individual aksharas with spaces, e.g., <code>क म ल</code>, <code>म ह ल</code>) and their clues. The crossword auto-intersects matching aksharas!
+            </p>
+            <label>Crossword Entries (One per line: <code>Space-separated Aksharas | Clue</code>)</label>
+            <textarea id="abCwRows" class="hindi" rows="5">क म ल | राष्ट्रीय फूल (3 अक्षर)
+म ह ल | राजा का घर (3 अक्षर)
+न य न | आँख का पर्यायवाची (3 अक्षर)
+ज ल | पानी का पर्यायवाची (2 अक्षर)</textarea>
+          </div>
+
+          <!-- 15. Other interactive activity / Document links -->
+          <div id="ab-other_interactive" class="ab-panel hidden">
+            <label>Upload Interactive HTML File (.html / .htm) (Optional)</label>
+            <input type="file" id="lHtmlFile" accept=".html,.htm,text/html" onchange="handleStudyMaterialHtmlFile(event)" />
+
+            <label>Google Drive / External File Link (Optional)</label>
+            <input id="lFileUrl" placeholder="Paste Google Drive share link or web URL" />
+
+            <label>Custom Interactive HTML / CSS / JS Code</label>
+            <textarea id="lHtml" rows="6" placeholder="<!DOCTYPE html><html>...</html>"></textarea>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline" onclick="previewBuiltStudyActivity()">👁️ Preview Student Activity</button>
+          <button type="button" class="btn btn-primary" onclick="addLesson()">🚀 Publish to Student Study Material</button>
+        </div>
       </div>
 
       <div class="card">
-        <h3 style="margin-bottom:12px;">Published Student Materials</h3>
+        <h3 style="margin-bottom:12px;">Published Student Materials & Interactive Activities</h3>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Class</th><th>Title</th><th>Type</th><th>Action</th></tr></thead>
+            <thead><tr><th>Class</th><th>Board</th><th>Title</th><th>Activity / Material Type</th><th>Action</th></tr></thead>
             <tbody id="ownLessonsBody"></tbody>
           </table>
         </div>
@@ -991,7 +1257,8 @@
           </div>
         </div>
 
-        <div class="grid-2">
+        <div class="grid-3">
+          <div><label>Board / Curriculum</label><select id="qBoard"><option value="ALL">All Boards</option><option>Telangana State Board</option><option>Andhra Pradesh State Board</option><option>CBSE</option><option>ICSE</option><option>CISCE</option><option>IB</option><option>Cambridge / IGCSE</option><option>Other</option></select></div>
           <div><label>Quiz Title</label><input id="qTitle" placeholder="e.g. Hindi Varnamala Test 1" /></div>
           <div>
             <label>Class</label>
@@ -1014,7 +1281,7 @@
         <h3 style="margin-bottom:12px;">Active Quizzes</h3>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Class</th><th>Quiz Title</th><th>Questions</th><th>Action</th></tr></thead>
+            <thead><tr><th>Class</th><th>Board</th><th>Quiz Title</th><th>Questions</th><th>Action</th></tr></thead>
             <tbody id="ownQuizzesBody"></tbody>
           </table>
         </div>
@@ -1117,7 +1384,6 @@
         <label>Telugu Helper / Short Instructions</label>
         <input id="actDescTe" placeholder="e.g. నామవాచక పదాలను గుర్తించే ఆట / తెలుగు అర్థం" />
 
-        <!-- FORMAT A: HTML -->
         <div id="actFormatHtmlBox">
           <label>Upload HTML File (.html / .htm)</label>
           <input type="file" id="actHtmlFile" accept=".html,.htm,text/html" onchange="handleActivityHtmlFile(event)" />
@@ -1126,19 +1392,16 @@
           <textarea id="actHtmlCode" rows="6" placeholder="<!DOCTYPE html><html>...</html>"></textarea>
         </div>
 
-        <!-- FORMAT B: FILE / DRIVE / LINK -->
         <div id="actFormatFileBox" class="hidden">
           <label>Google Drive Share Link / PDF / Image / Video URL</label>
           <input id="actFileUrl" placeholder="https://drive.google.com/file/d/.../view" />
         </div>
 
-        <!-- FORMAT C: READING & PRONUNCIATION -->
         <div id="actFormatReadingBox" class="hidden">
           <label>Hindi Reading Text (Devanagari)</label>
           <textarea id="actHindiText" class="hindi" rows="3" placeholder="यहाँ हिंदी वाक्य या अनुच्छेद लिखें..."></textarea>
         </div>
 
-        <!-- FORMAT D: PRACTICE QUESTION (MCQ) -->
         <div id="actFormatQuestionBox" class="hidden">
           <label>Hindi Question Prompt</label>
           <input id="actMcqPrompt" class="hindi" placeholder="e.g. 'विद्यालय' का सही संधि-विच्छेद चुनें।" />
@@ -1236,13 +1499,8 @@
   let customDuoUnitsCache = [];
   let customPschoolCatsCache = [];
 
-  function getAllDuoUnits() {
-    return [...DEFAULT_DUO_UNITS, ...customDuoUnitsCache];
-  }
-
-  function getAllPschoolCategories() {
-    return [...DEFAULT_PSCHOOL_CATEGORIES, ...customPschoolCatsCache];
-  }
+  function getAllDuoUnits() { return [...DEFAULT_DUO_UNITS, ...customDuoUnitsCache]; }
+  function getAllPschoolCategories() { return [...DEFAULT_PSCHOOL_CATEGORIES, ...customPschoolCatsCache]; }
 
   const BUILTIN_READING_LESSONS = [
     {
@@ -1266,27 +1524,20 @@
   ];
 
   const PRACTICE_BANK = [
-    // वर्ण (Letters & Matras)
     { id: 'p6', unitId: 'u2', cat: 'वर्ण', type: 'mcq', prompt: 'इनमें से स्वर अक्षर कौन-सा है?', te: 'వీటిలో అచ్చు (स्वर) అక్షరం ఏది?', options: ['अ', 'क', 'म', 'र'], answer: 'अ', speak: 'अ' },
     { id: 'p7', unitId: 'u2', cat: 'वर्ण', type: 'mcq', prompt: 'क + ष के मेल से कौन-सा संयुक्ताक्षर बनता है?', te: 'क + ष కలయికతో ఏర్పడే సంయుక్తాక్షరం ఏది?', options: ['क्ष', 'त्र', 'ज्ञ', 'श्र'], answer: 'क्ष', speak: 'क्ष, कक्षा' },
     { id: 'p43', unitId: 'u2', cat: 'वर्ण', type: 'mcq', prompt: 'क + ि (इ की मात्रा) जोड़ने पर क्या बनता है?', te: 'क కు గుడి (ि) కలిపితే ఏ అక్షరం వస్తుంది?', options: ['कि', 'की', 'कु', 'के'], answer: 'कि', speak: 'कि, किताब' },
     { id: 'p44', unitId: 'u2', cat: 'वर्ण', type: 'mcq', prompt: 'त + र के मेल से बनने वाला संयुक्ताक्षर चुनें।', te: 'त + र కలయికతో ఏర్పడే సంయుక్తాక్షరం ఏది?', options: ['त्र', 'क्ष', 'ज्ञ', 'द्य'], answer: 'त्र', speak: 'त्र, पत्र' },
     { id: 'p45', unitId: 'u2', cat: 'वर्ण', type: 'mcq', prompt: 'म + ू (ऊ की मात्रा) से सही अक्षर चुनें।', te: 'म కు కొమ్ము దీర్ఘం (ू) కలిపితే ఏమి వస్తుంది?', options: ['मू', 'मु', 'मे', 'मो'], answer: 'मू', speak: 'मू, मूली' },
-
-    // ध्वनि (Listening & Sounds)
     { id: 'p8', unitId: 'u2', cat: 'ध्वनि', type: 'mcq', autoSpeak: true, prompt: '🔊 आवाज़ सुनें और सही अक्षर चुनें।', te: 'ఆడియో విని సరైన అక్షరాన్ని ఎంచుకోండి.', options: ['क', 'ख', 'ग', 'घ'], answer: 'क', speak: 'क' },
     { id: 'p9', unitId: 'u2', cat: 'ध्वनि', type: 'mcq', autoSpeak: true, prompt: '🔊 आवाज़ सुनें और सही शब्द चुनें।', te: 'ఆడియో విని సరైన పదాన్ని ఎంచుకోండి.', options: ['पाठशाला', 'पुस्तकालय', 'प्रयोगशाला', 'विद्यालय'], answer: 'पाठशाला', speak: 'पाठशाला' },
     { id: 'p46', unitId: 'u2', cat: 'ध्वनि', type: 'mcq', autoSpeak: true, prompt: '🔊 आवाज़ सुनें और सही शब्द पहचानें।', te: 'ఆడియో విని సరైన హిందీ పదాన్ని గుర్తించండి.', options: ['पर्यावरण', 'परिवार', 'परिश्रम', 'परिणाम'], answer: 'पर्यावरण', speak: 'पर्यावरण' },
     { id: 'p47', unitId: 'u2', cat: 'ध्वनि', type: 'mcq', autoSpeak: true, prompt: '🔊 ध्यान से सुनें — कौन-सा शब्द बोला गया?', te: 'జాగ్రత్తగా విని సరైన పదాన్ని ఎంచుకోండి.', options: ['स्वतंत्रता', 'समानता', 'सफलता', 'सुंदरता'], answer: 'स्वतंत्रता', speak: 'स्वतंत्रता' },
-
-    // चित्र (Picture & Object Words)
     { id: 'p10', unitId: 'u2', cat: 'चित्र', type: 'mcq', visual: '🍎', prompt: 'इस चित्र के लिए सही हिंदी शब्द चुनें।', te: 'ఈ చిత్రానికి సరైన హిందీ పదాన్ని ఎంచుకోండి.', options: ['सेब (Apple)', 'केला (Banana)', 'आम (Mango)', 'अंगूर (Grapes)'], answer: 'सेब (Apple)', speak: 'सेब' },
     { id: 'p11', unitId: 'u2', cat: 'चित्र', type: 'mcq', visual: '🌳', prompt: 'इस चित्र के लिए सही हिंदी शब्द चुनें।', te: 'ఈ చిత్రానికి సరైన హిందీ పదాన్ని ఎంచుకోండి.', options: ['पेड़ / वृक्ष', 'फूल / पुष्प', 'नदी / सरिता', 'पर्वत / पहाड़'], answer: 'पेड़ / वृक्ष', speak: 'पेड़, वृक्ष' },
     { id: 'p48', unitId: 'u2', cat: 'चित्र', type: 'mcq', visual: '📚', prompt: 'इस चित्र के लिए सही हिंदी शब्द चुनें।', te: 'ఈ చిత్రానికి సరైన హిందీ పదాన్ని ఎంచుకోండి.', options: ['पुस्तकें / किताबें', 'कलम / लेखनी', 'बस्ता / थैला', 'मेज़ / कुर्सी'], answer: 'पुस्तकें / किताबें', speak: 'पुस्तकें, किताबें' },
     { id: 'p49', unitId: 'u2', cat: 'चित्र', type: 'mcq', visual: '🦚', prompt: 'भारत के राष्ट्रीय पक्षी का सही हिंदी नाम चुनें।', te: 'భారతదేశ జాతీయ పక్షి పేరును హిందీలో ఎంచుకోండి.', options: ['मोर / मयूर', 'कबूतर', 'तोता', 'कोयल'], answer: 'मोर / मयूर', speak: 'मोर, मयूर' },
     { id: 'p50', unitId: 'u2', cat: 'चित्र', type: 'mcq', visual: '🚂', prompt: 'इस वाहन का सही हिंदी नाम चुनें।', te: 'ఈ వాహనం యొక్క సరైన హిందీ పేరు ఎంచుకోండి.', options: ['रेलगाड़ी', 'हवाई जहाज़', 'साइकिल', 'नाव'], answer: 'रेलगाड़ी', speak: 'रेलगाड़ी' },
-
-    // शब्द (Vocabulary, Synonyms, Antonyms & Idioms)
     { id: 'p2', unitId: 'u1', cat: 'शब्द', type: 'mcq', prompt: 'धन्यवाद का सही तेलुगु अर्थ क्या है?', te: 'धन्यवाद పదానికి సరైన తెలుగు అర్థం ఏమిటి?', options: ['ధన్యవాదాలు', 'నమస్కారం', 'క్షమించండి', 'స్వాగతం'], answer: 'ధన్యవాదాలు', speak: 'धन्यवाद' },
     { id: 'p5', unitId: 'u1', cat: 'शब्द', type: 'mcq', prompt: 'अध्यापक का सही तेलुगु अर्थ चुनें।', te: 'अध्यापक పదానికి సరైన తెలుగు అర్థం ఏమిటి?', options: ['ఉపాధ్యాయుడు', 'విద్యార్థి', 'మిత్రుడు', 'ప్రధానోపాధ్యాయుడు'], answer: 'ఉపాధ్యాయుడు', speak: 'अध्यापक' },
     { id: 'p33', unitId: 'u7', cat: 'शब्द', type: 'mcq', prompt: 'सूर्य का पर्यायवाची शब्द कौन-सा है?', te: 'सूर्य పదానికి పర్యాయపదం ఏది?', options: ['रवि', 'शशि', 'जल', 'पवन'], answer: 'रवि', speak: 'सूर्य, रवि' },
@@ -1295,8 +1546,6 @@
     { id: 'p36', unitId: 'u7', cat: 'शब्द', type: 'mcq', prompt: 'अंधकार का विलोम शब्द चुनें।', te: 'अंधकार పదానికి వ్యతిరేక పదం ఎంచుకోండి.', options: ['प्रकाश', 'रात्रि', 'छाया', 'संध्या'], answer: 'प्रकाश', speak: 'अंधकार, प्रकाश' },
     { id: 'p37', unitId: 'u7', cat: 'शब्द', type: 'mcq', prompt: 'आँखों का तारा मुहावरे का सही अर्थ क्या है?', te: 'आँखों का तारा జాతీయానికి సరైన అర్థం ఏమిటి?', options: ['बहुत प्यारा होना', 'बहुत गुस्सा होना', 'तेज़ दौड़ना', 'सो जाना'], answer: 'बहुत प्यारा होना', speak: 'आँखों का तारा' },
     { id: 'p38', unitId: 'u7', cat: 'शब्द', type: 'mcq', prompt: 'नौ दो ग्यारह होना मुहावरे का अर्थ चुनें।', te: 'नौ दो ग्यारह होना జాతీయానికి అర్థం ఎంచుకోండి.', options: ['भाग जाना', 'गिनती करना', 'वापस आना', 'चुप रहना'], answer: 'भाग जाना', speak: 'नौ दो ग्यारह होना' },
-
-    // वाक्य (Sentence Building Tiles & Textbook Sentences)
     { id: 'p1', unitId: 'u1', cat: 'वाक्य', type: 'mcq', prompt: 'सुबह मिलने पर सही हिंदी अभिवादन चुनें।', te: 'ఉదయం కలిసినప్పుడు సరైన హిందీ పలకరింపును ఎంచుకోండి.', options: ['सुप्रभात / नमस्ते', 'शुभ रात्रि', 'अलविदा', 'क्षमा करें'], answer: 'सुप्रभात / नमस्ते', speak: 'सुप्रभात, आप कैसे हैं?' },
     { id: 'p3', unitId: 'u1', cat: 'वाक्य', type: 'tiles', prompt: 'शब्द जोड़कर सही वाक्य बनाएं (నా పేరు రవి):', te: 'కింది పదాలను సరైన క్రమంలో నొక్కి వాక్యం తయారు చేయండి.', tiles: ['रवि', 'नाम', 'है।', 'मेरा'], answer: 'मेरा नाम रवि है।', speak: 'मेरा नाम रवि है।' },
     { id: 'p4', unitId: 'u1', cat: 'वाक्य', type: 'tiles', prompt: 'शब्द जोड़कर सही वाक्य बनाएं (నేను తెలంగాణలో నివసిస్తున్నాను):', te: 'కింది పదాలను సరైన క్రమంలో నొక్కి వాక్యం తయారు చేయండి.', tiles: ['में', 'हूँ।', 'मैं', 'रहता', 'तेलंगाना'], answer: 'मैं तेलंगाना में रहता हूँ।', speak: 'मैं तेलंगाना में रहता हूँ।' },
@@ -1306,8 +1555,6 @@
     { id: 'p40', unitId: 'u8', cat: 'वाक्य', type: 'mcq', prompt: '(ईदगाह) हामिद ने मेले से अपनी दादी अमीना के लिए क्या खरीदा?', te: 'హామిద్ జాతరలో తన నానమ్మ అమీనా కోసం ఏమి కొన్నాడు?', options: ['चिमटा', 'खिलौना', 'मिठाई', 'कपड़े'], answer: 'चिमटा', speak: 'हामिद ने अपनी दादी के लिए चिमटा खरीदा।' },
     { id: 'p41', unitId: 'u8', cat: 'वाक्य', type: 'mcq', prompt: '(बरसते बादल) कविता के कवि कौन हैं?', te: 'बरसते बादल కవితను రచించిన కవి ఎవరు?', options: ['सुमित्रानंदन पंत', 'प्रेमचंद', 'कबीरदास', 'तुलसीदास'], answer: 'सुमित्रानंदन पंत', speak: 'सुमित्रानंदन पंत' },
     { id: 'p42', unitId: 'u8', cat: 'वाक्य', type: 'mcq', prompt: '(रमज़ान) तीस दिनों के रोज़ों के बाद कौन-सा त्योहार मनाया जाता है?', te: 'ముప్పై రోజుల ఉపవాసాల తర్వాత ఏ పండుగ జరుపుకుంటారు?', options: ['ईद-उल-फ़ित्र', 'होली', 'संक्रांति', 'दीपावली'], answer: 'ईद-उल-फ़ित्र', speak: 'तीस दिनों के रोज़ों के बाद ईद-उल-फ़ित्र मनाया जाता है।' },
-
-    // व्याकरण (Grammar Drills)
     { id: 'p12', unitId: 'u3', cat: 'व्याकरण', type: 'mcq', prompt: 'लड़का का स्त्रीलिंग रूप क्या है?', te: 'लड़का యొక్క స్త్రీలింగ రూపం ఏమిటి?', options: ['लड़की', 'लड़के', 'लड़कियाँ', 'लड़कों'], answer: 'लड़की', speak: 'लड़की' },
     { id: 'p13', unitId: 'u3', cat: 'व्याकरण', type: 'mcq', prompt: 'अध्यापक का स्त्रीलिंग रूप चुनें।', te: 'अध्यापक యొక్క స్త్రీలింగ రూపం ఎంచుకోండి.', options: ['अध्यापिका', 'अध्यापकी', 'अध्यापकें', 'अध्यापकानी'], answer: 'अध्यापिका', speak: 'अध्यापिका' },
     { id: 'p14', unitId: 'u3', cat: 'व्याकरण', type: 'mcq', prompt: 'कवि का स्त्रीलिंग रूप क्या है?', te: 'कवि యొక్క స్త్రీలింగ రూపం ఏమిటి?', options: ['कवयित्री', 'कवियत्री', 'कविता', 'काव्य'], answer: 'कवयित्री', speak: 'कवयित्री' },
@@ -1329,22 +1576,1032 @@
     { id: 'p32', unitId: 'u6', cat: 'व्याकरण', type: 'mcq', prompt: 'भारतीय शब्द में कौन-सा प्रत्यय लगा है?', te: 'भारतीय పదంలో ఏ ప్రత్యయం ఉంది?', options: ['ईय', 'य', 'भारत', 'तीय'], answer: 'ईय', speak: 'भारतीय' }
   ];
 
-  function getTodayDateStr() {
-    return new Date().toISOString().slice(0, 10);
+  // ================= 15 INTERACTIVE ACTIVITY ENGINE FOR STUDENT STUDY MATERIAL =================
+  const ACTIVITY_15_META = {
+    'Letter tracing': {
+      key: 'trace',
+      panel: 'ab-trace',
+      heading: '1. Letter tracing — Devanagari Stroke Practice',
+      hint: 'Students listen to the Hindi letter pronunciation and trace over the large letter outline using finger or mouse, with color & clear controls.'
+    },
+    'Listen and identify': {
+      key: 'listen',
+      panel: 'ab-listen',
+      heading: '2. Listen and identify — Audio Recognition',
+      hint: 'Students tap Listen (Normal or Slow speed) and choose the matching Devanagari letter or word.'
+    },
+    'MCQ quiz': {
+      key: 'quiz',
+      panel: 'ab-quiz',
+      heading: '3. MCQ quiz — Interactive Multiple-Choice',
+      hint: 'Students answer multi-question Hindi MCQs with audio support, instant feedback, and final score.'
+    },
+    'Matching': {
+      key: 'matching',
+      panel: 'ab-matching',
+      heading: '4. Matching — Pair Match Activity',
+      hint: 'Students tap a left Hindi item and its matching right meaning/partner to pair all items.'
+    },
+    'Drag and drop': {
+      key: 'dragdrop',
+      panel: 'ab-dragdrop',
+      heading: '5. Drag and drop — Interactive Tile Sequencing',
+      hint: 'Students drag-and-drop OR tap word/letter tiles to arrange them in the exact sequence.'
+    },
+    'Complete the word': {
+      key: 'complete_word',
+      panel: 'ab-complete_word',
+      heading: '6. Complete the word — Missing Akshara / Matra',
+      hint: 'Students see an incomplete Hindi word (with _) and tap the missing letter or matra button to complete it.'
+    },
+    'Fill in the blanks': {
+      key: 'fill_blanks',
+      panel: 'ab-fill_blanks',
+      heading: '7. Fill in the blanks — Sentence Completion',
+      hint: 'Students read each Hindi sentence with a blank (___) and tap the right word to complete it.'
+    },
+    'Picture identification': {
+      key: 'picture_id',
+      panel: 'ab-picture_id',
+      heading: '8. Picture identification — Visual Vocabulary',
+      hint: 'Students view an emoji or image URL, listen to hints, and identify the correct Hindi word.'
+    },
+    'Reading passage': {
+      key: 'reading_passage',
+      panel: 'ab-reading_passage',
+      heading: '9. Reading passage — Interactive Passage, Audio & Comprehension',
+      hint: 'Students tap any word to hear pronunciation, listen to the full passage, test their voice pronunciation, and answer comprehension questions.'
+    },
+    'Sentence classification': {
+      key: 'sentence_class',
+      panel: 'ab-sentence_class',
+      heading: '10. Sentence classification — Categorize Hindi Sentences',
+      hint: 'Students read each Hindi sentence and classify it into the right grammar or meaning category.'
+    },
+    'Word classification': {
+      key: 'word_class',
+      panel: 'ab-word_class',
+      heading: '11. Word classification — Sort Words by Grammar / Type',
+      hint: 'Students tap the correct category (e.g. संज्ञा, सर्वनाम, विशेषण, क्रिया) for each Hindi word.'
+    },
+    'Sorting': {
+      key: 'sorting',
+      panel: 'ab-sorting',
+      heading: '12. Sorting — Order Items Step-by-Step',
+      hint: 'Students arrange shuffled Hindi numbers, letters, or events into the correct top-to-bottom order.'
+    },
+    'Word search': {
+      key: 'word_search',
+      panel: 'ab-word_search',
+      heading: '13. Word search — Interactive Akshara Grid Puzzle',
+      hint: 'Students tap cells in the Devanagari grid to find all hidden Hindi words from the clue list.'
+    },
+    'Crossword': {
+      key: 'crossword',
+      panel: 'ab-crossword',
+      heading: '14. Crossword — Hindi Akshara Crossword Puzzle',
+      hint: 'Students solve Across & Down clues using an interactive Devanagari akshara keyboard and verify answers.'
+    },
+    'Other interactive activity': {
+      key: 'other_interactive',
+      panel: 'ab-other_interactive',
+      heading: '15. Other interactive activity — Custom HTML / Drive / Link',
+      hint: 'Upload your own interactive HTML file, paste custom HTML/CSS/JS code, or link an external interactive resource.'
+    }
+  };
+
+  function onStudyMaterialTypeChange() {
+    const type = document.getElementById('lType').value;
+    const meta = ACTIVITY_15_META[type];
+    document.querySelectorAll('.ab-panel').forEach(el => el.classList.add('hidden'));
+
+    if (meta) {
+      document.getElementById('builderHeading').textContent = meta.heading;
+      document.getElementById('builderHint').textContent = meta.hint;
+      document.getElementById(meta.panel).classList.remove('hidden');
+    } else {
+      document.getElementById('builderHeading').textContent = `${type} — Document / Link Setup`;
+      document.getElementById('builderHint').textContent = 'Paste a Google Drive share link, PDF/PPT/Image URL, or optional HTML embed code.';
+      document.getElementById('ab-other_interactive').classList.remove('hidden');
+    }
   }
 
-  function getStuProgressKey() {
-    return 'lhws_stu_prog_' + (currentUser ? currentUser.student_uid : 'guest');
+  function handleStudyMaterialHtmlFile(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      document.getElementById('lHtml').value = e.target.result;
+      if (!document.getElementById('lTitle').value.trim()) {
+        document.getElementById('lTitle').value = file.name.replace(/\.(html?|txt)$/i, '').replace(/[_-]+/g, ' ');
+      }
+      showToast('HTML file loaded into Student Study Material!');
+    };
+    reader.readAsText(file);
   }
+
+  function loadSampleForCurrentActivity() {
+    const type = document.getElementById('lType').value;
+    const samples = {
+      'Letter tracing': () => {
+        document.getElementById('lTitle').value = 'स्वर अक्षर लेखन अभ्यास (अ - ऊ)';
+        document.getElementById('abTraceLetters').value = 'अ, आ, इ, ई, उ, ऊ';
+        document.getElementById('abTraceHints').value = 'अनार, आम, इमली, ईख, उल्लू, ऊन';
+      },
+      'Listen and identify': () => {
+        document.getElementById('lTitle').value = 'सुनो और सही शब्द पहचानो';
+        document.getElementById('abListenRows').value = 'अनार | अ | आ, इ, उ\nकमल | क | ख, ग, घ\nपाठशाला | पाठशाला | पुस्तकालय, विद्यालय, प्रयोगशाला';
+      },
+      'MCQ quiz': () => {
+        document.getElementById('lTitle').value = 'हिंदी व्याकरण बहुविकल्पीय प्रश्नोत्तरी';
+        document.getElementById('abQuizRows').value = "'कमल' का अर्थ क्या है? | Lotus | Rose | Sunflower | Lily | A\nसूर्य का पर्यायवाची शब्द कौन-सा है? | रवि | शशि | जल | पवन | A\nलड़का का स्त्रीलिंग रूप क्या है? | लड़की | लड़के | लड़कियाँ | लड़कों | A";
+      },
+      'Matching': () => {
+        document.getElementById('lTitle').value = 'सही जोड़ी मिलाओ (पर्यायवाची शब्द)';
+        document.getElementById('abMatchingRows').value = 'सूर्य | सूरज / रवि\nजल | पानी / नीर\nविद्यालय | पाठशाला\nअध्यापक | शिक्षक / गुरु\nपुस्तक | किताब';
+      },
+      'Drag and drop': () => {
+        document.getElementById('lTitle').value = 'वाक्य निर्माण (शब्दों को सही क्रम में रखें)';
+        document.getElementById('abDragdropRows').value = 'वाक्य बनाएं (My name is Ravi) | मेरा, नाम, रवि, है।\nवाक्य बनाएं (We go to school daily) | हम, रोज़, स्कूल, जाते, हैं।\nवर्णमाला क्रम | क, ख, ग, घ, ङ';
+      },
+      'Complete the word': () => {
+        document.getElementById('lTitle').value = 'सही अक्षर चुनकर शब्द पूरा करें';
+        document.getElementById('abCompleteWordRows').value = 'क _ ल | म | प, र, न | Lotus (తామర)\nवि _ लय | द्या | द्य, द, ध | School (పాఠశాల)\nपा _ शाला | ठ | ट, ड, ढ | School\nपु _ तक | स् | स, श, ष | Book (పుస్తకం)';
+      },
+      'Fill in the blanks': () => {
+        document.getElementById('lTitle').value = 'रिक्त स्थान भरिए (Fill in the Blanks)';
+        document.getElementById('abFillBlanksRows').value = 'भारत की राजधानी ___ है। | नई दिल्ली | मुंबई, कोलकाता, चेन्नई\nपेड़ हमें शुद्ध ___ देते हैं। | हवा | धुआँ, आग, पत्थर\nसूर्य ___ दिशा में उगता है। | पूर्व | पश्चिम, उत्तर, दक्षिण';
+      },
+      'Picture identification': () => {
+        document.getElementById('lTitle').value = 'चित्र देखकर हिंदी नाम पहचानें';
+        document.getElementById('abPictureIdRows').value = '🍎 | सेब | केला, आम, अंगूर | एक मीठा लाल फल\n🦚 | मोर | कबूतर, तोता, कोयल | भारत का राष्ट्रीय पक्षी\n🚂 | रेलगाड़ी | हवाई जहाज़, साइकिल, नाव | पटरी पर चलने वाला वाहन\n🌳 | पेड़ | फूल, नदी, पर्वत | हमें छाया और फल देता है';
+      },
+      'Reading passage': () => {
+        document.getElementById('lTitle').value = 'पाठ पठन: पेड़ हमारे सच्चे मित्र';
+        document.getElementById('lHindiText').value = 'पेड़ हमारे सच्चे मित्र हैं। वे हमें शुद्ध हवा, मीठे फल, फूल और ठंडी छाया देते हैं। पक्षी पेड़ों की डालियों पर अपने घोंसले बनाते हैं। हमें पेड़ों की रक्षा करनी चाहिए और अधिक पेड़ लगाने चाहिए।';
+        document.getElementById('abReadingQs').value = 'पेड़ हमें क्या देते हैं? | शुद्ध हवा और फल | केवल पत्थर | धुआँ | A\nपक्षी कहाँ घोंसले बनाते हैं? | पेड़ों की डालियों पर | पानी के अंदर | सड़क पर | A';
+      },
+      'Sentence classification': () => {
+        document.getElementById('lTitle').value = 'काल के अनुसार वाक्य वर्गीकरण';
+        document.getElementById('abSentCats').value = 'वर्तमान काल, भूतकाल, भविष्यत काल';
+        document.getElementById('abSentRows').value = 'बच्चे मैदान में खेल रहे हैं। | वर्तमान काल\nरमेश ने कल एक सुंदर पत्र लिखा। | भूतकाल\nहम कल हैदराबाद जाएंगे। | भविष्यत काल\nसूरज पूरब से निकलता है। | वर्तमान काल';
+      },
+      'Word classification': () => {
+        document.getElementById('lTitle').value = 'शब्द भेद वर्गीकरण (संज्ञा, सर्वनाम, विशेषण, क्रिया)';
+        document.getElementById('abWordCats').value = 'संज्ञा, सर्वनाम, विशेषण, क्रिया';
+        document.getElementById('abWordRows').value = 'हिमालय | संज्ञा\nवह | सर्वनाम\nसुंदर | विशेषण\nदौड़ना | क्रिया\nपुस्तक | संज्ञा\nतुम | सर्वनाम';
+      },
+      'Sorting': () => {
+        document.getElementById('lTitle').value = 'हिंदी गिनती क्रमबद्ध करें (1 से 5)';
+        document.getElementById('abSortPrompt').value = 'हिंदी संख्याओं को छोटे से बड़े (आरोही) क्रम में लगाएं:';
+        document.getElementById('abSortRows').value = 'एक (1)\nदो (2)\nतीन (3)\nचार (4)\nपाँच (5)';
+      },
+      'Word search': () => {
+        document.getElementById('lTitle').value = 'हिंदी शब्द खोज पहेली (Word Search)';
+        document.getElementById('abWsSize').value = '8';
+        document.getElementById('abWsWords').value = 'कमल, भारत, सूरज, नदी, मित्र, फल';
+      },
+      'Crossword': () => {
+        document.getElementById('lTitle').value = 'हिंदी वर्ग पहेली (Crossword)';
+        document.getElementById('abCwRows').value = 'क म ल | राष्ट्रीय फूल (3 अक्षर)\nम ह ल | राजा का घर (3 अक्षर)\nन य न | आँख का पर्यायवाची (3 अक्षर)\nज ल | पानी का पर्यायवाची (2 अक्षर)';
+      },
+      'Other interactive activity': () => {
+        document.getElementById('lTitle').value = 'कस्टम संवादात्मक गतिविधि';
+        document.getElementById('lHtml').value = '<!DOCTYPE html><html lang="hi"><meta charset="utf-8"><body style="font-family:sans-serif;padding:20px;text-align:center;"><h2>नमस्ते!</h2><p>यह एक कस्टम संवादात्मक गतिविधि है।</p></body></html>';
+      }
+    };
+    if (samples[type]) samples[type]();
+    showToast('Sample data loaded for ' + type);
+  }
+
+  function wrapInteractiveActivityShell(title, subtitle, innerHtml, scriptBody) {
+    return `<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>${esc(title)}</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Poppins','Noto Sans Devanagari',sans-serif;background:linear-gradient(135deg,#f0fdf4,#eff6ff);color:#1e293b;padding:14px;line-height:1.5}
+  .wrap{max-width:780px;margin:0 auto;background:#fff;border-radius:16px;padding:18px;box-shadow:0 8px 24px rgba(15,23,42,.08);border:1px solid #e2e8f0}
+  .hi{font-family:'Noto Sans Devanagari',sans-serif}
+  h2{font-size:1.25rem;color:#15803d;margin-bottom:4px}
+  .sub{font-size:0.86rem;color:#475569;margin-bottom:14px}
+  .btn{padding:10px 14px;border:none;border-radius:10px;font-weight:600;font-size:0.9rem;cursor:pointer;display:inline-flex;align-items:center;gap:6px;margin:4px;font-family:inherit;transition:.15s}
+  .btn-green{background:#16a34a;color:#fff}
+  .btn-blue{background:#2563eb;color:#fff}
+  .btn-amber{background:#f59e0b;color:#fff}
+  .btn-outline{background:#f8fafc;border:1.5px solid #cbd5e1;color:#1e293b}
+  .btn-outline:hover{border-color:#2563eb;background:#eff6ff}
+  .opt{display:block;width:100%;text-align:left;padding:12px 14px;margin:7px 0;border:2px solid #e2e8f0;border-radius:12px;background:#fff;font-size:1rem;cursor:pointer;font-family:'Noto Sans Devanagari','Poppins',sans-serif}
+  .opt:hover{border-color:#2563eb;background:#eff6ff}
+  .opt.sel{border-color:#2563eb;background:#dbeafe;font-weight:700}
+  .opt.ok{border-color:#16a34a;background:#dcfce7;color:#166534;font-weight:700}
+  .opt.bad{border-color:#dc2626;background:#fee2e2;color:#991b1b}
+  .chip{padding:9px 14px;margin:4px;border:1.5px solid #93c5fd;border-radius:10px;background:#eff6ff;font-size:1.05rem;font-weight:600;cursor:pointer;font-family:'Noto Sans Devanagari','Poppins',sans-serif}
+  .chip:disabled{opacity:.4;cursor:default}
+  .card-box{background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:14px;margin:10px 0}
+  .fb{margin-top:12px;padding:12px 14px;border-radius:10px;font-weight:600;font-size:0.94rem}
+  .fb.ok{background:#dcfce7;color:#166534;border:1px solid #86efac}
+  .fb.err{background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
+  .badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:0.78rem;font-weight:600;background:#dcfce7;color:#166534}
+  canvas{border:2px dashed #16a34a;border-radius:14px;background:#fff;touch-action:none;max-width:100%;display:block;margin:10px auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h2>${esc(title)}</h2>
+  ${subtitle ? `<p class="sub hi">${esc(subtitle)}</p>` : ''}
+  <div id="app">${innerHtml}</div>
+  <div id="fb" class="fb" style="display:none"></div>
+</div>
+<script>
+function sayHi(txt, rate){
+  if(!txt || !('speechSynthesis' in window)) return;
+  try{
+    window.speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(String(txt));
+    u.lang = 'hi-IN';
+    u.rate = rate || 0.9;
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+function showFb(msg, ok){
+  var el = document.getElementById('fb');
+  el.style.display = 'block';
+  el.className = 'fb ' + (ok ? 'ok' : 'err');
+  el.innerHTML = msg;
+}
+function hideFb(){ document.getElementById('fb').style.display = 'none'; }
+${scriptBody}
+<\/script>
+</body>
+</html>`;
+  }
+
+  function buildHtmlForSelectedStudyActivity() {
+    const type = document.getElementById('lType').value;
+    const title = document.getElementById('lTitle').value.trim() || type;
+    const meaning = document.getElementById('lMeaning').value.trim();
+
+    if (!ACTIVITY_15_META[type] || type === 'Other interactive activity') {
+      return document.getElementById('lHtml').value.trim();
+    }
+
+    // 1. Letter tracing
+    if (type === 'Letter tracing') {
+      const letters = document.getElementById('abTraceLetters').value.split(',').map(s => s.trim()).filter(Boolean);
+      const hints = document.getElementById('abTraceHints').value.split(',').map(s => s.trim());
+      if (!letters.length) return '';
+      const script = `
+        var letters = ${JSON.stringify(letters)};
+        var hints = ${JSON.stringify(hints)};
+        var idx = 0, strokeColor = '#16a34a', drawing = false;
+        function render(){
+          hideFb();
+          var L = letters[idx], H = hints[idx] || '';
+          document.getElementById('app').innerHTML =
+            '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">' +
+              '<span class="badge">अक्षर ' + (idx+1) + ' / ' + letters.length + '</span>' +
+              '<div>' +
+                '<button class="btn btn-green" onclick="sayHi(\\'' + L + (H ? ' से ' + H : '') + '\\',0.85)">🔊 सुनें (' + L + ')</button>' +
+                '<button class="btn btn-outline" onclick="clearPad()">🧹 साफ़ करें</button>' +
+              '</div>' +
+            '</div>' +
+            (H ? '<div style="text-align:center;font-weight:600;color:#2563eb;margin-bottom:6px;" class="hi">' + L + ' से ' + H + '</div>' : '') +
+            '<div style="text-align:center;margin-bottom:6px;">' +
+              '<button class="btn btn-outline" style="padding:5px 10px;" onclick="strokeColor=\\'#16a34a\\'">🟢 हरा</button>' +
+              '<button class="btn btn-outline" style="padding:5px 10px;" onclick="strokeColor=\\'#2563eb\\'">🔵 नीला</button>' +
+              '<button class="btn btn-outline" style="padding:5px 10px;" onclick="strokeColor=\\'#dc2626\\'">🔴 लाल</button>' +
+            '</div>' +
+            '<canvas id="pad" width="440" height="260"></canvas>' +
+            '<div style="display:flex;justify-content:space-between;margin-top:10px;">' +
+              '<button class="btn btn-outline" ' + (idx===0?'disabled':'') + ' onclick="idx--;render()">◀ पिछला</button>' +
+              '<button class="btn btn-blue" onclick="doneLetter()">✅ पूरा हुआ / अगला ▶</button>' +
+            '</div>';
+          drawGuide();
+          bindPad();
+        }
+        function drawGuide(){
+          var c = document.getElementById('pad'), g = c.getContext('2d');
+          g.clearRect(0,0,c.width,c.height);
+          g.save();
+          g.strokeStyle = '#e2e8f0'; g.lineWidth = 2; g.setLineDash([6,6]);
+          g.beginPath(); g.moveTo(20, c.height/2); g.lineTo(c.width-20, c.height/2); g.stroke();
+          g.restore();
+          g.save();
+          g.font = 'bold 175px "Noto Sans Devanagari", sans-serif';
+          g.textAlign = 'center'; g.textBaseline = 'middle';
+          g.fillStyle = '#e2e8f0';
+          g.fillText(letters[idx], c.width/2, c.height/2 + 8);
+          g.strokeStyle = '#94a3b8'; g.lineWidth = 2; g.setLineDash([5,5]);
+          g.strokeText(letters[idx], c.width/2, c.height/2 + 8);
+          g.restore();
+        }
+        function clearPad(){ drawGuide(); hideFb(); }
+        function bindPad(){
+          var c = document.getElementById('pad'), g = c.getContext('2d');
+          function pos(e){
+            var r = c.getBoundingClientRect();
+            return { x: (e.clientX - r.left) * (c.width / r.width), y: (e.clientY - r.top) * (c.height / r.height) };
+          }
+          c.onpointerdown = function(e){ drawing = true; c.setPointerCapture(e.pointerId); var p = pos(e); g.beginPath(); g.moveTo(p.x, p.y); };
+          c.onpointermove = function(e){ if(!drawing) return; var p = pos(e); g.strokeStyle = strokeColor; g.lineWidth = 10; g.lineCap = 'round'; g.lineJoin = 'round'; g.lineTo(p.x, p.y); g.stroke(); };
+          c.onpointerup = function(){ drawing = false; };
+        }
+        function doneLetter(){
+          sayHi('शाबाश! ' + letters[idx], 0.95);
+          if(idx < letters.length - 1){ idx++; render(); }
+          else { showFb('🎉 शाबाश! आपने सभी अक्षरों का लेखन अभ्यास पूरा कर लिया है।', true); }
+        }
+        render();
+      `;
+      return wrapInteractiveActivityShell(title, meaning || 'अक्षर सुनें और उंगली या माउस से रेखाओं पर लिखें।', '', script);
+    }
+
+    // 2. Listen and identify
+    if (type === 'Listen and identify') {
+      const items = document.getElementById('abListenRows').value.split('\n').map(r => r.split('|').map(x => x.trim())).filter(r => r.length >= 3).map(r => ({
+        word: r[0],
+        correct: r[1],
+        options: [r[1], ...r[2].split(',').map(x => x.trim()).filter(Boolean)]
+      }));
+      if (!items.length) return '';
+      const script = `
+        var items = ${JSON.stringify(items)};
+        var idx = 0, score = 0, answered = false;
+        function render(){
+          hideFb(); answered = false;
+          if(idx >= items.length){
+            document.getElementById('app').innerHTML = '<h3>🎉 अभ्यास पूरा हुआ!</h3><p style="margin:8px 0;">आपका स्कोर: <strong>' + score + ' / ' + items.length + '</strong></p><button class="btn btn-green" onclick="idx=0;score=0;render()">फिर से खेलें ↻</button>';
+            return;
+          }
+          var it = items[idx];
+          var opts = it.options.slice().sort(function(){ return Math.random() - 0.5; });
+          document.getElementById('app').innerHTML =
+            '<div style="display:flex;justify-content:space-between;margin-bottom:10px;"><span class="badge">प्रश्न ' + (idx+1) + ' / ' + items.length + '</span><span class="badge">स्कोर: ' + score + '</span></div>' +
+            '<div class="card-box" style="text-align:center;">' +
+              '<p style="margin-bottom:10px;font-weight:600;">🔊 आवाज़ सुनें और सही विकल्प चुनें:</p>' +
+              '<button class="btn btn-blue" onclick="sayHi(items[idx].word, 0.88)">🔊 सुनें (Listen)</button>' +
+              '<button class="btn btn-outline" onclick="sayHi(items[idx].word, 0.62)">🐢 धीरे सुनें (Slow)</button>' +
+            '</div>' +
+            '<div id="opts">' + opts.map(function(o){ return '<button class="opt hi" onclick="pick(this, ' + JSON.stringify(o) + ')">' + o + '</button>'; }).join('') + '</div>';
+          setTimeout(function(){ sayHi(it.word, 0.88); }, 250);
+        }
+        function pick(btn, val){
+          if(answered) return;
+          answered = true;
+          var ok = val === items[idx].correct;
+          if(ok){ score++; btn.classList.add('ok'); showFb('✅ सही उत्तर! बहुत बढ़िया!', true); sayHi('शाबाश!', 1); }
+          else { btn.classList.add('bad'); showFb('❌ सही उत्तर: ' + items[idx].correct, false); sayHi(items[idx].word, 0.85); }
+          document.getElementById('app').insertAdjacentHTML('beforeend', '<button class="btn btn-green" style="margin-top:10px;" onclick="idx++;render()">अगला ▶</button>');
+        }
+        render();
+      `;
+      return wrapInteractiveActivityShell(title, meaning || 'आवाज़ सुनकर सही हिंदी अक्षर या शब्द चुनें।', '', script);
+    }
+
+    // 3. MCQ quiz
+    if (type === 'MCQ quiz') {
+      const map = { A: 0, B: 1, C: 2, D: 3 };
+      const qs = document.getElementById('abQuizRows').value.split('\n').map(r => r.split('|').map(x => x.trim())).filter(r => r.length >= 6).map(r => ({
+        q: r[0], options: [r[1], r[2], r[3], r[4]], ans: map[r[5].toUpperCase()] ?? 0
+      }));
+      if (!qs.length) return '';
+      const script = `
+        var qs = ${JSON.stringify(qs)};
+        var idx = 0, score = 0, locked = false;
+        function render(){
+          hideFb(); locked = false;
+          if(idx >= qs.length){
+            var pct = Math.round((score/qs.length)*100);
+            document.getElementById('app').innerHTML = '<h3>🏆 प्रश्नोत्तरी समाप्त!</h3><p style="margin:8px 0;">स्कोर: <strong>' + score + ' / ' + qs.length + ' (' + pct + '%)</strong></p><button class="btn btn-green" onclick="idx=0;score=0;render()">पुनः प्रयास करें ↻</button>';
+            return;
+          }
+          var item = qs[idx];
+          document.getElementById('app').innerHTML =
+            '<div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span class="badge">प्रश्न ' + (idx+1) + ' / ' + qs.length + '</span><button class="btn btn-outline" style="padding:4px 10px;" onclick="sayHi(qs[idx].q,0.9)">🔊 सुनें</button></div>' +
+            '<h3 class="hi" style="margin-bottom:10px;">' + (idx+1) + '. ' + item.q + '</h3>' +
+            item.options.map(function(o, i){ return '<button class="opt hi" id="o'+i+'" onclick="choose('+i+')">' + ['A','B','C','D'][i] + '. ' + o + '</button>'; }).join('');
+        }
+        function choose(i){
+          if(locked) return; locked = true;
+          var item = qs[idx], ok = i === item.ans;
+          document.getElementById('o'+i).classList.add(ok ? 'ok' : 'bad');
+          if(!ok) document.getElementById('o'+item.ans).classList.add('ok');
+          if(ok){ score++; showFb('✅ सही उत्तर!', true); } else { showFb('❌ सही उत्तर: ' + item.options[item.ans], false); }
+          document.getElementById('app').insertAdjacentHTML('beforeend', '<button class="btn btn-blue" style="margin-top:10px;" onclick="idx++;render()">अगला प्रश्न ▶</button>');
+        }
+        render();
+      `;
+      return wrapInteractiveActivityShell(title, meaning || 'प्रत्येक प्रश्न के लिए सही विकल्प चुनें।', '', script);
+    }
+
+    // 4. Matching
+    if (type === 'Matching') {
+      const pairs = document.getElementById('abMatchingRows').value.split('\n').map(r => r.split('|').map(x => x.trim())).filter(r => r.length >= 2);
+      if (!pairs.length) return '';
+      const script = `
+        var pairs = ${JSON.stringify(pairs)};
+        var selLeft = null, matched = {}, wrongCount = 0;
+        var rightOrder = pairs.map(function(_, i){ return i; }).sort(function(){ return Math.random() - 0.5; });
+        function render(){
+          var leftHtml = pairs.map(function(p, i){
+            var done = matched[i];
+            var active = selLeft === i;
+            return '<button class="opt hi ' + (done?'ok':active?'sel':'') + '" ' + (done?'disabled':'') + ' onclick="pickLeft('+i+')">' + p[0] + '</button>';
+          }).join('');
+          var rightHtml = rightOrder.map(function(origIdx){
+            var done = matched[origIdx];
+            return '<button class="opt hi ' + (done?'ok':'') + '" ' + (done?'disabled':'') + ' onclick="pickRight('+origIdx+')">' + pairs[origIdx][1] + '</button>';
+          }).join('');
+          document.getElementById('app').innerHTML =
+            '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">' +
+              '<div><strong>स्तंभ अ (चुनें)</strong>' + leftHtml + '</div>' +
+              '<div><strong>स्तंभ ब (मिलान करें)</strong>' + rightHtml + '</div>' +
+            '</div>';
+        }
+        function pickLeft(i){ selLeft = i; sayHi(pairs[i][0], 0.9); hideFb(); render(); }
+        function pickRight(rIdx){
+          if(selLeft === null){ showFb('पहले बाईं ओर से एक शब्द चुनें।', false); return; }
+          if(selLeft === rIdx){
+            matched[selLeft] = true; selLeft = null;
+            if(Object.keys(matched).length === pairs.length){
+              showFb('🎉 शाबाश! आपने सभी जोड़ियाँ सही मिलाईं!', true);
+              sayHi('शाबाश! सभी जोड़ियाँ सही हैं।', 0.95);
+            } else { showFb('✅ सही मिलान!', true); }
+          } else {
+            wrongCount++; showFb('❌ यह जोड़ी सही नहीं है, फिर से प्रयास करें।', false);
+          }
+          render();
+        }
+        render();
+      `;
+      return wrapInteractiveActivityShell(title, meaning || 'बाएँ शब्द को चुनकर दाएँ सही अर्थ/जोड़ी पर टैप करें।', '', script);
+    }
+
+    // 5. Drag and drop
+    if (type === 'Drag and drop') {
+      const seqs = document.getElementById('abDragdropRows').value.split('\n').map(r => r.split('|').map(x => x.trim())).filter(r => r.length >= 2).map(r => ({
+        hint: r[0], tokens: r[1].split(',').map(t => t.trim()).filter(Boolean)
+      }));
+      if (!seqs.length) return '';
+      const script = `
+        var seqs = ${JSON.stringify(seqs)};
+        var idx = 0, placed = [], bank = [];
+        function initItem(){
+          hideFb();
+          if(idx >= seqs.length){
+            document.getElementById('app').innerHTML = '<h3>🎉 सभी वाक्य / क्रम पूरे हुए!</h3><button class="btn btn-green" onclick="idx=0;initItem()">फिर से खेलें ↻</button>';
+            return;
+          }
+          placed = [];
+          bank = seqs[idx].tokens.map(function(t, i){ return { id: i, text: t, used: false }; }).sort(function(){ return Math.random() - 0.5; });
+          render();
+        }
+        function render(){
+          var it = seqs[idx];
+          var dropHtml = placed.length
+            ? placed.map(function(bIdx, pPos){ return '<button class="chip hi" style="background:#dcfce7;border-color:#16a34a;" onclick="removeToken('+pPos+')">' + bank[bIdx].text + ' ✕</button>'; }).join('')
+            : '<span style="color:#64748b;font-size:0.88rem;">शब्दों को यहाँ खींचें (Drag) या नीचे टैप करें...</span>';
+          var bankHtml = bank.map(function(b, bIdx){
+            return '<button class="chip hi" draggable="true" ondragstart="event.dataTransfer.setData(\\'text/plain\\',\\''+bIdx+'\\')" ' + (b.used?'disabled':'') + ' onclick="addToken('+bIdx+')">' + b.text + '</button>';
+          }).join('');
+          document.getElementById('app').innerHTML =
+            '<div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span class="badge">अभ्यास ' + (idx+1) + ' / ' + seqs.length + '</span><button class="btn btn-outline" style="padding:4px 10px;" onclick="sayHi(seqs[idx].tokens.join(\\' \\'),0.85)">🔊 वाक्य सुनें</button></div>' +
+            '<p style="font-weight:600;margin-bottom:8px;" class="hi">' + it.hint + '</p>' +
+            '<div id="dropZone" ondragover="event.preventDefault()" ondrop="handleDrop(event)" style="min-height:56px;border:2px dashed #2563eb;border-radius:12px;padding:10px;background:#f8fafc;margin-bottom:10px;">' + dropHtml + '</div>' +
+            '<div style="margin-bottom:12px;">' + bankHtml + '</div>' +
+            '<button class="btn btn-green" onclick="checkSeq()">✅ उत्तर जाँचें</button>' +
+            '<button class="btn btn-outline" onclick="initItem()">↻ रीसेट</button>';
+        }
+        function handleDrop(e){ e.preventDefault(); var bIdx = parseInt(e.dataTransfer.getData('text/plain'), 10); if(!isNaN(bIdx)) addToken(bIdx); }
+        function addToken(bIdx){ if(bank[bIdx].used) return; bank[bIdx].used = true; placed.push(bIdx); hideFb(); render(); }
+        function removeToken(pPos){ var bIdx = placed.splice(pPos, 1)[0]; bank[bIdx].used = false; hideFb(); render(); }
+        function checkSeq(){
+          var built = placed.map(function(bIdx){ return bank[bIdx].text; }).join(' ');
+          var target = seqs[idx].tokens.join(' ');
+          if(built === target){
+            sayHi(target, 0.9);
+            showFb('✅ शाबाश! बिल्कुल सही क्रम: ' + target, true);
+            document.getElementById('app').insertAdjacentHTML('beforeend', '<button class="btn btn-blue" onclick="idx++;initItem()">अगला ▶</button>');
+          } else {
+            showFb('❌ क्रम सही नहीं है। फिर से प्रयास करें!', false);
+          }
+        }
+        initItem();
+      `;
+      return wrapInteractiveActivityShell(title, meaning || 'शब्दों को खींचकर या टैप करके सही क्रम में रखें।', '', script);
+    }
+
+    // 6. Complete the word
+    if (type === 'Complete the word') {
+      const rows = document.getElementById('abCompleteWordRows').value.split('\n').map(r => r.split('|').map(x => x.trim())).filter(r => r.length >= 3).map(r => ({
+        pattern: r[0], missing: r[1], choices: [r[1], ...r[2].split(',').map(x => x.trim()).filter(Boolean)], hint: r[3] || ''
+      }));
+      if (!rows.length) return '';
+      const script = `
+        var rows = ${JSON.stringify(rows)};
+        var idx = 0, score = 0, done = false;
+        function render(){
+          hideFb(); done = false;
+          if(idx >= rows.length){
+            document.getElementById('app').innerHTML = '<h3>🎉 सभी शब्द पूरे हुए!</h3><p style="margin:8px 0;">स्कोर: <strong>' + score + ' / ' + rows.length + '</strong></p><button class="btn btn-green" onclick="idx=0;score=0;render()">पुनः खेलें ↻</button>';
+            return;
+          }
+          var it = rows[idx];
+          var fullWord = it.pattern.replace('_', it.missing);
+          var opts = it.choices.slice().sort(function(){ return Math.random() - 0.5; });
+          document.getElementById('app').innerHTML =
+            '<div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span class="badge">शब्द ' + (idx+1) + ' / ' + rows.length + '</span><button class="btn btn-outline" style="padding:4px 10px;" onclick="sayHi(\\''+fullWord+'\\',0.85)">🔊 पूरा शब्द सुनें</button></div>' +
+            '<div class="card-box" style="text-align:center;">' +
+              '<div id="wordDisplay" class="hi" style="font-size:2.4rem;font-weight:700;letter-spacing:4px;color:#1e293b;">' + it.pattern + '</div>' +
+              (it.hint ? '<p style="color:#475569;margin-top:6px;">💡 संकेत: ' + it.hint + '</p>' : '') +
+            '</div>' +
+            '<div style="text-align:center;">' + opts.map(function(c){ return '<button class="chip hi" style="font-size:1.3rem;padding:10px 18px;" onclick="pickChar(' + JSON.stringify(c) + ')">' + c + '</button>'; }).join('') + '</div>';
+        }
+        function pickChar(c){
+          if(done) return;
+          var it = rows[idx];
+          var fullWord = it.pattern.replace('_', it.missing);
+          if(c === it.missing){
+            done = true; score++;
+            document.getElementById('wordDisplay').textContent = fullWord;
+            document.getElementById('wordDisplay').style.color = '#15803d';
+            sayHi(fullWord, 0.9);
+            showFb('✅ सही! पूरा शब्द: ' + fullWord, true);
+            document.getElementById('app').insertAdjacentHTML('beforeend', '<div style="text-align:center;margin-top:10px;"><button class="btn btn-blue" onclick="idx++;render()">अगला शब्द ▶</button></div>');
+          } else {
+            showFb('❌ "' + c + '" सही नहीं है, दूसरा अक्षर चुनें।', false);
+          }
+        }
+        render();
+      `;
+      return wrapInteractiveActivityShell(title, meaning || 'खाली स्थान (_) के लिए सही अक्षर या मात्रा चुनें।', '', script);
+    }
+
+    // 7. Fill in the blanks
+    if (type === 'Fill in the blanks') {
+      const rows = document.getElementById('abFillBlanksRows').value.split('\n').map(r => r.split('|').map(x => x.trim())).filter(r => r.length >= 3).map(r => ({
+        sentence: r[0], ans: r[1], options: [r[1], ...r[2].split(',').map(x => x.trim()).filter(Boolean)]
+      }));
+      if (!rows.length) return '';
+      const script = `
+        var rows = ${JSON.stringify(rows)};
+        var idx = 0, score = 0, done = false;
+        function render(){
+          hideFb(); done = false;
+          if(idx >= rows.length){
+            document.getElementById('app').innerHTML = '<h3>🎉 रिक्त स्थान अभ्यास पूरा हुआ!</h3><p style="margin:8px 0;">स्कोर: <strong>' + score + ' / ' + rows.length + '</strong></p><button class="btn btn-green" onclick="idx=0;score=0;render()">फिर से करें ↻</button>';
+            return;
+          }
+          var it = rows[idx];
+          var opts = it.options.slice().sort(function(){ return Math.random() - 0.5; });
+          document.getElementById('app').innerHTML =
+            '<div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span class="badge">वाक्य ' + (idx+1) + ' / ' + rows.length + '</span><span class="badge">स्कोर: ' + score + '</span></div>' +
+            '<div class="card-box"><p id="sentBox" class="hi" style="font-size:1.25rem;font-weight:600;">' + it.sentence + '</p></div>' +
+            '<div>' + opts.map(function(o){ return '<button class="opt hi" onclick="fillPick(this,' + JSON.stringify(o) + ')">' + o + '</button>'; }).join('') + '</div>';
+        }
+        function fillPick(btn, val){
+          if(done) return; done = true;
+          var it = rows[idx], full = it.sentence.replace('___', it.ans);
+          if(val === it.ans){
+            score++; btn.classList.add('ok');
+            document.getElementById('sentBox').textContent = full;
+            sayHi(full, 0.9);
+            showFb('✅ सही उत्तर!', true);
+          } else {
+            btn.classList.add('bad');
+            showFb('❌ सही वाक्य: ' + full, false);
+          }
+          document.getElementById('app').insertAdjacentHTML('beforeend', '<button class="btn btn-blue" style="margin-top:10px;" onclick="idx++;render()">अगला ▶</button>');
+        }
+        render();
+      `;
+      return wrapInteractiveActivityShell(title, meaning || 'वाक्य पढ़कर रिक्त स्थान (___) के लिए सही शब्द चुनें।', '', script);
+    }
+
+    // 8. Picture identification
+    if (type === 'Picture identification') {
+      const rows = document.getElementById('abPictureIdRows').value.split('\n').map(r => r.split('|').map(x => x.trim())).filter(r => r.length >= 3).map(r => ({
+        visual: r[0], ans: r[1], options: [r[1], ...r[2].split(',').map(x => x.trim()).filter(Boolean)], clue: r[3] || ''
+      }));
+      if (!rows.length) return '';
+      const script = `
+        var rows = ${JSON.stringify(rows)};
+        var idx = 0, score = 0, done = false;
+        function render(){
+          hideFb(); done = false;
+          if(idx >= rows.length){
+            document.getElementById('app').innerHTML = '<h3>🎉 चित्र पहचान अभ्यास पूरा हुआ!</h3><p style="margin:8px 0;">स्कोर: <strong>' + score + ' / ' + rows.length + '</strong></p><button class="btn btn-green" onclick="idx=0;score=0;render()">फिर से खेलें ↻</button>';
+            return;
+          }
+          var it = rows[idx];
+          var isUrl = /^https?:\\/\\//i.test(it.visual);
+          var visHtml = isUrl
+            ? '<img src="' + it.visual + '" alt="Picture" style="max-height:170px;border-radius:12px;" />'
+            : '<div style="font-size:4.2rem;line-height:1.2;">' + it.visual + '</div>';
+          var opts = it.options.slice().sort(function(){ return Math.random() - 0.5; });
+          document.getElementById('app').innerHTML =
+            '<div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span class="badge">चित्र ' + (idx+1) + ' / ' + rows.length + '</span><span class="badge">स्कोर: ' + score + '</span></div>' +
+            '<div class="card-box" style="text-align:center;">' + visHtml + (it.clue ? '<p style="color:#475569;margin-top:8px;" class="hi">💡 ' + it.clue + '</p>' : '') + '</div>' +
+            '<div>' + opts.map(function(o){ return '<button class="opt hi" onclick="pickPic(this,' + JSON.stringify(o) + ')">' + o + '</button>'; }).join('') + '</div>';
+        }
+        function pickPic(btn, val){
+          if(done) return; done = true;
+          var it = rows[idx];
+          if(val === it.ans){ score++; btn.classList.add('ok'); sayHi(it.ans, 0.9); showFb('✅ शाबाश! यह "' + it.ans + '" है।', true); }
+          else { btn.classList.add('bad'); sayHi(it.ans, 0.85); showFb('❌ सही उत्तर: ' + it.ans, false); }
+          document.getElementById('app').insertAdjacentHTML('beforeend', '<button class="btn btn-blue" style="margin-top:10px;" onclick="idx++;render()">अगला चित्र ▶</button>');
+        }
+        render();
+      `;
+      return wrapInteractiveActivityShell(title, meaning || 'चित्र देखकर सही हिंदी शब्द चुनें।', '', script);
+    }
+
+    // 9. Reading passage
+    if (type === 'Reading passage') {
+      const passage = document.getElementById('lHindiText').value.trim();
+      const map = { A: 0, B: 1, C: 2, D: 3 };
+      const qs = document.getElementById('abReadingQs').value.split('\n').map(r => r.split('|').map(x => x.trim())).filter(r => r.length >= 5).map(r => ({
+        q: r[0], options: r.slice(1, r.length - 1), ans: map[r[r.length - 1].toUpperCase()] ?? 0
+      }));
+      if (!passage) return '';
+      const script = `
+        var passage = ${JSON.stringify(passage)};
+        var qs = ${JSON.stringify(qs)};
+        var words = passage.split(/\\s+/).filter(Boolean);
+        var chips = words.map(function(w){ return '<button class="chip hi" style="background:#f0fdf4;border-color:#86efac;color:#14532d;" onclick="sayHi(' + JSON.stringify(w) + ',0.85)">' + w + '</button>'; }).join('');
+        var qHtml = qs.length ? '<hr style="margin:14px 0;border:none;border-top:1px solid #cbd5e1;"/><h3 style="margin-bottom:8px;">बोध प्रश्न (Comprehension)</h3>' + qs.map(function(item, qi){
+          return '<div class="card-box"><p class="hi" style="font-weight:700;margin-bottom:6px;">' + (qi+1) + '. ' + item.q + '</p>' +
+            item.options.map(function(o, oi){ return '<button class="opt hi" id="rq_'+qi+'_'+oi+'" onclick="ansRq('+qi+','+oi+')">' + o + '</button>'; }).join('') +
+          '</div>';
+        }).join('') : '';
+        document.getElementById('app').innerHTML =
+          '<div class="card-box" style="background:#f0fdf4;border-color:#86efac;">' +
+            '<div style="margin-bottom:10px;">' + chips + '</div>' +
+            '<button class="btn btn-green" onclick="sayHi(passage,0.9)">🔊 पूरा पाठ सुनें</button>' +
+            '<button class="btn btn-outline" onclick="sayHi(passage,0.68)">🐢 धीरे सुनें</button>' +
+          '</div>' + qHtml;
+        function ansRq(qi, oi){
+          var item = qs[qi];
+          for(var k=0;k<item.options.length;k++){
+            var el = document.getElementById('rq_'+qi+'_'+k);
+            if(el) el.classList.remove('ok','bad');
+          }
+          var picked = document.getElementById('rq_'+qi+'_'+oi);
+          if(oi === item.ans){ picked.classList.add('ok'); showFb('✅ सही उत्तर!', true); }
+          else { picked.classList.add('bad'); showFb('❌ पुनः प्रयास करें।', false); }
+        }
+      `;
+      return wrapInteractiveActivityShell(title, meaning || 'किसी भी शब्द पर टैप करके उच्चारण सुनें और नीचे दिए प्रश्नों के उत्तर दें।', '', script);
+    }
+
+    // 10. Sentence classification
+    if (type === 'Sentence classification') {
+      const cats = document.getElementById('abSentCats').value.split(',').map(c => c.trim()).filter(Boolean);
+      const hint = document.getElementById('abSentHint').value.trim();
+      const rows = document.getElementById('abSentRows').value.split('\n').map(r => r.split('|').map(x => x.trim())).filter(r => r.length >= 2).map(r => ({ text: r[0], cat: r[1] }));
+      if (!cats.length || !rows.length) return '';
+      const script = `
+        var cats = ${JSON.stringify(cats)};
+        var rows = ${JSON.stringify(rows)};
+        var idx = 0, score = 0, done = false;
+        function render(){
+          hideFb(); done = false;
+          if(idx >= rows.length){
+            document.getElementById('app').innerHTML = '<h3>🎉 वाक्य वर्गीकरण पूरा हुआ!</h3><p style="margin:8px 0;">स्कोर: <strong>' + score + ' / ' + rows.length + '</strong></p><button class="btn btn-green" onclick="idx=0;score=0;render()">फिर से करें ↻</button>';
+            return;
+          }
+          var it = rows[idx];
+          document.getElementById('app').innerHTML =
+            '<div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span class="badge">वाक्य ' + (idx+1) + ' / ' + rows.length + '</span><button class="btn btn-outline" style="padding:4px 10px;" onclick="sayHi(rows[idx].text,0.9)">🔊 सुनें</button></div>' +
+            '<div class="card-box"><p class="hi" style="font-size:1.2rem;font-weight:600;">' + it.text + '</p></div>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:8px;">' + cats.map(function(c){ return '<button class="btn btn-blue hi" onclick="classify(' + JSON.stringify(c) + ')">📂 ' + c + '</button>'; }).join('') + '</div>';
+        }
+        function classify(picked){
+          if(done) return; done = true;
+          var it = rows[idx];
+          if(picked === it.cat){ score++; showFb('✅ सही वर्गीकरण: ' + it.cat, true); sayHi('सही उत्तर!', 1); }
+          else { showFb('❌ सही वर्ग है: ' + it.cat, false); }
+          document.getElementById('app').insertAdjacentHTML('beforeend', '<button class="btn btn-green" style="margin-top:10px;" onclick="idx++;render()">अगला वाक्य ▶</button>');
+        }
+        render();
+      `;
+      return wrapInteractiveActivityShell(title, meaning || hint, '', script);
+    }
+
+    // 11. Word classification
+    if (type === 'Word classification') {
+      const cats = document.getElementById('abWordCats').value.split(',').map(c => c.trim()).filter(Boolean);
+      const hint = document.getElementById('abWordHint').value.trim();
+      const rows = document.getElementById('abWordRows').value.split('\n').map(r => r.split('|').map(x => x.trim())).filter(r => r.length >= 2).map(r => ({ word: r[0], cat: r[1] }));
+      if (!cats.length || !rows.length) return '';
+      const script = `
+        var cats = ${JSON.stringify(cats)};
+        var rows = ${JSON.stringify(rows)};
+        var idx = 0, score = 0, done = false;
+        function render(){
+          hideFb(); done = false;
+          if(idx >= rows.length){
+            document.getElementById('app').innerHTML = '<h3>🎉 शब्द वर्गीकरण पूरा हुआ!</h3><p style="margin:8px 0;">स्कोर: <strong>' + score + ' / ' + rows.length + '</strong></p><button class="btn btn-green" onclick="idx=0;score=0;render()">फिर से करें ↻</button>';
+            return;
+          }
+          var it = rows[idx];
+          document.getElementById('app').innerHTML =
+            '<div style="display:flex;justify-content:space-between;margin-bottom:8px;"><span class="badge">शब्द ' + (idx+1) + ' / ' + rows.length + '</span><button class="btn btn-outline" style="padding:4px 10px;" onclick="sayHi(rows[idx].word,0.9)">🔊 सुनें</button></div>' +
+            '<div class="card-box" style="text-align:center;"><span class="hi" style="font-size:2rem;font-weight:700;color:#1e3a8a;">' + it.word + '</span></div>' +
+            '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;">' + cats.map(function(c){ return '<button class="btn btn-blue hi" onclick="pickWordCat(' + JSON.stringify(c) + ')">🏷️ ' + c + '</button>'; }).join('') + '</div>';
+        }
+        function pickWordCat(picked){
+          if(done) return; done = true;
+          var it = rows[idx];
+          if(picked === it.cat){ score++; showFb('✅ शाबाश! "' + it.word + '" — ' + it.cat + ' है।', true); }
+          else { showFb('❌ "' + it.word + '" का सही वर्ग है: ' + it.cat, false); }
+          document.getElementById('app').insertAdjacentHTML('beforeend', '<div style="text-align:center;margin-top:10px;"><button class="btn btn-green" onclick="idx++;render()">अगला शब्द ▶</button></div>');
+        }
+        render();
+      `;
+      return wrapInteractiveActivityShell(title, meaning || hint, '', script);
+    }
+
+    // 12. Sorting
+    if (type === 'Sorting') {
+      const prompt = document.getElementById('abSortPrompt').value.trim();
+      const items = document.getElementById('abSortRows').value.split('\n').map(x => x.trim()).filter(Boolean);
+      if (items.length < 2) return '';
+      const script = `
+        var correct = ${JSON.stringify(items)};
+        var current = correct.slice().sort(function(){ return Math.random() - 0.5; });
+        if(current.join('|') === correct.join('|')) current.reverse();
+        function render(){
+          document.getElementById('app').innerHTML =
+            '<p class="hi" style="font-weight:600;margin-bottom:10px;">' + ${JSON.stringify(prompt)} + '</p>' +
+            current.map(function(item, i){
+              return '<div class="card-box" style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;margin:6px 0;">' +
+                '<span class="hi" style="font-weight:600;font-size:1.05rem;">' + (i+1) + '. ' + item + '</span>' +
+                '<div>' +
+                  '<button class="btn btn-outline" style="padding:4px 10px;" ' + (i===0?'disabled':'') + ' onclick="move('+i+',-1)">⬆️</button>' +
+                  '<button class="btn btn-outline" style="padding:4px 10px;" ' + (i===current.length-1?'disabled':'') + ' onclick="move('+i+',1)">⬇️</button>' +
+                '</div>' +
+              '</div>';
+            }).join('') +
+            '<button class="btn btn-green" style="margin-top:10px;" onclick="verifySort()">✅ क्रम जाँचें</button>';
+        }
+        function move(i, dir){
+          var j = i + dir;
+          var tmp = current[i]; current[i] = current[j]; current[j] = tmp;
+          hideFb(); render();
+        }
+        function verifySort(){
+          if(current.join('|') === correct.join('|')){
+            showFb('🎉 शाबाश! आपने सभी को बिल्कुल सही क्रम में लगाया है!', true);
+            sayHi('शाबाश! बिल्कुल सही क्रम।', 0.95);
+          } else {
+            showFb('❌ क्रम अभी सही नहीं है। ऊपर/नीचे तीर (⬆️ ⬇️) दबाकर फिर जाँचें।', false);
+          }
+        }
+        render();
+      `;
+      return wrapInteractiveActivityShell(title, meaning || 'तीर (⬆️ ⬇️) दबाकर सही क्रम में व्यवस्थित करें।', '', script);
+    }
+
+    // 13. Word search
+    if (type === 'Word search') {
+      const size = parseInt(document.getElementById('abWsSize').value, 10) || 8;
+      const words = document.getElementById('abWsWords').value.split(',').map(w => w.trim()).filter(Boolean);
+      const cluesRaw = document.getElementById('abWsClues').value.split('\n').map(r => r.split('|').map(x => x.trim())).filter(r => r.length >= 2);
+      const clueMap = Object.fromEntries(cluesRaw);
+      if (!words.length) return '';
+      const script = `
+        var N = ${size};
+        var words = ${JSON.stringify(words)};
+        var clueMap = ${JSON.stringify(clueMap)};
+        function splitAksharas(w){
+          if(typeof Intl !== 'undefined' && Intl.Segmenter){
+            var seg = new Intl.Segmenter('hi', { granularity: 'grapheme' });
+            return Array.from(seg.segment(w), function(s){ return s.segment; });
+          }
+          return Array.from(w);
+        }
+        var filler = ['क','ख','ग','घ','च','ज','ट','ड','त','द','न','प','ब','भ','म','य','र','ल','व','स','ह'];
+        var grid = Array.from({length:N}, function(){ return Array(N).fill(''); });
+        var placedWords = [];
+        words.forEach(function(w){
+          var aks = splitAksharas(w);
+          if(aks.length > N) return;
+          for(var attempt=0; attempt<60; attempt++){
+            var horiz = Math.random() < 0.6;
+            var r = Math.floor(Math.random() * (horiz ? N : (N - aks.length + 1)));
+            var c = Math.floor(Math.random() * (horiz ? (N - aks.length + 1) : N));
+            var fits = true;
+            for(var k=0; k<aks.length; k++){
+              var nr = r + (horiz ? 0 : k), nc = c + (horiz ? k : 0);
+              if(grid[nr][nc] && grid[nr][nc] !== aks[k]){ fits = false; break; }
+            }
+            if(fits){
+              var coords = [];
+              for(var k=0; k<aks.length; k++){
+                var nr = r + (horiz ? 0 : k), nc = c + (horiz ? k : 0);
+                grid[nr][nc] = aks[k];
+                coords.push(nr + ',' + nc);
+              }
+              placedWords.push({ word: w, coords: coords, found: false });
+              break;
+            }
+          }
+        });
+        for(var r=0;r<N;r++) for(var c=0;c<N;c++) if(!grid[r][c]) grid[r][c] = filler[Math.floor(Math.random()*filler.length)];
+        var selected = [], foundCells = {};
+        function render(){
+          var tableHtml = '<table style="border-collapse:collapse;margin:0 auto;">' + grid.map(function(row, r){
+            return '<tr>' + row.map(function(cell, c){
+              var key = r + ',' + c;
+              var isFound = foundCells[key];
+              var isSel = selected.indexOf(key) !== -1;
+              var bg = isFound ? '#bbf7d0' : isSel ? '#bfdbfe' : '#f8fafc';
+              return '<td onclick="tapCell(\\''+key+'\\')" class="hi" style="width:38px;height:38px;text-align:center;border:1.5px solid #94a3b8;font-size:1.15rem;font-weight:700;cursor:pointer;background:'+bg+';">' + cell + '</td>';
+            }).join('') + '</tr>';
+          }).join('') + '</table>';
+          var listHtml = placedWords.map(function(pw){
+            return '<div style="padding:4px 8px;' + (pw.found?'text-decoration:line-through;color:#15803d;font-weight:700;':'') + '" class="hi">' +
+              (pw.found ? '✅ ' : '🔍 ') + pw.word + (clueMap[pw.word] ? ' — <small>' + clueMap[pw.word] + '</small>' : '') +
+            '</div>';
+          }).join('');
+          document.getElementById('app').innerHTML =
+            tableHtml +
+            '<div style="text-align:center;margin:10px 0;"><button class="btn btn-outline" onclick="selected=[];render()">चयन साफ़ करें</button></div>' +
+            '<div class="card-box"><strong>खोजने योग्य शब्द:</strong>' + listHtml + '</div>';
+        }
+        function tapCell(key){
+          var pos = selected.indexOf(key);
+          if(pos !== -1) selected.splice(pos, 1);
+          else selected.push(key);
+          var selStr = selected.slice().sort().join('|');
+          placedWords.forEach(function(pw){
+            if(!pw.found && pw.coords.slice().sort().join('|') === selStr){
+              pw.found = true;
+              pw.coords.forEach(function(k){ foundCells[k] = true; });
+              selected = [];
+              sayHi(pw.word, 0.9);
+              showFb('✅ शब्द मिला: ' + pw.word, true);
+            }
+          });
+          if(placedWords.length && placedWords.every(function(pw){ return pw.found; })){
+            showFb('🎉 बधाई हो! आपने सभी छिपे हुए शब्द खोज लिए हैं!', true);
+          }
+          render();
+        }
+        render();
+      `;
+      return wrapInteractiveActivityShell(title, meaning || 'शब्द के अक्षरों पर एक-एक करके टैप करके छिपे हुए शब्द खोजें।', '', script);
+    }
+
+    // 14. Crossword
+    if (type === 'Crossword') {
+      const entries = document.getElementById('abCwRows').value.split('\n').map(r => r.split('|').map(x => x.trim())).filter(r => r.length >= 2).map(r => ({
+        letters: r[0].split(/\s+/).filter(Boolean),
+        clue: r[1]
+      }));
+      if (!entries.length) return '';
+      const script = `
+        var entries = ${JSON.stringify(entries)};
+        var SIZE = 10;
+        var board = Array.from({length:SIZE}, function(){ return Array(SIZE).fill(null); });
+        var placed = [];
+        // Place first entry horizontally near middle
+        var first = entries[0];
+        var r0 = 3, c0 = 2;
+        first.letters.forEach(function(ch, k){ board[r0][c0+k] = ch; });
+        placed.push({ num: 1, dir: 'आड़ा (Across)', r: r0, c: c0, letters: first.letters, clue: first.clue });
+
+        for(var eIdx=1; eIdx<entries.length; eIdx++){
+          var ent = entries[eIdx], didPlace = false;
+          for(var pIdx=0; pIdx<placed.length && !didPlace; pIdx++){
+            var prev = placed[pIdx];
+            var nextDir = prev.dir.indexOf('Across') !== -1 ? 'खड़ा (Down)' : 'आड़ा (Across)';
+            var isHoriz = nextDir.indexOf('Across') !== -1;
+            for(var i=0; i<prev.letters.length && !didPlace; i++){
+              for(var j=0; j<ent.letters.length && !didPlace; j++){
+                if(prev.letters[i] === ent.letters[j]){
+                  var interR = prev.r + (prev.dir.indexOf('Across') !== -1 ? 0 : i);
+                  var interC = prev.c + (prev.dir.indexOf('Across') !== -1 ? i : 0);
+                  var startR = interR - (isHoriz ? 0 : j);
+                  var startC = interC - (isHoriz ? j : 0);
+                  if(startR < 0 || startC < 0) continue;
+                  if(isHoriz && startC + ent.letters.length > SIZE) continue;
+                  if(!isHoriz && startR + ent.letters.length > SIZE) continue;
+                  var ok = true;
+                  for(var k=0; k<ent.letters.length; k++){
+                    var rr = startR + (isHoriz ? 0 : k), cc = startC + (isHoriz ? k : 0);
+                    if(board[rr][cc] !== null && board[rr][cc] !== ent.letters[k]){ ok = false; break; }
+                  }
+                  if(ok){
+                    for(var k=0; k<ent.letters.length; k++){
+                      var rr = startR + (isHoriz ? 0 : k), cc = startC + (isHoriz ? k : 0);
+                      board[rr][cc] = ent.letters[k];
+                    }
+                    placed.push({ num: eIdx+1, dir: nextDir, r: startR, c: startC, letters: ent.letters, clue: ent.clue });
+                    didPlace = true;
+                  }
+                }
+              }
+            }
+          }
+          if(!didPlace){
+            var fallbackR = Math.min(SIZE-1, 5 + eIdx);
+            ent.letters.forEach(function(ch, k){ if(k < SIZE) board[fallbackR][k] = ch; });
+            placed.push({ num: eIdx+1, dir: 'आड़ा (Across)', r: fallbackR, c: 0, letters: ent.letters, clue: ent.clue });
+          }
+        }
+        var numMap = {};
+        placed.forEach(function(p){ var key = p.r + ',' + p.c; if(!numMap[key]) numMap[key] = p.num; });
+        var allUniqueLetters = [];
+        placed.forEach(function(p){ p.letters.forEach(function(ch){ if(allUniqueLetters.indexOf(ch)===-1) allUniqueLetters.push(ch); }); });
+        var userGrid = Array.from({length:SIZE}, function(){ return Array(SIZE).fill(''); });
+        var activeCell = null;
+        for(var r=0;r<SIZE;r++){ for(var c=0;c<SIZE;c++){ if(board[r][c] !== null && !activeCell) activeCell = r+','+c; } }
+
+        function render(){
+          var minR=SIZE, maxR=0, minC=SIZE, maxC=0;
+          for(var r=0;r<SIZE;r++) for(var c=0;c<SIZE;c++) if(board[r][c]!==null){ minR=Math.min(minR,r); maxR=Math.max(maxR,r); minC=Math.min(minC,c); maxC=Math.max(maxC,c); }
+          var tbl = '<table style="border-collapse:collapse;margin:0 auto;">';
+          for(var r=minR; r<=maxR; r++){
+            tbl += '<tr>';
+            for(var c=minC; c<=maxC; c++){
+              var key = r+','+c;
+              if(board[r][c] === null){
+                tbl += '<td style="width:42px;height:42px;background:#1e293b;border:1px solid #1e293b;"></td>';
+              } else {
+                var isAct = activeCell === key;
+                tbl += '<td onclick="activeCell=\\''+key+'\\';render()" class="hi" style="position:relative;width:42px;height:42px;text-align:center;border:2px solid '+(isAct?'#2563eb':'#64748b')+';background:'+(isAct?'#dbeafe':'#fff')+';font-size:1.2rem;font-weight:700;cursor:pointer;">' +
+                  (numMap[key] ? '<span style="position:absolute;top:1px;left:3px;font-size:0.65rem;color:#475569;">'+numMap[key]+'</span>' : '') +
+                  (userGrid[r][c] || '') +
+                '</td>';
+              }
+            }
+            tbl += '</tr>';
+          }
+          tbl += '</table>';
+          var pad = allUniqueLetters.map(function(ch){ return '<button class="chip hi" onclick="fillCell(' + JSON.stringify(ch) + ')">' + ch + '</button>'; }).join('');
+          var clues = placed.map(function(p){ return '<div class="hi" style="margin:4px 0;"><strong>' + p.num + '. [' + p.dir + ']</strong> ' + p.clue + '</div>'; }).join('');
+          document.getElementById('app').innerHTML =
+            tbl +
+            '<div style="text-align:center;margin:10px 0;">' + pad + '<button class="btn btn-outline" onclick="clearCell()">⌫</button></div>' +
+            '<div class="card-box"><strong>संकेत (Clues):</strong>' + clues + '</div>' +
+            '<button class="btn btn-green" onclick="checkCw()">✅ वर्ग पहेली जाँचें</button>';
+        }
+        function fillCell(ch){
+          if(!activeCell) return;
+          var parts = activeCell.split(',').map(Number);
+          userGrid[parts[0]][parts[1]] = ch;
+          hideFb(); render();
+        }
+        function clearCell(){
+          if(!activeCell) return;
+          var parts = activeCell.split(',').map(Number);
+          userGrid[parts[0]][parts[1]] = '';
+          render();
+        }
+        function checkCw(){
+          var total = 0, correct = 0;
+          for(var r=0;r<SIZE;r++) for(var c=0;c<SIZE;c++) if(board[r][c] !== null){ total++; if(userGrid[r][c] === board[r][c]) correct++; }
+          if(correct === total){ showFb('🎉 बधाई हो! पूरी वर्ग पहेली सही है!', true); sayHi('शाबाश! पूरी वर्ग पहेली सही है।', 0.95); }
+          else { showFb('अभी ' + correct + ' / ' + total + ' अक्षर सही हैं। शेष खाने भरें।', false); }
+        }
+        render();
+      `;
+      return wrapInteractiveActivityShell(title, meaning || 'खानों पर टैप करें और नीचे दिए अक्षर बटनों से वर्ग पहेली भरें।', '', script);
+    }
+
+    return '';
+  }
+
+  function previewBuiltStudyActivity() {
+    const title = document.getElementById('lTitle').value.trim() || document.getElementById('lType').value;
+    const type = document.getElementById('lType').value;
+    const html = buildHtmlForSelectedStudyActivity();
+    const fileUrl = document.getElementById('lFileUrl') ? document.getElementById('lFileUrl').value.trim() : '';
+
+    if (html) {
+      openHtmlViewer(`👁️ Preview (${type}): ${title}`, html);
+    } else if (fileUrl) {
+      openFileViewer(`👁️ Preview (${type}): ${title}`, fileUrl);
+    } else {
+      showToast('Please enter activity content or click "Load Sample Data" first.');
+    }
+  }
+
+  // ================= DAILY TASKS & STUDENT PROGRESS =================
+  function getTodayDateStr() { return new Date().toISOString().slice(0, 10); }
+  function getStuProgressKey() { return 'lhws_stu_prog_' + (currentUser ? currentUser.student_uid : 'guest'); }
 
   function loadStuProgressState() {
     const today = getTodayDateStr();
     const fallback = {
-      xp: 0,
-      streak: 1,
-      hearts: 5,
-      unlockedUnits: ['u1'],
-      lastDate: today,
+      xp: 0, streak: 1, hearts: 5, unlockedUnits: ['u1'], lastDate: today,
       daily: { date: today, duoDone: false, pschoolDone: false, speakingDone: false, bonusClaimed: false }
     };
     try {
@@ -1354,20 +2611,11 @@
         parsed.daily = { date: today, duoDone: false, pschoolDone: false, speakingDone: false, bonusClaimed: false };
       }
       return parsed;
-    } catch {
-      return fallback;
-    }
+    } catch { return fallback; }
   }
 
   function saveStuProgressState(st) {
-    if (
-      st &&
-      st.daily &&
-      st.daily.duoDone &&
-      st.daily.pschoolDone &&
-      st.daily.speakingDone &&
-      !st.daily.bonusClaimed
-    ) {
+    if (st && st.daily && st.daily.duoDone && st.daily.pschoolDone && st.daily.speakingDone && !st.daily.bonusClaimed) {
       st.daily.bonusClaimed = true;
       st.xp = (st.xp || 0) + 50;
       st.hearts = Math.min(5, (st.hearts || 0) + 1);
@@ -1395,7 +2643,6 @@
     const box = document.getElementById('dailyTasksList');
     const badge = document.getElementById('dailyTaskSummaryBadge');
     if (!box) return;
-
     const st = loadStuProgressState();
     const d = st.daily;
     const tasks = [
@@ -1403,10 +2650,8 @@
       { title: '2. Finish 1 PSchool Skill Drill (+25 XP)', done: Boolean(d.pschoolDone), actionLabel: 'Practice Drill ▶', tab: 'stu-pschool' },
       { title: '3. Pass 1 Reading & Speaking Pronunciation Check (+25 XP)', done: Boolean(d.speakingDone), actionLabel: 'Practice Speaking ▶', tab: 'stu-lessons' }
     ];
-
     const doneCount = tasks.filter(t => t.done).length;
     if (badge) badge.textContent = `${doneCount} / 3 Completed`;
-
     box.innerHTML = tasks.map(t => `
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:#ffffff; padding:10px 12px; border-radius:10px; border:1px solid #fde68a;">
         <span style="font-weight:600; font-size:0.88rem; ${t.done ? 'text-decoration:line-through; color:#15803d;' : ''}">
@@ -1432,11 +2677,9 @@
   }
 
   function normStr(v) {
-  return String(v || '')
-    .toLowerCase()
-    .replace(/\b(district|dist|mandal|mdl|state)\b/g, '')
-    .replace(/[^a-z0-9]/g, '');
-}
+    return String(v || '').toLowerCase().replace(/\b(district|dist|mandal|mdl|state)\b/g, '').replace(/[^a-z0-9]/g, '');
+  }
+
   function selectLoginRole(role) {
     currentRole = role;
     ['student', 'teacher', 'hm', 'meo', 'deo', 'owner'].forEach(r => {
@@ -1462,9 +2705,7 @@
       if (uid === OWNER_UID && pw === OWNER_PASS) {
         currentUser = { role: 'owner', name: 'Savyasachi (Owner)' };
         openDashboard('owner');
-      } else {
-        showToast('Invalid Owner ID or Password');
-      }
+      } else { showToast('Invalid Owner ID or Password'); }
       return;
     }
 
@@ -1523,13 +2764,14 @@
       document.getElementById('teacherView').classList.remove('hidden');
       document.getElementById('loggedUserLabel').textContent = `${currentUser.teacher_name} (${currentUser.teacher_uid})`;
       document.getElementById('tchWelcome').textContent = `Welcome, ${currentUser.teacher_name}`;
-      document.getElementById('tchMeta').textContent = `${currentUser.school_name} • ${currentUser.mandal}, ${currentUser.district}, ${currentUser.state}`;
+      document.getElementById('tchMeta').textContent = `${currentUser.school_name} • ${currentUser.board || 'Board not specified'} • ${currentUser.mandal}, ${currentUser.district}, ${currentUser.state}`;
       renderSectionSummary();
       refreshBulkSectionDropdown();
       loadTeacherData();
     } else if (role === 'owner') {
       document.getElementById('ownerView').classList.remove('hidden');
       document.getElementById('loggedUserLabel').textContent = 'Owner Admin (Full Rights)';
+      onStudyMaterialTypeChange();
       loadOwnerData();
     }
   }
@@ -1541,7 +2783,6 @@
     document.getElementById('loginPassword').value = '';
   }
 
-  // Reliable Hindi Text-to-Speech across Desktop & Android Chrome
   if ('speechSynthesis' in window) {
     window.speechSynthesis.getVoices();
     window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
@@ -1549,10 +2790,7 @@
 
   function speakHindi(text, rate = 0.92) {
     if (!text) return;
-    if (!('speechSynthesis' in window)) {
-      showToast('Audio playback is not supported in this browser.');
-      return;
-    }
+    if (!('speechSynthesis' in window)) { showToast('Audio playback is not supported in this browser.'); return; }
     try {
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(String(text));
@@ -1562,18 +2800,11 @@
       const hiVoice = voices.find(v => v.lang && (v.lang.toLowerCase() === 'hi-in' || v.lang.toLowerCase().startsWith('hi')));
       if (hiVoice) utter.voice = hiVoice;
       window.speechSynthesis.speak(utter);
-    } catch (err) {
-      console.warn('TTS warning:', err);
-    }
+    } catch (err) { console.warn('TTS warning:', err); }
   }
 
-  // Pronunciation Speech Recognition & Similarity Evaluator
   function normalizeHindiForCompare(str) {
-    return String(str || '')
-      .replace(/[।.,!?'"“”‘’\-–—()[\]{}:;]/g, ' ')
-      .replace(/\s+/g, ' ')
-      .trim()
-      .toLowerCase();
+    return String(str || '').replace(/[।.,!?'"“”‘’\-–—()[\]{}:;]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
   }
 
   function scoreHindiPronunciation(targetText, spokenText) {
@@ -1581,14 +2812,11 @@
     const cleanSpoken = normalizeHindiForCompare(spokenText);
     if (!cleanTarget || !cleanSpoken) return 0;
     if (cleanTarget === cleanSpoken) return 100;
-
     const targetWords = cleanTarget.split(' ').filter(Boolean);
     const spokenWords = cleanSpoken.split(' ').filter(Boolean);
     let matched = 0;
     targetWords.forEach(tw => {
-      if (spokenWords.some(sw => sw === tw || (tw.length > 2 && (sw.includes(tw) || tw.includes(sw))))) {
-        matched++;
-      }
+      if (spokenWords.some(sw => sw === tw || (tw.length > 2 && (sw.includes(tw) || tw.includes(sw))))) matched++;
     });
     return Math.min(100, Math.round((matched / targetWords.length) * 100));
   }
@@ -1611,10 +2839,7 @@
     rec.maxAlternatives = 1;
 
     const origBtnHtml = btnEl ? btnEl.innerHTML : '';
-    if (btnEl) {
-      btnEl.disabled = true;
-      btnEl.innerHTML = '🔴 Listening... Speak Hindi now';
-    }
+    if (btnEl) { btnEl.disabled = true; btnEl.innerHTML = '🔴 Listening... Speak Hindi now'; }
     if (outBox) {
       outBox.classList.remove('hidden');
       outBox.innerHTML = `<span style="color:#2563eb; font-weight:600;">🎙️ Listening... Please read the Hindi text aloud clearly.</span>`;
@@ -1640,10 +2865,7 @@
       if (passed) {
         const st = loadStuProgressState();
         st.xp = (st.xp || 0) + 10;
-        if (!st.daily.speakingDone) {
-          st.daily.speakingDone = true;
-          st.xp += 25;
-        }
+        if (!st.daily.speakingDone) { st.daily.speakingDone = true; st.xp += 25; }
         saveStuProgressState(st);
         logPracticeToSupabase('Pronunciation Check', titleLabel, pct, 100);
         speakHindi('बहुत अच्छा!');
@@ -1651,16 +2873,11 @@
     };
 
     rec.onerror = (e) => {
-      if (outBox) {
-        outBox.innerHTML = `<span style="color:#dc2626;">⚠️ Mic error (${esc(e.error || 'no-speech')}). Check microphone permission and try again.</span>`;
-      }
+      if (outBox) outBox.innerHTML = `<span style="color:#dc2626;">⚠️ Mic error (${esc(e.error || 'no-speech')}). Check microphone permission and try again.</span>`;
     };
 
     rec.onend = () => {
-      if (btnEl) {
-        btnEl.disabled = false;
-        btnEl.innerHTML = origBtnHtml || '🎙️ Speak & Check';
-      }
+      if (btnEl) { btnEl.disabled = false; btnEl.innerHTML = origBtnHtml || '🎙️ Speak & Check'; }
     };
 
     rec.start();
@@ -1693,11 +2910,7 @@
 
   function getCustomActivitiesFor(section, slotId) {
     const cls = currentUser && currentUser.class_name ? currentUser.class_name : 'ALL';
-    return customHtmlActivitiesCache.filter(a =>
-      a.section === section &&
-      a.slot_id === slotId &&
-      (a.class_name === 'ALL' || a.class_name === cls)
-    );
+    return customHtmlActivitiesCache.filter(a => a.section === section && a.slot_id === slotId && (a.class_name === 'ALL' || a.class_name === cls));
   }
 
   function renderDuoUnits() {
@@ -1740,13 +2953,8 @@
     return acts
       .filter(a => a.format === 'question' && a.mcq && a.mcq.prompt)
       .map(a => ({
-        id: a.id,
-        type: 'mcq',
-        prompt: a.mcq.prompt,
-        te: a.desc_te || '',
-        options: a.mcq.options || [],
-        answer: a.mcq.answer,
-        speak: a.mcq.prompt
+        id: a.id, type: 'mcq', prompt: a.mcq.prompt, te: a.desc_te || '',
+        options: a.mcq.options || [], answer: a.mcq.answer, speak: a.mcq.prompt
       }));
   }
 
@@ -1757,11 +2965,8 @@
     const qs = [...builtInQs, ...customMcqs];
 
     if (!qs.length) {
-      if (customActs.length) {
-        launchCustomHtmlActivity(customActs[0].id, false);
-      } else {
-        showToast('No activities added to this unit yet. Owner can upload content in Path & PSchool Content!');
-      }
+      if (customActs.length) launchCustomHtmlActivity(customActs[0].id, false);
+      else showToast('No activities added to this unit yet. Owner can upload content in Path & PSchool Content!');
       return;
     }
     activeDuoSession = { unitId, qs, index: 0, correct: 0, selected: '', tiles: [], checked: false, isOk: false };
@@ -1788,11 +2993,7 @@
       const pct = Math.round((s.correct / s.qs.length) * 100);
       const earnedXp = s.correct * 10 + (pct >= 70 ? 20 : 0);
       st.xp += earnedXp;
-
-      if (!st.daily.duoDone) {
-        st.daily.duoDone = true;
-        st.xp += 30;
-      }
+      if (!st.daily.duoDone) { st.daily.duoDone = true; st.xp += 30; }
 
       const allUnits = getAllDuoUnits();
       const uIdx = allUnits.findIndex(u => u.id === s.unitId);
@@ -1866,13 +3067,8 @@
     s.checked = true;
     s.isOk = ans.trim() === q.answer.trim();
     const st = loadStuProgressState();
-    if (s.isOk) {
-      s.correct++;
-      st.xp += 10;
-      speakHindi(q.speak);
-    } else {
-      st.hearts = Math.max(0, st.hearts - 1);
-    }
+    if (s.isOk) { s.correct++; st.xp += 10; speakHindi(q.speak); }
+    else { st.hearts = Math.max(0, st.hearts - 1); }
     saveStuProgressState(st);
     renderDuoRunner();
   }
@@ -1892,7 +3088,7 @@
     renderDuoRunner();
   }
 
-  // ================= UPGRADED PSCHOOL DRILLS =================
+  // ================= PSCHOOL DRILLS =================
   let activePschool = null;
 
   function renderPschoolGrid() {
@@ -1952,20 +3148,14 @@
     ` : '';
 
     if (!p.items.length) {
-      box.innerHTML = `
-        ${customCatHtml}
-        <button type="button" class="btn btn-outline" onclick="activePschool=null; renderPschoolRunner();">← Back to Skill Categories</button>
-      `;
+      box.innerHTML = `${customCatHtml}<button type="button" class="btn btn-outline" onclick="activePschool=null; renderPschoolRunner();">← Back to Skill Categories</button>`;
       return;
     }
 
     if (p.idx >= p.items.length) {
       const st = loadStuProgressState();
       st.xp += p.score * 10;
-      if (!st.daily.pschoolDone) {
-        st.daily.pschoolDone = true;
-        st.xp += 25;
-      }
+      if (!st.daily.pschoolDone) { st.daily.pschoolDone = true; st.xp += 25; }
       saveStuProgressState(st);
       logPracticeToSupabase('PSchool Drill', p.cat, p.score, p.items.length);
       speakHindi('शाबाश! आपने यह अभ्यास पूरा कर लिया है।');
@@ -1981,9 +3171,7 @@
     }
 
     const q = p.items[p.idx];
-    if (autoTriggerSpeech && q.autoSpeak && q.speak) {
-      setTimeout(() => speakHindi(q.speak, 0.85), 180);
-    }
+    if (autoTriggerSpeech && q.autoSpeak && q.speak) setTimeout(() => speakHindi(q.speak, 0.85), 180);
 
     let interactiveBody = '';
     if (q.type === 'tiles') {
@@ -2026,17 +3214,8 @@
     `;
   }
 
-  function addPschoolTile(w) {
-    if (!activePschool || activePschool.answered) return;
-    activePschool.tiles.push(w);
-    renderPschoolRunner(false);
-  }
-
-  function removePschoolTile(idx) {
-    if (!activePschool || activePschool.answered) return;
-    activePschool.tiles.splice(idx, 1);
-    renderPschoolRunner(false);
-  }
+  function addPschoolTile(w) { if (!activePschool || activePschool.answered) return; activePschool.tiles.push(w); renderPschoolRunner(false); }
+  function removePschoolTile(idx) { if (!activePschool || activePschool.answered) return; activePschool.tiles.splice(idx, 1); renderPschoolRunner(false); }
 
   function checkPschoolTiles() {
     if (!activePschool || activePschool.answered || !activePschool.tiles.length) return;
@@ -2079,6 +3258,7 @@
       mandal: currentUser.mandal,
       district: currentUser.district,
       state: currentUser.state,
+      board: currentUser.board || '',
       activity_type: activityType,
       activity_title: title,
       score,
@@ -2117,30 +3297,18 @@
           try { meta = JSON.parse(row.meaning_helper || '{}'); } catch {}
           const isDuo = row.material_type.startsWith('DUOLINGO');
           return {
-            id: 'sb_' + row.id,
-            db_id: row.id,
-            section: isDuo ? 'duolingo' : 'pschool',
-            slot_id: meta.slot_id || (isDuo ? 'u1' : 'वर्ण'),
-            format: meta.format || 'html',
-            class_name: row.class_name || 'ALL',
-            title: row.title,
-            desc_te: meta.desc_te || '',
-            xp: Number(meta.xp) || 25,
-            html_content: row.html_content || '',
-            file_url: row.file_url || '',
-            hindi_text: row.hindi_text || '',
-            mcq: meta.mcq || null
+            id: 'sb_' + row.id, db_id: row.id, section: isDuo ? 'duolingo' : 'pschool',
+            slot_id: meta.slot_id || (isDuo ? 'u1' : 'वर्ण'), format: meta.format || 'html',
+            class_name: row.class_name || 'ALL', title: row.title, desc_te: meta.desc_te || '',
+            xp: Number(meta.xp) || 25, html_content: row.html_content || '', file_url: row.file_url || '',
+            hindi_text: row.hindi_text || '', mcq: meta.mcq || null
           };
         });
       }
-    } catch (e) {
-      console.warn('Supabase custom activities fallback to local:', e);
-    }
+    } catch (e) { console.warn('Supabase custom activities fallback to local:', e); }
 
     let localList = [];
-    try {
-      localList = JSON.parse(localStorage.getItem(CUSTOM_ACT_LOCAL_KEY) || '[]');
-    } catch { localList = []; }
+    try { localList = JSON.parse(localStorage.getItem(CUSTOM_ACT_LOCAL_KEY) || '[]'); } catch { localList = []; }
 
     const merged = [...remoteList];
     localList.forEach(loc => {
@@ -2231,10 +3399,7 @@
 
   function launchCustomHtmlActivity(actId, isOwnerPreview = false) {
     const act = customHtmlActivitiesCache.find(a => String(a.id) === String(actId));
-    if (!act) {
-      showToast('Activity content not found.');
-      return;
-    }
+    if (!act) { showToast('Activity content not found.'); return; }
     renderActivityModalContent(act, isOwnerPreview);
   }
 
@@ -2244,13 +3409,8 @@
     const xpGain = Number(act.xp) || 25;
     const st = loadStuProgressState();
     st.xp = (st.xp || 0) + xpGain;
-    if (act.section === 'duolingo' && !st.daily.duoDone) {
-      st.daily.duoDone = true;
-      st.xp += 30;
-    } else if (act.section === 'pschool' && !st.daily.pschoolDone) {
-      st.daily.pschoolDone = true;
-      st.xp += 25;
-    }
+    if (act.section === 'duolingo' && !st.daily.duoDone) { st.daily.duoDone = true; st.xp += 30; }
+    else if (act.section === 'pschool' && !st.daily.pschoolDone) { st.daily.pschoolDone = true; st.xp += 25; }
     saveStuProgressState(st);
     const label = act.section === 'duolingo' ? 'Duolingo HTML Activity' : 'PSchool HTML Drill';
     await logPracticeToSupabase(label, act.title, 10, 10);
@@ -2259,32 +3419,46 @@
     speakHindi('बहुत बढ़िया! आपने यह गतिविधि पूरी कर ली है।');
   }
 
+  async function completeStudentLessonActivity(lessonId) {
+    const l = studentLessonsCache.find(x => x.id === lessonId);
+    if (!l) return;
+    const st = loadStuProgressState();
+    st.xp = (st.xp || 0) + 20;
+    if (!st.daily.speakingDone) { st.daily.speakingDone = true; st.xp += 25; }
+    saveStuProgressState(st);
+    await logPracticeToSupabase(l.material_type || 'Study Activity', l.title, 10, 10);
+    document.getElementById('viewerModal').classList.add('hidden');
+    showToast('🎉 Activity Completed! +20 XP earned!');
+    speakHindi('शाबाश! आपने यह गतिविधि पूरी कर ली है।');
+  }
+
   async function loadStudentData() {
     await fetchCustomGroups();
     await fetchCustomHtmlActivities();
     renderDuoUnits();
     renderPschoolGrid();
     const { data: lessons } = await sb.from('lessons').select('*').order('created_at', { ascending: false });
-    studentLessonsCache = (lessons || []).filter(l => !['DUOLINGO_HTML', 'PSCHOOL_HTML', 'DUOLINGO_ITEM', 'PSCHOOL_ITEM', 'DUO_UNIT_DEF', 'PSCHOOL_CAT_DEF'].includes(l.material_type) && (l.class_name === currentUser.class_name || l.class_name === 'ALL'));
+    studentLessonsCache = (lessons || []).filter(l => (!l.board || l.board === 'ALL' || String(l.board).toLowerCase() === String(currentUser.board || '').toLowerCase()) && !['DUOLINGO_HTML', 'PSCHOOL_HTML', 'DUOLINGO_ITEM', 'PSCHOOL_ITEM', 'DUO_UNIT_DEF', 'PSCHOOL_CAT_DEF'].includes(l.material_type) && (l.class_name === currentUser.class_name || l.class_name === 'ALL'));
     const container = document.getElementById('studentLessonsList');
 
     if (!studentLessonsCache.length) {
-      container.innerHTML = `<div class="card"><p>No extra teacher lessons uploaded yet for ${esc(currentUser.class_name)}. Practice the 3 Reading & Speaking exercises above!</p></div>`;
+      container.innerHTML = `<div class="card"><p>No extra teacher/owner study activities published yet for ${esc(currentUser.class_name)}. Practice the Reading & Speaking exercises below!</p></div>`;
     } else {
       container.innerHTML = studentLessonsCache.map(l => {
         const words = (l.hindi_text || '').split(/\s+/).filter(Boolean);
         const wordChips = words.map(w => `<span class="word-chip hindi" data-text="${esc(w)}" onclick="speakHindi(this.dataset.text, 0.85)">${esc(w)}</span>`).join('');
         const pronResultId = `lesson-pron-${l.id}`;
+        const isInteractiveType = Boolean(ACTIVITY_15_META[l.material_type]) || Boolean(l.html_content);
         return `
-          <div class="card">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-              <h3>${esc(l.title)}</h3>
-              <span class="badge">${esc(l.material_type)}</span>
+          <div class="card" style="border-left:4px solid var(--secondary);">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+              <h3 class="hindi">${esc(l.title)}</h3>
+              <span class="badge badge-blue">🎮 ${esc(l.material_type)}</span>
             </div>
-            ${l.hindi_text ? `
+            ${l.meaning_helper ? `<p style="font-size:0.88rem; color:#475569; margin-bottom:10px;">💡 ${esc(l.meaning_helper)}</p>` : ''}
+            ${l.hindi_text && !l.html_content ? `
               <div style="background:#f0fdf4; padding:14px; border-radius:12px; margin-bottom:10px;">
                 <div style="margin-bottom:10px;">${wordChips}</div>
-                ${l.meaning_helper ? `<p style="font-size:0.88rem; color:#475569; margin-bottom:10px;">💡 ${esc(l.meaning_helper)}</p>` : ''}
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
                   <button type="button" class="btn btn-primary" data-text="${esc(l.hindi_text)}" onclick="speakHindi(this.dataset.text, 0.92)">🔊 Listen</button>
                   <button type="button" class="btn btn-secondary" data-text="${esc(l.hindi_text)}" data-title="${esc(l.title)}" onclick="checkPronunciationWithMic(this.dataset.text, '${pronResultId}', this, this.dataset.title)">🎙️ Speak & Check</button>
@@ -2293,8 +3467,8 @@
               </div>
             ` : ''}
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              ${l.file_url ? `<button class="btn btn-secondary" onclick="openFileLesson(${l.id})">📂 Open File</button>` : ''}
-              ${l.html_content ? `<button class="btn btn-secondary" onclick="openHtmlLesson(${l.id})">🧩 Open Interactive Lesson</button>` : ''}
+              ${isInteractiveType && l.html_content ? `<button class="btn btn-primary" onclick="openStudentInteractiveLesson(${l.id})">▶️ Start Interactive Activity (+20 XP)</button>` : ''}
+              ${l.file_url ? `<button class="btn btn-secondary" onclick="openFileLesson(${l.id})">📂 Open File / Link</button>` : ''}
             </div>
           </div>
         `;
@@ -2302,7 +3476,7 @@
     }
 
     const { data: quizzes } = await sb.from('quizzes').select('*').order('created_at', { ascending: false });
-    studentQuizzesCache = (quizzes || []).filter(q => q.class_name === currentUser.class_name || q.class_name === 'ALL');
+    studentQuizzesCache = (quizzes || []).filter(q => (!q.board || q.board === 'ALL' || String(q.board).toLowerCase() === String(currentUser.board || '').toLowerCase()) && (q.class_name === currentUser.class_name || q.class_name === 'ALL'));
     const qContainer = document.getElementById('studentQuizzesList');
     qContainer.innerHTML = studentQuizzesCache.length
       ? studentQuizzesCache.map(q => `
@@ -2317,6 +3491,24 @@
       : `<div class="card"><p>No class tests published yet.</p></div>`;
 
     loadStudentProgress();
+  }
+
+  function openStudentInteractiveLesson(id) {
+    const l = studentLessonsCache.find(x => x.id === id);
+    if (!l) return;
+    document.getElementById('modalTitle').textContent = `🎮 ${l.title} (${l.material_type})`;
+    const body = document.getElementById('modalBody');
+    body.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:#f0fdf4; border:1px solid #86efac; border-radius:10px; padding:10px 12px; margin-bottom:12px;">
+        <span style="font-size:0.84rem; color:#166534; font-weight:600;">Complete the activity below and tap <strong>Mark Completed</strong> to earn <strong>+20 XP</strong>!</span>
+        <button type="button" class="btn btn-primary" style="padding:6px 14px;" onclick="completeStudentLessonActivity(${l.id})">✅ Mark Completed (+20 XP)</button>
+      </div>
+    `;
+    const iframe = document.createElement('iframe');
+    iframe.style.cssText = 'width:100%; height:72vh; border:1px solid #cbd5e1; border-radius:10px; background:#fff;';
+    iframe.srcdoc = l.html_content;
+    body.appendChild(iframe);
+    document.getElementById('viewerModal').classList.remove('hidden');
   }
 
   async function loadStudentProgress() {
@@ -2406,7 +3598,7 @@
   function openHtmlViewer(title, html) {
     document.getElementById('modalTitle').textContent = title;
     const iframe = document.createElement('iframe');
-    iframe.style.cssText = 'width:100%; height:70vh; border:1px solid #cbd5e1; border-radius:8px;';
+    iframe.style.cssText = 'width:100%; height:72vh; border:1px solid #cbd5e1; border-radius:10px; background:#fff;';
     iframe.srcdoc = html;
     const body = document.getElementById('modalBody');
     body.innerHTML = '';
@@ -2417,39 +3609,40 @@
 
   // ================= OFFICIAL DASHBOARD (STRICT JURISDICTION SCOPING) =================
   function normSchool(v) {
-  return normStr(v).replace(/^(zphs|zpp|gps|mpps|govt|government|highschool|school)/g, '');
-}
-
-function matchesOfficialJurisdiction(record) {
-  if (!currentUser || !record) return false;
-  const uState = normStr(currentUser.state);
-  const uDist = normStr(currentUser.district);
-  const uMandal = normStr(currentUser.mandal);
-  const uSchool = normSchool(currentUser.school_name);
-
-  const rState = normStr(record.state);
-  const rDist = normStr(record.district);
-  const rMandal = normStr(record.mandal);
-  const rSchool = normSchool(record.school_name);
-
-  if (currentUser.role === 'hm') {
-    if (uState && rState && uState !== rState) return false;
-    if (uDist && rDist && uDist !== rDist) return false;
-    if (uMandal && rMandal && uMandal !== rMandal) return false;
-    if (!uSchool || !rSchool) return false;
-    return uSchool === rSchool || rSchool.includes(uSchool) || uSchool.includes(rSchool);
+    return normStr(v).replace(/^(zphs|zpp|gps|mpps|govt|government|highschool|school)/g, '');
   }
-  if (currentUser.role === 'meo') {
-    if (uState && rState && uState !== rState) return false;
-    if (uDist && rDist && uDist !== rDist) return false;
-    return Boolean(uMandal) && uMandal === rMandal;
+
+  function matchesOfficialJurisdiction(record) {
+    if (!currentUser || !record) return false;
+    const uState = normStr(currentUser.state);
+    const uDist = normStr(currentUser.district);
+    const uMandal = normStr(currentUser.mandal);
+    const uSchool = normSchool(currentUser.school_name);
+
+    const rState = normStr(record.state);
+    const rDist = normStr(record.district);
+    const rMandal = normStr(record.mandal);
+    const rSchool = normSchool(record.school_name);
+
+    if (currentUser.role === 'hm') {
+      if (uState && rState && uState !== rState) return false;
+      if (uDist && rDist && uDist !== rDist) return false;
+      if (uMandal && rMandal && uMandal !== rMandal) return false;
+      if (!uSchool || !rSchool) return false;
+      return uSchool === rSchool || rSchool.includes(uSchool) || uSchool.includes(rSchool);
+    }
+    if (currentUser.role === 'meo') {
+      if (uState && rState && uState !== rState) return false;
+      if (uDist && rDist && uDist !== rDist) return false;
+      return Boolean(uMandal) && uMandal === rMandal;
+    }
+    if (currentUser.role === 'deo') {
+      if (uState && rState && uState !== rState) return false;
+      return Boolean(uDist) && uDist === rDist;
+    }
+    return false;
   }
-  if (currentUser.role === 'deo') {
-    if (uState && rState && uState !== rState) return false;
-    return Boolean(uDist) && uDist === rDist;
-  }
-  return false;
-}
+
   async function loadOfficialData() {
     const [{ data: res }, { data: stus }] = await Promise.all([
       sb.from('results').select('*').order('created_at', { ascending: false }),
@@ -2461,10 +3654,7 @@ function matchesOfficialJurisdiction(record) {
 
     const mandalSelect = document.getElementById('offFilterMandal');
     if (currentUser.role === 'deo') {
-      const mandals = [...new Set([
-        ...officialStudentsCache.map(s => s.mandal),
-        ...officialResultsCache.map(r => r.mandal)
-      ].filter(Boolean))].sort();
+      const mandals = [...new Set([...officialStudentsCache.map(s => s.mandal), ...officialResultsCache.map(r => r.mandal)].filter(Boolean))].sort();
       mandalSelect.innerHTML = `<option value="ALL">All Mandals in ${esc(currentUser.district)}</option>` +
         mandals.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
       mandalSelect.classList.remove('hidden');
@@ -2480,12 +3670,8 @@ function matchesOfficialJurisdiction(record) {
   function populateOfficialSchoolDropdown() {
     const selectedMandal = document.getElementById('offFilterMandal').value;
     const allSchools = [...new Set([
-      ...officialStudentsCache
-        .filter(s => selectedMandal === 'ALL' || normStr(s.mandal) === normStr(selectedMandal))
-        .map(s => s.school_name),
-      ...officialResultsCache
-        .filter(r => selectedMandal === 'ALL' || normStr(r.mandal) === normStr(selectedMandal))
-        .map(r => r.school_name)
+      ...officialStudentsCache.filter(s => selectedMandal === 'ALL' || normStr(s.mandal) === normStr(selectedMandal)).map(s => s.school_name),
+      ...officialResultsCache.filter(r => selectedMandal === 'ALL' || normStr(r.mandal) === normStr(selectedMandal)).map(r => r.school_name)
     ].filter(Boolean))].sort();
 
     const schoolSel = document.getElementById('offFilterSchool');
@@ -2496,44 +3682,23 @@ function matchesOfficialJurisdiction(record) {
     }
   }
 
-  function onOfficialMandalFilterChange() {
-    populateOfficialSchoolDropdown();
-    renderOfficialReports();
-  }
+  function onOfficialMandalFilterChange() { populateOfficialSchoolDropdown(); renderOfficialReports(); }
 
   function renderOfficialReports() {
     const mnd = document.getElementById('offFilterMandal').value;
     const sch = document.getElementById('offFilterSchool').value;
     const cls = document.getElementById('offFilterClass').value;
 
-    const filteredStudents = officialStudentsCache.filter(s => {
-      const mOk = mnd === 'ALL' || normStr(s.mandal) === normStr(mnd);
-      const sOk = sch === 'ALL' || normStr(s.school_name) === normStr(sch);
-      const cOk = cls === 'ALL' || s.class_name === cls;
-      return mOk && sOk && cOk;
-    });
+    const filteredStudents = officialStudentsCache.filter(s => (mnd === 'ALL' || normStr(s.mandal) === normStr(mnd)) && (sch === 'ALL' || normStr(s.school_name) === normStr(sch)) && (cls === 'ALL' || s.class_name === cls));
+    const filtered = officialResultsCache.filter(r => (mnd === 'ALL' || normStr(r.mandal) === normStr(mnd)) && (sch === 'ALL' || normStr(r.school_name) === normStr(sch)) && (cls === 'ALL' || r.class_name === cls));
 
-    const filtered = officialResultsCache.filter(r => {
-      const mOk = mnd === 'ALL' || normStr(r.mandal) === normStr(mnd);
-      const sOk = sch === 'ALL' || normStr(r.school_name) === normStr(sch);
-      const cOk = cls === 'ALL' || r.class_name === cls;
-      return mOk && sOk && cOk;
-    });
-
-    const uniqueSchools = new Set([
-      ...filteredStudents.map(s => normStr(s.school_name)),
-      ...filtered.map(r => normStr(r.school_name))
-    ].filter(Boolean));
-
+    const uniqueSchools = new Set([...filteredStudents.map(s => normStr(s.school_name)), ...filtered.map(r => normStr(r.school_name))].filter(Boolean));
     document.getElementById('offStatSchools').textContent = uniqueSchools.size;
     document.getElementById('offStatStudents').textContent = filteredStudents.length;
     document.getElementById('offStatAttempts').textContent = filtered.length;
-    const avg = filtered.length
-      ? Math.round(filtered.reduce((s, r) => s + (r.total_marks ? (r.score / r.total_marks) * 100 : 0), 0) / filtered.length)
-      : 0;
+    const avg = filtered.length ? Math.round(filtered.reduce((s, r) => s + (r.total_marks ? (r.score / r.total_marks) * 100 : 0), 0) / filtered.length) : 0;
     document.getElementById('offStatAvg').textContent = avg + '%';
 
-    // School-wise summary table
     const schoolMap = {};
     filteredStudents.forEach(s => {
       const key = s.school_name || 'School';
@@ -2552,38 +3717,20 @@ function matchesOfficialJurisdiction(record) {
       ? schoolNames.map(name => {
           const info = schoolMap[name];
           const sAvg = info.attempts ? Math.round(info.sumPct / info.attempts) + '%' : '—';
-          return `<tr>
-            <td>${esc(info.mandal)}</td>
-            <td><strong>${esc(name)}</strong></td>
-            <td>${info.students}</td>
-            <td>${info.attempts}</td>
-            <td><strong>${sAvg}</strong></td>
-          </tr>`;
+          return `<tr><td>${esc(info.mandal)}</td><td><strong>${esc(name)}</strong></td><td>${info.students}</td><td>${info.attempts}</td><td><strong>${sAvg}</strong></td></tr>`;
         }).join('')
       : `<tr><td colspan="5">No schools or student data found in this jurisdiction yet.</td></tr>`;
 
     document.getElementById('offResultsBody').innerHTML = filtered.length
       ? filtered.map(r => {
           const pct = r.total_marks ? Math.round((r.score / r.total_marks) * 100) : 0;
-          return `<tr>
-            <td>${esc(r.mandal)}</td>
-            <td>${esc(r.school_name)}</td>
-            <td>${esc(r.class_name)}</td>
-            <td>${esc(r.student_name)}</td>
-            <td>${esc(r.activity_title)}</td>
-            <td>${r.score}/${r.total_marks}</td>
-            <td><strong>${pct}%</strong></td>
-          </tr>`;
+          return `<tr><td>${esc(r.mandal)}</td><td>${esc(r.school_name)}</td><td>${esc(r.class_name)}</td><td>${esc(r.student_name)}</td><td>${esc(r.activity_title)}</td><td>${r.score}/${r.total_marks}</td><td><strong>${pct}%</strong></td></tr>`;
         }).join('')
       : `<tr><td colspan="7">No records found for this filter.</td></tr>`;
 
     const groups = {};
     filtered.forEach(r => {
-      const k = currentUser.role === 'deo' && mnd === 'ALL'
-        ? (r.mandal || 'Mandal')
-        : sch === 'ALL'
-          ? (r.school_name || 'School')
-          : (r.class_name || 'Class');
+      const k = currentUser.role === 'deo' && mnd === 'ALL' ? (r.mandal || 'Mandal') : sch === 'ALL' ? (r.school_name || 'School') : (r.class_name || 'Class');
       if (!groups[k]) groups[k] = { sum: 0, count: 0 };
       groups[k].sum += r.total_marks ? (r.score / r.total_marks) * 100 : 0;
       groups[k].count++;
@@ -2611,19 +3758,15 @@ function matchesOfficialJurisdiction(record) {
   }
 
   // ================= TEACHER DASHBOARD =================
-  function getSectionMapKey() {
-    return 'lhws_sections_' + (currentUser ? currentUser.school_name : 'default');
-  }
+  function getSectionMapKey() { return 'lhws_sections_' + (currentUser ? currentUser.school_name : 'default'); }
 
   function loadSectionMap() {
     const def = {
       'Class 1': ['A'], 'Class 2': ['A'], 'Class 3': ['A'], 'Class 4': ['A'], 'Class 5': ['A'],
       'Class 6': ['A', 'B'], 'Class 7': ['A', 'B'], 'Class 8': ['A', 'B'], 'Class 9': ['A'], 'Class 10': ['A']
     };
-    try {
-      const raw = localStorage.getItem(getSectionMapKey());
-      return raw ? { ...def, ...JSON.parse(raw) } : def;
-    } catch { return def; }
+    try { const raw = localStorage.getItem(getSectionMapKey()); return raw ? { ...def, ...JSON.parse(raw) } : def; }
+    catch { return def; }
   }
 
   function saveClassSectionCount() {
@@ -2690,16 +3833,9 @@ function matchesOfficialJurisdiction(record) {
       const uid = `${schoolPrefix}-${className.replace(/\D/g, '')}${section}-${rand + i}`;
       const pw = 'hin' + Math.floor(100 + Math.random() * 900);
       return {
-        teacher_id: currentUser.id,
-        state: currentUser.state,
-        district: currentUser.district,
-        mandal: currentUser.mandal,
-        school_name: currentUser.school_name,
-        class_name: className,
-        section,
-        student_name: name,
-        student_uid: uid,
-        password: pw
+        teacher_id: currentUser.id, state: currentUser.state, board: currentUser.board || '',
+        district: currentUser.district, mandal: currentUser.mandal, school_name: currentUser.school_name,
+        class_name: className, section, student_name: name, student_uid: uid, password: pw
       };
     });
 
@@ -2760,47 +3896,77 @@ function matchesOfficialJurisdiction(record) {
   function renderTeacherReports() {
     const cls = document.getElementById('tchReportClass').value;
     const search = document.getElementById('tchSearchStudent').value.trim().toLowerCase();
-
     const filtered = teacherResultsCache.filter(r => {
       const matchClass = cls === 'ALL' || r.class_name === cls;
-      const matchSearch = !search || r.student_name.toLowerCase().includes(search) || r.student_uid.toLowerCase().includes(search);
+      const matchSearch = !search || (r.student_name || '').toLowerCase().includes(search) || (r.student_uid || '').toLowerCase().includes(search);
       return matchClass && matchSearch;
     });
 
     document.getElementById('tchResultsBody').innerHTML = filtered.length
       ? filtered.map(r => {
           const pct = r.total_marks ? Math.round((r.score / r.total_marks) * 100) : 0;
-          return `<tr>
-            <td>${esc(r.student_name)}</td>
-            <td>${esc(r.student_uid)}</td>
-            <td>${esc(r.class_name)}</td>
-            <td>${esc(r.activity_title)} (${esc(r.activity_type)})</td>
-            <td>${r.score}/${r.total_marks}</td>
-            <td><strong>${pct}%</strong></td>
-          </tr>`;
+          return `<tr><td>${esc(r.student_name)}</td><td>${esc(r.student_uid)}</td><td>${esc(r.class_name)}</td><td>${esc(r.activity_title)} (${esc(r.activity_type)})</td><td>${r.score}/${r.total_marks}</td><td><strong>${pct}%</strong></td></tr>`;
         }).join('')
       : `<tr><td colspan="6">No performance records found.</td></tr>`;
 
+    const studentSelect = document.getElementById('teacherShareStudent');
+    if (studentSelect) {
+      const previous = studentSelect.value;
+      const students = [...teacherStudentsCache].sort((a,b) => (a.student_name || '').localeCompare(b.student_name || ''));
+      studentSelect.innerHTML = '<option value="">Select a student</option>' + students.map(st =>
+        `<option value="${esc(st.student_uid)}">${esc(st.student_name)} — ${esc(st.class_name)} (${esc(st.student_uid)})</option>`).join('');
+      if (students.some(st => st.student_uid === previous)) studentSelect.value = previous;
+    }
+
     const groups = {};
     filtered.forEach(r => {
-      const key = cls === 'ALL' ? r.class_name : r.student_name;
+      const key = cls === 'ALL' ? (r.class_name || 'Unassigned') : (r.student_name || 'Student');
       if (!groups[key]) groups[key] = { sumPct: 0, count: 0 };
-      groups[key].sumPct += r.total_marks ? (r.score / r.total_marks) * 100 : 0;
+      groups[key].sumPct += r.total_marks ? (Number(r.score) / Number(r.total_marks)) * 100 : 0;
       groups[key].count++;
     });
-
     const labels = Object.keys(groups);
     const values = labels.map(k => Math.round(groups[k].sumPct / groups[k].count));
+    const chartType = document.getElementById('teacherChartType')?.value || 'bar';
     if (teacherChartInstance) teacherChartInstance.destroy();
+    const palette = ['#2563eb','#16a34a','#f59e0b','#9333ea','#ec4899','#0891b2','#ef4444','#84cc16','#f97316','#6366f1'];
     teacherChartInstance = new Chart(document.getElementById('teacherChart').getContext('2d'), {
-      type: 'bar',
-      data: { labels, datasets: [{ label: 'Average Score (%)', data: values, backgroundColor: '#16a34a', borderRadius: 6 }] },
-      options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } }
+      type: chartType,
+      data: { labels, datasets: [{
+        label: 'Average Score (%)', data: values,
+        backgroundColor: chartType === 'line' ? '#2563eb' : palette,
+        borderColor: chartType === 'line' ? '#1d4ed8' : palette,
+        borderWidth: 2, borderRadius: chartType === 'bar' ? 7 : 0,
+        fill: chartType === 'line' ? false : undefined, tension: 0.3
+      }]},
+      options: { responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: chartType === 'pie' || chartType === 'doughnut' } },
+        scales: (chartType === 'pie' || chartType === 'doughnut') ? {} : { y: { beginAtZero: true, max: 100, title: { display: true, text: 'Average score (%)' } } }
+      }
     });
   }
 
+  function shareSelectedStudentWhatsApp() {
+    const uid = document.getElementById('teacherShareStudent')?.value;
+    if (!uid) { showToast('Please select a student first.'); return; }
+    const st = teacherStudentsCache.find(x => x.student_uid === uid);
+    if (!st) { showToast('Student record not found.'); return; }
+    const rows = teacherResultsCache.filter(r => r.student_uid === uid);
+    if (!rows.length) { showToast('No performance records available for this student yet.'); return; }
+    const totalActivities = rows.length;
+    const totalScore = rows.reduce((n,r) => n + Number(r.score || 0), 0);
+    const totalMarks = rows.reduce((n,r) => n + Number(r.total_marks || 0), 0);
+    const average = totalMarks ? Math.round(totalScore / totalMarks * 100) : 0;
+    const best = Math.max(...rows.map(r => r.total_marks ? Math.round(Number(r.score) / Number(r.total_marks) * 100) : 0));
+    const recent = rows.slice(0, 5).map(r => `• ${r.activity_title || r.activity_type}: ${r.score}/${r.total_marks} (${r.total_marks ? Math.round(Number(r.score)/Number(r.total_marks)*100) : 0}%)`).join('\n');
+    const msg = `📘 STUDENT PERFORMANCE REPORT\nLearn Hindi with Savyasachi\n\nStudent: ${st.student_name}\nStudent UID: ${st.student_uid}\nClass / Section: ${st.class_name} / ${st.section || 'A'}\nSchool: ${st.school_name || currentUser.school_name}\nBoard: ${currentUser.board || 'Not specified'}\n\nActivities completed: ${totalActivities}\nOverall score: ${totalScore}/${totalMarks}\nAverage: ${average}%\nBest activity: ${best}%\n\nRecent performance:\n${recent}\n\nKeep learning and improving!`;
+    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+  }
+
   function shareTeacherWhatsApp() {
-    const msg = `Learn Hindi with Savyasachi - School Summary\nSchool: ${currentUser.school_name}\nTotal Students: ${teacherStudentsCache.length}\nTotal Recorded Activities: ${teacherResultsCache.length}`;
+    const total = teacherResultsCache.length;
+    const avg = total ? Math.round(teacherResultsCache.reduce((n,r) => n + (r.total_marks ? Number(r.score)/Number(r.total_marks)*100 : 0), 0) / total) : 0;
+    const msg = `Learn Hindi with Savyasachi - School Summary\nSchool: ${currentUser.school_name}\nBoard: ${currentUser.board || 'Not specified'}\nTotal Students: ${teacherStudentsCache.length}\nTotal Recorded Activities: ${total}\nAverage Score: ${avg}%`;
     window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
   }
 
@@ -2811,7 +3977,7 @@ function matchesOfficialJurisdiction(record) {
     const body = document.getElementById('modalBody');
     body.innerHTML = `
       <div style="margin-bottom:10px;">
-        <span class="badge badge-blue">${esc(item.resource_type)}</span>
+        <span class="badge badge-blue">${esc(item.resource_type)}</span> <span class="badge">${esc(item.board || 'All Boards')}</span>
         <span style="font-size:0.82rem; color:var(--muted); margin-left:8px;">Received: ${new Date(item.created_at).toLocaleDateString()}</span>
       </div>
       ${item.message_text ? `<div class="hindi" style="background:#f8fafc; border:1px solid var(--border); padding:14px; border-radius:10px; margin-bottom:12px; white-space:pre-wrap;">${esc(item.message_text)}</div>` : ''}
@@ -2831,7 +3997,9 @@ function matchesOfficialJurisdiction(record) {
     const { data } = await sb.from('teacher_resources').select('*').order('created_at', { ascending: false });
     const norm = v => (v || '').trim().toLowerCase();
     teacherResourcesCache = (data || []).filter(item => {
+      if (item.board && item.board !== 'ALL' && norm(item.board) !== norm(currentUser.board)) return false;
       if (item.target_scope === 'ALL') return true;
+      if (item.target_scope === 'BOARD') return norm(item.target_value || item.board) === norm(currentUser.board);
       if (item.target_scope === 'STATE') return norm(item.target_value) === norm(currentUser.state);
       if (item.target_scope === 'DISTRICT') return norm(item.target_value) === norm(currentUser.district);
       if (item.target_scope === 'MANDAL') return norm(item.target_value) === norm(currentUser.mandal);
@@ -2848,7 +4016,7 @@ function matchesOfficialJurisdiction(record) {
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
               <h3>${esc(item.title)}</h3>
               <div>
-                <span class="badge badge-blue">${esc(item.resource_type)}</span>
+                <span class="badge badge-blue">${esc(item.resource_type)}</span> <span class="badge">${esc(item.board || 'All Boards')}</span>
                 <span style="font-size:0.78rem; color:var(--muted); margin-left:6px;">${new Date(item.created_at).toLocaleDateString()}</span>
               </div>
             </div>
@@ -2868,17 +4036,10 @@ function matchesOfficialJurisdiction(record) {
     const message = document.getElementById('tqMessage').value.trim();
     if (!subject || !message) { showToast('Enter Subject and Details.'); return; }
     const { error } = await sb.from('teacher_queries').insert([{
-      teacher_uid: currentUser.teacher_uid,
-      teacher_name: currentUser.teacher_name,
-      school_name: currentUser.school_name,
-      mandal: currentUser.mandal,
-      district: currentUser.district,
-      state: currentUser.state,
-      category: document.getElementById('tqCategory').value,
-      class_name: document.getElementById('tqClass').value,
-      subject,
-      message,
-      status: 'Pending'
+      teacher_uid: currentUser.teacher_uid, teacher_name: currentUser.teacher_name,
+      school_name: currentUser.school_name, mandal: currentUser.mandal, district: currentUser.district,
+      state: currentUser.state, category: document.getElementById('tqCategory').value,
+      class_name: document.getElementById('tqClass').value, subject, message, status: 'Pending'
     }]);
     if (error) { showToast('Error: ' + error.message); return; }
     document.getElementById('tqSubject').value = '';
@@ -2910,6 +4071,7 @@ function matchesOfficialJurisdiction(record) {
     if (tabId === 'own-analytics') renderOwnerAnalytics();
     if (tabId === 'own-officials') loadOwnerOfficials();
     if (tabId === 'own-queries') loadOwnerQueries();
+    if (tabId === 'own-content') { onStudyMaterialTypeChange(); loadOwnerLessons(); }
     if (tabId === 'own-activities') { fetchCustomGroups().then(() => { updateActivityTargetOptions(); renderCustomGroupsManager(); loadOwnerHtmlActivities(); }); }
   }
 
@@ -2936,26 +4098,34 @@ function matchesOfficialJurisdiction(record) {
     const groupBy = document.getElementById('ownGroupBy').value;
     const stateFilter = document.getElementById('ownFilterState').value;
     const list = stateFilter === 'ALL' ? ownerResultsCache : ownerResultsCache.filter(r => r.state === stateFilter);
-
     const groups = {};
     list.forEach(r => {
       const key = r[groupBy] || 'Unspecified';
       if (!groups[key]) groups[key] = { sumPct: 0, count: 0 };
-      groups[key].sumPct += r.total_marks ? (r.score / r.total_marks) * 100 : 0;
+      groups[key].sumPct += r.total_marks ? (Number(r.score) / Number(r.total_marks)) * 100 : 0;
       groups[key].count++;
     });
-
     const labels = Object.keys(groups);
     const values = labels.map(k => Math.round(groups[k].sumPct / groups[k].count));
     document.getElementById('ownAnalyticsBody').innerHTML = labels.length
       ? labels.map((k, i) => `<tr><td><strong>${esc(k)}</strong></td><td>${groups[k].count}</td><td>${values[i]}%</td></tr>`).join('')
-      : `<tr><td colspan="3">No student activity recorded yet.</td></tr>`;
+      : `<tr><td colspan="3">No student activity recorded yet. New results will appear as students practise.</td></tr>`;
 
     if (ownerChartInstance) ownerChartInstance.destroy();
+    const chartType = document.getElementById('ownChartType')?.value || 'bar';
+    const palette = ['#2563eb','#16a34a','#f59e0b','#9333ea','#ec4899','#0891b2','#ef4444','#84cc16','#f97316','#6366f1'];
     ownerChartInstance = new Chart(document.getElementById('ownerChart').getContext('2d'), {
-      type: 'bar',
-      data: { labels, datasets: [{ label: 'Average Score (%)', data: values, backgroundColor: '#2563eb', borderRadius: 6 }] },
-      options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 100 } } }
+      type: chartType,
+      data: { labels, datasets: [{
+        label: 'Average Score (%)', data: values,
+        backgroundColor: chartType === 'line' ? '#7c3aed' : palette,
+        borderColor: chartType === 'line' ? '#6d28d9' : palette,
+        borderWidth: 2, borderRadius: chartType === 'bar' ? 7 : 0, tension: 0.3
+      }]},
+      options: { responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: chartType === 'pie' || chartType === 'doughnut' } },
+        scales: (chartType === 'pie' || chartType === 'doughnut') ? {} : { y: { beginAtZero: true, max: 100, title: { display: true, text: 'Average score (%)' } } }
+      }
     });
   }
 
@@ -2965,25 +4135,16 @@ function matchesOfficialJurisdiction(record) {
     const counters = {};
     ownerOfficialsCache.forEach(o => {
       const m = (o.official_uid || '').toUpperCase().match(/^([A-Z0-9-]+)-(\d+)$/);
-      if (m && (!counters[m[1]] || parseInt(m[2], 10) > counters[m[1]])) {
-        counters[m[1]] = parseInt(m[2], 10);
-      }
+      if (m && (!counters[m[1]] || parseInt(m[2], 10) > counters[m[1]])) counters[m[1]] = parseInt(m[2], 10);
     });
     return function nextOfficialUid(role, district, mandal, school) {
       const rPfx = (role || 'OFF').toUpperCase();
-      const baseText = role === 'hm'
-        ? (school || mandal || 'SCH')
-        : role === 'meo'
-          ? (mandal || district || 'MND')
-          : (district || 'DST');
+      const baseText = role === 'hm' ? (school || mandal || 'SCH') : role === 'meo' ? (mandal || district || 'MND') : (district || 'DST');
       const code = baseText.replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 4) || 'GEN';
       const prefix = `${rPfx}-${code}`;
       let next = (counters[prefix] || 0) + 1;
       let candidate = `${prefix}-${String(next).padStart(3, '0')}`;
-      while (existing.has(candidate)) {
-        next++;
-        candidate = `${prefix}-${String(next).padStart(3, '0')}`;
-      }
+      while (existing.has(candidate)) { next++; candidate = `${prefix}-${String(next).padStart(3, '0')}`; }
       counters[prefix] = next;
       existing.add(candidate);
       return candidate;
@@ -3008,10 +4169,7 @@ function matchesOfficialJurisdiction(record) {
     const file = event.target.files[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = e => {
-      document.getElementById('offBulkPaste').value = e.target.result;
-      showToast('Official CSV loaded! Click Save Bulk HM / MEO / DEO Logins.');
-    };
+    reader.onload = e => { document.getElementById('offBulkPaste').value = e.target.result; showToast('Official CSV loaded!'); };
     reader.readAsText(file);
   }
 
@@ -3030,11 +4188,7 @@ function matchesOfficialJurisdiction(record) {
 
   async function bulkAddOfficials() {
     const raw = document.getElementById('offBulkPaste').value.trim();
-    if (!raw) {
-      showToast('Paste HM/MEO/DEO rows or select a CSV file first.');
-      return;
-    }
-
+    if (!raw) { showToast('Paste HM/MEO/DEO rows or select a CSV file first.'); return; }
     const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
     const nextUid = createOfficialUidTracker();
     const rows = [];
@@ -3043,67 +4197,22 @@ function matchesOfficialJurisdiction(record) {
     lines.forEach((line, idx) => {
       const cols = line.includes('\t') ? line.split('\t').map(c => c.trim()) : line.split(',').map(c => c.trim());
       if (idx === 0 && cols[0] && cols[0].toLowerCase() === 'role') return;
-      if (cols.length < 4) {
-        errors.push(`Row ${idx + 1}: Not enough columns`);
-        return;
-      }
-
+      if (cols.length < 4) { errors.push(`Row ${idx + 1}: Not enough columns`); return; }
       const roleRaw = (cols[0] || '').toLowerCase();
-      if (!['hm', 'meo', 'deo'].includes(roleRaw)) {
-        errors.push(`Row ${idx + 1}: Role must be HM, MEO, or DEO (found "${cols[0]}")`);
-        return;
-      }
-
-      const officialName = cols[1] || '';
-      const state = cols[2] || '';
-      const district = cols[3] || '';
+      if (!['hm', 'meo', 'deo'].includes(roleRaw)) { errors.push(`Row ${idx + 1}: Role must be HM, MEO, or DEO`); return; }
+      const officialName = cols[1] || '', state = cols[2] || '', district = cols[3] || '';
       const mandal = roleRaw === 'deo' ? '' : (cols[4] || '');
       const schoolName = roleRaw === 'hm' ? (cols[5] || '') : '';
-      const customUid = (cols[6] || '').trim();
-      const customPass = (cols[7] || '').trim();
-
-      if (!officialName || !district) {
-        errors.push(`Row ${idx + 1}: Name and District are required`);
-        return;
-      }
-      if ((roleRaw === 'meo' || roleRaw === 'hm') && !mandal) {
-        errors.push(`Row ${idx + 1}: Mandal is required for ${roleRaw.toUpperCase()}`);
-        return;
-      }
-      if (roleRaw === 'hm' && !schoolName) {
-        errors.push(`Row ${idx + 1}: School Name is required for HM`);
-        return;
-      }
-
-      const uid = customUid || nextUid(roleRaw, district, mandal, schoolName);
-      const pw = customPass || (roleRaw + Math.floor(1000 + Math.random() * 9000));
-
-      rows.push({
-        role: roleRaw,
-        official_name: officialName,
-        official_uid: uid,
-        password: pw,
-        state,
-        district,
-        mandal,
-        school_name: schoolName
-      });
+      const uid = (cols[6] || '').trim() || nextUid(roleRaw, district, mandal, schoolName);
+      const pw = (cols[7] || '').trim() || (roleRaw + Math.floor(1000 + Math.random() * 9000));
+      if (!officialName || !district) { errors.push(`Row ${idx + 1}: Name and District required`); return; }
+      rows.push({ role: roleRaw, official_name: officialName, official_uid: uid, password: pw, state, district, mandal, school_name: schoolName });
     });
 
-    if (!rows.length) {
-      showToast(errors[0] || 'Check CSV format and try again.');
-      return;
-    }
-
+    if (!rows.length) { showToast(errors[0] || 'Check CSV format and try again.'); return; }
     const { error } = await sb.from('officials').insert(rows);
-    if (error) {
-      showToast('Database Error: ' + error.message);
-      return;
-    }
-
+    if (error) { showToast('Database Error: ' + error.message); return; }
     document.getElementById('offBulkPaste').value = '';
-    const fileEl = document.getElementById('offCsvFile');
-    if (fileEl) fileEl.value = '';
     showToast(`✅ ${rows.length} HM/MEO/DEO login(s) created!`);
     loadOwnerOfficials();
   }
@@ -3115,38 +4224,11 @@ function matchesOfficialJurisdiction(record) {
     const district = document.getElementById('offDistrictInput').value.trim();
     const mandal = role === 'deo' ? '' : document.getElementById('offMandalInput').value.trim();
     const schoolName = role === 'hm' ? document.getElementById('offSchoolInput').value.trim() : '';
-
-    let uid = document.getElementById('offUidInput').value.trim();
-    if (!uid) uid = createOfficialUidTracker()(role, district, mandal, schoolName);
+    let uid = document.getElementById('offUidInput').value.trim() || createOfficialUidTracker()(role, district, mandal, schoolName);
     const pw = document.getElementById('offPassInput').value.trim() || (role + Math.floor(1000 + Math.random() * 9000));
-
-    if (!officialName || !district) {
-      showToast('Enter Official Name and District.');
-      return;
-    }
-    if ((role === 'meo' || role === 'hm') && !mandal) {
-      showToast(`Enter Mandal for ${role.toUpperCase()}.`);
-      return;
-    }
-    if (role === 'hm' && !schoolName) {
-      showToast('Enter School Name for HM.');
-      return;
-    }
-
-    const payload = {
-      role,
-      official_name: officialName,
-      official_uid: uid,
-      password: pw,
-      state,
-      district,
-      mandal,
-      school_name: schoolName
-    };
-
-    const { error } = await sb.from('officials').insert([payload]);
+    if (!officialName || !district) { showToast('Enter Official Name and District.'); return; }
+    const { error } = await sb.from('officials').insert([{ role, official_name: officialName, official_uid: uid, password: pw, state, district, mandal, school_name: schoolName }]);
     if (error) { showToast('Error: ' + error.message); return; }
-
     ['offNameInput', 'offUidInput', 'offPassInput'].forEach(id => document.getElementById(id).value = '');
     showToast(`${role.toUpperCase()} login created! UID: ${uid}`);
     loadOwnerOfficials();
@@ -3166,11 +4248,7 @@ function matchesOfficialJurisdiction(record) {
 
     document.getElementById('ownOfficialsBody').innerHTML = list.length
       ? list.map(o => {
-          const scope = o.role === 'hm'
-            ? `${o.school_name} (${o.mandal}, ${o.district})`
-            : o.role === 'meo'
-              ? `Mandal: ${o.mandal} (${o.district})`
-              : `District: ${o.district} (${o.state})`;
+          const scope = o.role === 'hm' ? `${o.school_name} (${o.mandal}, ${o.district})` : o.role === 'meo' ? `Mandal: ${o.mandal} (${o.district})` : `District: ${o.district} (${o.state})`;
           return `<tr>
             <td><span class="badge badge-blue">${esc(o.role.toUpperCase())}</span></td>
             <td><strong>${esc(o.official_name)}</strong></td>
@@ -3194,15 +4272,9 @@ function matchesOfficialJurisdiction(record) {
     a.click();
   }
 
-  async function deleteOfficialLogin(id) {
-    if (!confirm('Remove this official login?')) return;
-    await sb.from('officials').delete().eq('id', id);
-    loadOwnerOfficials();
-  }
+  async function deleteOfficialLogin(id) { if (!confirm('Remove this official login?')) return; await sb.from('officials').delete().eq('id', id); loadOwnerOfficials(); }
 
-  function getMandalPrefix(mandal) {
-    return (mandal || '').replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 4) || 'MNDL';
-  }
+  function getMandalPrefix(mandal) { return (mandal || '').replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 4) || 'MNDL'; }
 
   function createMandalUidTracker() {
     const existingUids = new Set(ownerTeachersCache.map(t => (t.teacher_uid || '').toUpperCase()));
@@ -3222,9 +4294,7 @@ function matchesOfficialJurisdiction(record) {
     };
   }
 
-  function autoGenTeacherUid() {
-    document.getElementById('tUid').value = createMandalUidTracker()(document.getElementById('tMandal').value.trim());
-  }
+  function autoGenTeacherUid() { document.getElementById('tUid').value = createMandalUidTracker()(document.getElementById('tMandal').value.trim()); }
 
   function handleTeacherCsvFile(event) {
     const file = event.target.files[0];
@@ -3235,7 +4305,7 @@ function matchesOfficialJurisdiction(record) {
   }
 
   function downloadSampleTeacherCSV() {
-    const sample = 'State,District,Mandal,School Name,Teacher Name,Password\nTelangana,Rangareddy,Yacharam,ZPHS Medipally Nakkartha,Savyasachi,';
+    const sample = 'State,District,Mandal,School Name,Teacher Name,Board,Password\nTelangana,Rangareddy,Yacharam,ZPHS Medipally Nakkartha,Savyasachi,Telangana State Board,\nTelangana,Hyderabad,Secunderabad,ABC School,Rani,CBSE,';
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([sample], { type: 'text/csv' }));
     a.download = 'sample_teachers_upload.csv';
@@ -3253,10 +4323,14 @@ function matchesOfficialJurisdiction(record) {
       const cols = line.includes('\t') ? line.split('\t').map(c => c.trim()) : line.split(',').map(c => c.trim());
       if (idx === 0 && cols[0] && cols[0].toLowerCase() === 'state') return;
       if (cols.length < 5) return;
+      const knownBoards = ['telangana state board','andhra pradesh state board','cbse','icse','cisce','ib','cambridge / igcse','other'];
+      const sixth = (cols[5] || '').trim();
+      const boardIsPresent = knownBoards.includes(sixth.toLowerCase());
       rows.push({
         state: cols[0], district: cols[1], mandal: cols[2], school_name: cols[3], teacher_name: cols[4],
+        board: boardIsPresent ? sixth : 'Telangana State Board',
         teacher_uid: nextUid(cols[2]),
-        password: cols[5] || ('tch' + Math.floor(100 + Math.random() * 900))
+        password: (boardIsPresent ? cols[6] : cols[5]) || ('tch' + Math.floor(100 + Math.random() * 900))
       });
     });
 
@@ -3272,13 +4346,10 @@ function matchesOfficialJurisdiction(record) {
     const mandalVal = document.getElementById('tMandal').value.trim();
     let uidVal = document.getElementById('tUid').value.trim() || createMandalUidTracker()(mandalVal);
     const payload = {
-      state: document.getElementById('tState').value.trim(),
-      district: document.getElementById('tDistrict').value.trim(),
-      mandal: mandalVal,
-      school_name: document.getElementById('tSchool').value.trim(),
-      teacher_name: document.getElementById('tName').value.trim(),
-      teacher_uid: uidVal,
-      password: document.getElementById('tPass').value.trim()
+      state: document.getElementById('tState').value.trim(), district: document.getElementById('tDistrict').value.trim(),
+      mandal: mandalVal, school_name: document.getElementById('tSchool').value.trim(),
+      board: document.getElementById('tBoard').value, teacher_name: document.getElementById('tName').value.trim(),
+      teacher_uid: uidVal, password: document.getElementById('tPass').value.trim()
     };
     if (Object.values(payload).some(v => !v)) { showToast('Fill all teacher fields.'); return; }
     const { error } = await sb.from('teachers').insert([payload]);
@@ -3291,18 +4362,22 @@ function matchesOfficialJurisdiction(record) {
   async function loadOwnerTeachers() {
     const { data } = await sb.from('teachers').select('*').order('mandal').order('teacher_uid');
     ownerTeachersCache = data || [];
-    const mandals = [...new Set(ownerTeachersCache.map(t => t.mandal).filter(Boolean))];
+    const mandals = [...new Set(ownerTeachersCache.map(t => t.mandal).filter(Boolean))].sort();
+    const boards = [...new Set(ownerTeachersCache.map(t => t.board || 'Telangana State Board').filter(Boolean))].sort();
     document.getElementById('ownFilterMandal').innerHTML = `<option value="ALL">All Mandals</option>` + mandals.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+    document.getElementById('ownFilterBoard').innerHTML = `<option value="ALL">All Boards</option>` + boards.map(b => `<option value="${esc(b)}">${esc(b)}</option>`).join('');
     renderOwnerTeachers();
   }
 
   function renderOwnerTeachers() {
     const m = document.getElementById('ownFilterMandal').value;
-    const list = m === 'ALL' ? ownerTeachersCache : ownerTeachersCache.filter(t => t.mandal === m);
+    const b = document.getElementById('ownFilterBoard').value;
+    const list = ownerTeachersCache.filter(t => (m === 'ALL' || t.mandal === m) && (b === 'ALL' || (t.board || 'Telangana State Board') === b));
     document.getElementById('ownTeacherCount').textContent = list.length;
     document.getElementById('ownTeachersBody').innerHTML = list.map(t => `<tr>
       <td>${esc(t.state)} / ${esc(t.district)} / <strong>${esc(t.mandal)}</strong></td>
       <td>${esc(t.school_name)}</td>
+      <td><span class="badge badge-blue">${esc(t.board || 'Telangana State Board')}</span></td>
       <td><strong>${esc(t.teacher_name)}</strong></td>
       <td><code>${esc(t.teacher_uid)}</code></td>
       <td><code>${esc(t.password)}</code></td>
@@ -3311,8 +4386,8 @@ function matchesOfficialJurisdiction(record) {
   }
 
   function downloadTeachersCSV() {
-    const csv = ['State,District,Mandal,School Name,Teacher Name,Teacher UID,Password']
-      .concat(ownerTeachersCache.map(t => `"${t.state}","${t.district}","${t.mandal}","${t.school_name}","${t.teacher_name}","${t.teacher_uid}","${t.password}"`))
+    const csv = ['State,District,Mandal,School Name,Teacher Name,Board,Teacher UID,Password']
+      .concat(ownerTeachersCache.map(t => `"${t.state}","${t.district}","${t.mandal}","${t.school_name}","${t.teacher_name}","${t.board || 'Telangana State Board'}","${t.teacher_uid}","${t.password}"`))
       .join('\n');
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
@@ -3320,22 +4395,13 @@ function matchesOfficialJurisdiction(record) {
     a.click();
   }
 
-  async function deleteTeacher(id) {
-    if (!confirm('Delete this teacher?')) return;
-    await sb.from('teachers').delete().eq('id', id);
-    loadOwnerTeachers();
-  }
+  async function deleteTeacher(id) { if (!confirm('Delete this teacher?')) return; await sb.from('teachers').delete().eq('id', id); loadOwnerTeachers(); }
 
   // ================= SEND CONTENT DIRECTLY TO TEACHERS =================
   function toggleTargetValueBox() {
     const scope = document.getElementById('trScope').value;
-    document.getElementById('trTargetValueWrap').classList.toggle('hidden', scope === 'ALL');
-    const hintMap = {
-      STATE: 'e.g. Telangana',
-      DISTRICT: 'e.g. Rangareddy',
-      MANDAL: 'e.g. Yacharam',
-      TEACHER: 'e.g. YACH-001'
-    };
+    document.getElementById('trTargetValueWrap').classList.toggle('hidden', scope === 'ALL' || scope === 'BOARD');
+    const hintMap = { STATE: 'e.g. Telangana', DISTRICT: 'e.g. Rangareddy', MANDAL: 'e.g. Yacharam', TEACHER: 'e.g. YACH-001' };
     const inp = document.getElementById('trTargetValue');
     if (inp && hintMap[scope]) inp.placeholder = hintMap[scope];
   }
@@ -3346,13 +4412,9 @@ function matchesOfficialJurisdiction(record) {
     const reader = new FileReader();
     reader.onload = e => {
       document.getElementById('trHtml').value = e.target.result;
-      if (!document.getElementById('trTitle').value.trim()) {
-        document.getElementById('trTitle').value = file.name.replace(/\.(html?|txt)$/i, '').replace(/[_-]+/g, ' ');
-      }
-      if (document.getElementById('trType').value === 'Notice / Circular') {
-        document.getElementById('trType').value = 'Interactive Classroom HTML';
-      }
-      showToast('HTML file loaded! Ready to preview or send to teachers.');
+      if (!document.getElementById('trTitle').value.trim()) document.getElementById('trTitle').value = file.name.replace(/\.(html?|txt)$/i, '').replace(/[_-]+/g, ' ');
+      if (document.getElementById('trType').value === 'Notice / Circular') document.getElementById('trType').value = 'Interactive Classroom HTML';
+      showToast('HTML file loaded!');
     };
     reader.readAsText(file);
   }
@@ -3366,10 +4428,7 @@ function matchesOfficialJurisdiction(record) {
     const fileUrl = document.getElementById('trFileUrl').value.trim();
     const htmlCode = document.getElementById('trHtml').value.trim();
 
-    if (!msg && !fileUrl && !htmlCode) {
-      showToast('Add a message, file URL, or HTML code to preview.');
-      return;
-    }
+    if (!msg && !fileUrl && !htmlCode) { showToast('Add a message, file URL, or HTML code to preview.'); return; }
 
     document.getElementById('modalTitle').textContent = `👁️ Preview: ${title}`;
     const body = document.getElementById('modalBody');
@@ -3394,19 +4453,19 @@ function matchesOfficialJurisdiction(record) {
     const payload = {
       title: document.getElementById('trTitle').value.trim(),
       resource_type: document.getElementById('trType').value,
+      board: document.getElementById('trBoard').value,
       target_scope: scope,
-      target_value: scope === 'ALL' ? null : targetVal,
+      target_value: scope === 'ALL' ? null : (scope === 'BOARD' ? document.getElementById('trBoard').value : targetVal),
       message_text: document.getElementById('trMessage').value.trim(),
       file_url: document.getElementById('trFileUrl').value.trim(),
       html_content: document.getElementById('trHtml').value.trim()
     };
     if (!payload.title) { showToast('Enter title.'); return; }
-    if (scope !== 'ALL' && !targetVal) { showToast(`Enter target ${scope} value.`); return; }
+    if (scope === 'BOARD' && document.getElementById('trBoard').value === 'ALL') { showToast('Choose a specific board to target.'); return; }
+    if (!['ALL','BOARD'].includes(scope) && !targetVal) { showToast(`Enter target ${scope} value.`); return; }
     const { error } = await sb.from('teacher_resources').insert([payload]);
     if (error) { showToast('Error: ' + error.message); return; }
     ['trTitle', 'trTargetValue', 'trMessage', 'trFileUrl', 'trHtml'].forEach(id => document.getElementById(id).value = '');
-    const fInp = document.getElementById('trHtmlFile');
-    if (fInp) fInp.value = '';
     showToast('✅ Content delivered directly to teachers!');
     loadOwnerTeacherResources();
   }
@@ -3441,7 +4500,7 @@ function matchesOfficialJurisdiction(record) {
     document.getElementById('ownTeacherResourcesBody').innerHTML = ownerTeacherResourcesCache.map(r => `<tr>
       <td>${new Date(r.created_at).toLocaleDateString()}</td>
       <td><strong>${esc(r.title)}</strong></td>
-      <td>${esc(r.resource_type)}</td>
+      <td>${esc(r.resource_type)}<br><small>${esc(r.board || 'All Boards')}</small></td>
       <td>${r.target_scope === 'ALL' ? 'All Teachers' : `${r.target_scope}: ${r.target_value}`}</td>
       <td>
         <button type="button" class="btn btn-outline" style="padding:4px 8px; font-size:0.78rem;" onclick="previewOwnerTeacherResource(${r.id})">👁️ Preview</button>
@@ -3450,10 +4509,7 @@ function matchesOfficialJurisdiction(record) {
     </tr>`).join('');
   }
 
-  async function deleteTeacherResource(id) {
-    await sb.from('teacher_resources').delete().eq('id', id);
-    loadOwnerTeacherResources();
-  }
+  async function deleteTeacherResource(id) { await sb.from('teacher_resources').delete().eq('id', id); loadOwnerTeacherResources(); }
 
   async function loadOwnerQueries() {
     const { data } = await sb.from('teacher_queries').select('*').order('created_at', { ascending: false });
@@ -3495,18 +4551,26 @@ function matchesOfficialJurisdiction(record) {
     return data.result;
   }
 
-  async function generateLessonWithAI() {
+  async function generateStudyActivityWithAI() {
     const topic = document.getElementById('aiLessonTopic').value.trim();
-    if (!topic) { showToast('Enter topic first.'); return; }
+    const type = document.getElementById('lType').value;
+    if (!topic) { showToast('Enter a topic first.'); return; }
     try {
-      const raw = await callGeminiBackend({ action: 'generate_lesson', topic, className: document.getElementById('lClass').value });
-      const match = String(raw || '').match(/\{[\s\S]*\}/);
-      if (!match) throw new Error('Unexpected AI response format');
-      const parsed = JSON.parse(match[0]);
-      document.getElementById('lTitle').value = parsed.title || topic;
-      document.getElementById('lHindiText').value = parsed.hindi_text || '';
-      document.getElementById('lMeaning').value = parsed.meaning_helper || '';
-      showToast('Lesson generated!');
+      if (type === 'MCQ quiz') {
+        const raw = await callGeminiBackend({ action: 'generate_quiz', topic, className: document.getElementById('lClass').value, count: 5 });
+        document.getElementById('abQuizRows').value = raw.replace(/```[a-z]*\n?/gi, '').replace(/```/g, '').trim();
+        if (!document.getElementById('lTitle').value) document.getElementById('lTitle').value = topic;
+        showToast('MCQ quiz questions generated!');
+      } else {
+        const raw = await callGeminiBackend({ action: 'generate_lesson', topic, className: document.getElementById('lClass').value });
+        const match = String(raw || '').match(/\{[\s\S]*\}/);
+        if (!match) throw new Error('Unexpected AI response format');
+        const parsed = JSON.parse(match[0]);
+        document.getElementById('lTitle').value = parsed.title || topic;
+        document.getElementById('lMeaning').value = parsed.meaning_helper || '';
+        if (document.getElementById('lHindiText')) document.getElementById('lHindiText').value = parsed.hindi_text || '';
+        showToast('Content generated!');
+      }
     } catch (e) { showToast('AI Error: ' + e.message); }
   }
 
@@ -3522,75 +4586,63 @@ function matchesOfficialJurisdiction(record) {
   }
 
   async function addLesson() {
+    const title = document.getElementById('lTitle').value.trim();
+    const materialType = document.getElementById('lType').value;
+    if (!title) { showToast('Please enter an Activity / Lesson Title.'); return; }
+
+    const generatedHtml = buildHtmlForSelectedStudyActivity();
+    const hindiText = materialType === 'Reading passage' && document.getElementById('lHindiText')
+      ? document.getElementById('lHindiText').value.trim()
+      : '';
+    const fileUrl = document.getElementById('lFileUrl') ? document.getElementById('lFileUrl').value.trim() : '';
+
+    if (ACTIVITY_15_META[materialType] && materialType !== 'Other interactive activity' && !generatedHtml) {
+      showToast('Please fill the activity fields or click "Load Sample Data" first.');
+      return;
+    }
+
     const payload = {
-      title: document.getElementById('lTitle').value.trim(),
+      title,
       class_name: document.getElementById('lClass').value,
-      material_type: document.getElementById('lType').value,
-      hindi_text: document.getElementById('lHindiText').value.trim(),
+      board: document.getElementById('lBoard').value,
+      material_type: materialType,
+      hindi_text: hindiText,
       meaning_helper: document.getElementById('lMeaning').value.trim(),
-      file_url: document.getElementById('lFileUrl').value.trim(),
-      html_content: document.getElementById('lHtml').value.trim()
+      file_url: fileUrl,
+      html_content: generatedHtml
     };
-    if (!payload.title) return;
-    await sb.from('lessons').insert([payload]);
-    showToast('Lesson published!');
+
+    const { error } = await sb.from('lessons').insert([payload]);
+    if (error) { showToast('Error publishing: ' + error.message); return; }
+    showToast(`✅ "${materialType}" published to Student Study Material!`);
     loadOwnerLessons();
   }
 
+  // ================= PATH & PSCHOOL CUSTOM GROUPS & ACTIVITIES =================
   async function fetchCustomGroups() {
-    let remoteUnits = [];
-    let remoteCats = [];
+    let remoteUnits = [], remoteCats = [];
     try {
-      const { data, error } = await sb
-        .from('lessons')
-        .select('*')
-        .in('material_type', ['DUO_UNIT_DEF', 'PSCHOOL_CAT_DEF'])
-        .order('created_at', { ascending: true });
+      const { data, error } = await sb.from('lessons').select('*').in('material_type', ['DUO_UNIT_DEF', 'PSCHOOL_CAT_DEF']).order('created_at', { ascending: true });
       if (!error && Array.isArray(data)) {
         data.forEach(row => {
           let meta = {};
           try { meta = JSON.parse(row.meaning_helper || '{}'); } catch {}
           if (row.material_type === 'DUO_UNIT_DEF') {
-            remoteUnits.push({
-              id: meta.slot_id || ('cu_' + row.id),
-              db_id: row.id,
-              title: row.title,
-              te: meta.te || '',
-              unlockedByDefault: Boolean(meta.unlockedByDefault),
-              isCustom: true
-            });
+            remoteUnits.push({ id: meta.slot_id || ('cu_' + row.id), db_id: row.id, title: row.title, te: meta.te || '', unlockedByDefault: Boolean(meta.unlockedByDefault), isCustom: true });
           } else {
-            const cid = meta.slot_id || row.title;
-            remoteCats.push({
-              id: cid,
-              db_id: row.id,
-              label: row.title,
-              te: meta.te || '',
-              badge: meta.badge || 'Custom Skill',
-              isCustom: true
-            });
+            remoteCats.push({ id: meta.slot_id || row.title, db_id: row.id, label: row.title, te: meta.te || '', badge: meta.badge || 'Custom Skill', isCustom: true });
           }
         });
       }
-    } catch (e) {
-      console.warn('Custom groups Supabase fallback:', e);
-    }
+    } catch (e) { console.warn('Custom groups Supabase fallback:', e); }
 
     let localStore = { units: [], cats: [] };
-    try {
-      const raw = JSON.parse(localStorage.getItem(CUSTOM_GROUPS_LOCAL_KEY) || '{}');
-      localStore = { units: raw.units || [], cats: raw.cats || [] };
-    } catch {}
+    try { const raw = JSON.parse(localStorage.getItem(CUSTOM_GROUPS_LOCAL_KEY) || '{}'); localStore = { units: raw.units || [], cats: raw.cats || [] }; } catch {}
 
     const mergedUnits = [...remoteUnits];
-    localStore.units.forEach(u => {
-      if (!mergedUnits.some(x => x.id === u.id || x.title === u.title)) mergedUnits.push({ ...u, isCustom: true });
-    });
-
+    localStore.units.forEach(u => { if (!mergedUnits.some(x => x.id === u.id || x.title === u.title)) mergedUnits.push({ ...u, isCustom: true }); });
     const mergedCats = [...remoteCats];
-    localStore.cats.forEach(c => {
-      if (!mergedCats.some(x => x.id === c.id || x.label === c.label)) mergedCats.push({ ...c, isCustom: true });
-    });
+    localStore.cats.forEach(c => { if (!mergedCats.some(x => x.id === c.id || x.label === c.label)) mergedCats.push({ ...c, isCustom: true }); });
 
     customDuoUnitsCache = mergedUnits;
     customPschoolCatsCache = mergedCats;
@@ -3600,13 +4652,8 @@ function matchesOfficialJurisdiction(record) {
     const type = document.getElementById('newGroupType').value;
     const lbl = document.getElementById('newGroupTitleLabel');
     const inp = document.getElementById('newGroupTitle');
-    if (type === 'duolingo_unit') {
-      lbl.textContent = 'Unit Title (Hindi / English)';
-      inp.placeholder = 'e.g. कारक एवं विशेषण';
-    } else {
-      lbl.textContent = 'PSchool Skill Category Name';
-      inp.placeholder = 'e.g. शब्द खोज (Word Search)';
-    }
+    if (type === 'duolingo_unit') { lbl.textContent = 'Unit Title (Hindi / English)'; inp.placeholder = 'e.g. कारक एवं विशेषण'; }
+    else { lbl.textContent = 'PSchool Skill Category Name'; inp.placeholder = 'e.g. शब्द खोज (Word Search)'; }
   }
 
   async function createCustomGroup() {
@@ -3615,37 +4662,18 @@ function matchesOfficialJurisdiction(record) {
     const te = document.getElementById('newGroupTe').value.trim();
     const badge = document.getElementById('newGroupBadge').value.trim() || 'Custom Skill';
     const unlockedByDefault = document.getElementById('newGroupUnlock').value === 'unlocked';
-
-    if (!title) {
-      showToast('Please enter a Unit or Skill Category name.');
-      return;
-    }
+    if (!title) { showToast('Please enter a Unit or Skill Category name.'); return; }
 
     const slotId = type === 'duolingo_unit' ? ('cu_' + Date.now()) : title;
     const materialType = type === 'duolingo_unit' ? 'DUO_UNIT_DEF' : 'PSCHOOL_CAT_DEF';
     const metaJson = JSON.stringify({ slot_id: slotId, te, badge, unlockedByDefault });
 
-    const { error } = await sb.from('lessons').insert([{
-      title,
-      class_name: 'ALL',
-      material_type: materialType,
-      hindi_text: '',
-      meaning_helper: metaJson,
-      file_url: '',
-      html_content: ''
-    }]);
+    const { error } = await sb.from('lessons').insert([{ title, class_name: 'ALL', material_type: materialType, hindi_text: '', meaning_helper: metaJson, file_url: '', html_content: '' }]);
 
     let localStore = { units: [], cats: [] };
-    try {
-      const raw = JSON.parse(localStorage.getItem(CUSTOM_GROUPS_LOCAL_KEY) || '{}');
-      localStore = { units: raw.units || [], cats: raw.cats || [] };
-    } catch {}
-
-    if (type === 'duolingo_unit') {
-      localStore.units.push({ id: slotId, title, te, unlockedByDefault, isCustom: true });
-    } else {
-      localStore.cats.push({ id: slotId, label: title, te, badge, isCustom: true });
-    }
+    try { const raw = JSON.parse(localStorage.getItem(CUSTOM_GROUPS_LOCAL_KEY) || '{}'); localStore = { units: raw.units || [], cats: raw.cats || [] }; } catch {}
+    if (type === 'duolingo_unit') localStore.units.push({ id: slotId, title, te, unlockedByDefault, isCustom: true });
+    else localStore.cats.push({ id: slotId, label: title, te, badge, isCustom: true });
     localStorage.setItem(CUSTOM_GROUPS_LOCAL_KEY, JSON.stringify(localStore));
 
     document.getElementById('newGroupTitle').value = '';
@@ -3660,14 +4688,10 @@ function matchesOfficialJurisdiction(record) {
 
   async function deleteCustomGroup(type, id, dbId) {
     if (!confirm('Remove this custom Unit / Skill Category?')) return;
-    if (dbId) {
-      await sb.from('lessons').delete().eq('id', dbId);
-    }
+    if (dbId) await sb.from('lessons').delete().eq('id', dbId);
     try {
       const raw = JSON.parse(localStorage.getItem(CUSTOM_GROUPS_LOCAL_KEY) || '{}');
-      const units = (raw.units || []).filter(u => u.id !== id);
-      const cats = (raw.cats || []).filter(c => c.id !== id);
-      localStorage.setItem(CUSTOM_GROUPS_LOCAL_KEY, JSON.stringify({ units, cats }));
+      localStorage.setItem(CUSTOM_GROUPS_LOCAL_KEY, JSON.stringify({ units: (raw.units || []).filter(u => u.id !== id), cats: (raw.cats || []).filter(c => c.id !== id) }));
     } catch {}
     await fetchCustomGroups();
     updateActivityTargetOptions();
@@ -3679,22 +4703,9 @@ function matchesOfficialJurisdiction(record) {
     const box = document.getElementById('customGroupsListWrap');
     if (!box) return;
     const total = customDuoUnitsCache.length + customPschoolCatsCache.length;
-    if (!total) {
-      box.innerHTML = `<p style="font-size:0.82rem; color:var(--muted);">No custom Units or Skill Categories created yet.</p>`;
-      return;
-    }
-    const unitChips = customDuoUnitsCache.map(u => `
-      <span class="badge" style="margin:3px; padding:5px 10px;">
-        🦉 ${esc(u.title)}
-        <button type="button" style="border:none; background:none; color:#dc2626; font-weight:700; margin-left:6px; cursor:pointer;" data-id="${esc(u.id)}" onclick="deleteCustomGroup('unit', this.dataset.id, ${u.db_id || 'null'})">✕</button>
-      </span>
-    `).join('');
-    const catChips = customPschoolCatsCache.map(c => `
-      <span class="badge badge-blue" style="margin:3px; padding:5px 10px;">
-        🎯 ${esc(c.label)}
-        <button type="button" style="border:none; background:none; color:#dc2626; font-weight:700; margin-left:6px; cursor:pointer;" data-id="${esc(c.id)}" onclick="deleteCustomGroup('cat', this.dataset.id, ${c.db_id || 'null'})">✕</button>
-      </span>
-    `).join('');
+    if (!total) { box.innerHTML = `<p style="font-size:0.82rem; color:var(--muted);">No custom Units or Skill Categories created yet.</p>`; return; }
+    const unitChips = customDuoUnitsCache.map(u => `<span class="badge" style="margin:3px; padding:5px 10px;">🦉 ${esc(u.title)} <button type="button" style="border:none; background:none; color:#dc2626; font-weight:700; margin-left:6px; cursor:pointer;" data-id="${esc(u.id)}" onclick="deleteCustomGroup('unit', this.dataset.id, ${u.db_id || 'null'})">✕</button></span>`).join('');
+    const catChips = customPschoolCatsCache.map(c => `<span class="badge badge-blue" style="margin:3px; padding:5px 10px;">🎯 ${esc(c.label)} <button type="button" style="border:none; background:none; color:#dc2626; font-weight:700; margin-left:6px; cursor:pointer;" data-id="${esc(c.id)}" onclick="deleteCustomGroup('cat', this.dataset.id, ${c.db_id || 'null'})">✕</button></span>`).join('');
     box.innerHTML = `<div style="font-size:0.82rem; font-weight:600; margin-bottom:4px;">Your Custom Units & Skill Categories:</div><div>${unitChips}${catChips}</div>`;
   }
 
@@ -3717,10 +4728,8 @@ function matchesOfficialJurisdiction(record) {
     const reader = new FileReader();
     reader.onload = e => {
       document.getElementById('actHtmlCode').value = e.target.result;
-      if (!document.getElementById('actTitle').value.trim()) {
-        document.getElementById('actTitle').value = file.name.replace(/\.(html?|txt)$/i, '').replace(/[_-]+/g, ' ');
-      }
-      showToast('HTML file loaded! Ready to preview or publish.');
+      if (!document.getElementById('actTitle').value.trim()) document.getElementById('actTitle').value = file.name.replace(/\.(html?|txt)$/i, '').replace(/[_-]+/g, ' ');
+      showToast('HTML file loaded!');
     };
     reader.readAsText(file);
   }
@@ -3743,10 +4752,8 @@ function matchesOfficialJurisdiction(record) {
     ].filter(Boolean);
     const shuffled = [...opts].sort(() => Math.random() - 0.5);
     return {
-      id: 'draft_preview',
-      section: document.getElementById('actTargetSection').value,
-      slot_id: document.getElementById('actTargetSlot').value,
-      format: fmt,
+      id: 'draft_preview', section: document.getElementById('actTargetSection').value,
+      slot_id: document.getElementById('actTargetSlot').value, format: fmt,
       class_name: document.getElementById('actClass').value,
       title: document.getElementById('actTitle').value.trim() || 'Draft Content Preview',
       desc_te: document.getElementById('actDescTe').value.trim(),
@@ -3754,11 +4761,7 @@ function matchesOfficialJurisdiction(record) {
       html_content: document.getElementById('actHtmlCode').value.trim(),
       file_url: document.getElementById('actFileUrl').value.trim(),
       hindi_text: document.getElementById('actHindiText').value.trim(),
-      mcq: fmt === 'question' ? {
-        prompt: document.getElementById('actMcqPrompt').value.trim(),
-        options: shuffled,
-        answer: document.getElementById('actMcqOpt1').value.trim()
-      } : null
+      mcq: fmt === 'question' ? { prompt: document.getElementById('actMcqPrompt').value.trim(), options: shuffled, answer: document.getElementById('actMcqOpt1').value.trim() } : null
     };
   }
 
@@ -3773,32 +4776,18 @@ function matchesOfficialJurisdiction(record) {
 
   async function publishCustomHtmlActivity() {
     const draft = buildDraftActivityObject();
-    if (!document.getElementById('actTitle').value.trim()) {
-      showToast('Please enter a Title.');
-      return;
-    }
+    if (!document.getElementById('actTitle').value.trim()) { showToast('Please enter a Title.'); return; }
     if (draft.format === 'html' && !draft.html_content) { showToast('Select an .html file or paste HTML code.'); return; }
     if (draft.format === 'file' && !draft.file_url) { showToast('Enter a file / Google Drive URL.'); return; }
     if (draft.format === 'reading' && !draft.hindi_text) { showToast('Enter Hindi reading text.'); return; }
     if (draft.format === 'question' && (!draft.mcq.prompt || draft.mcq.options.length < 2)) { showToast('Enter question prompt and at least 2 options.'); return; }
 
     const materialType = draft.section === 'duolingo' ? 'DUOLINGO_ITEM' : 'PSCHOOL_ITEM';
-    const metaJson = JSON.stringify({
-      slot_id: draft.slot_id,
-      desc_te: draft.desc_te,
-      xp: draft.xp,
-      format: draft.format,
-      mcq: draft.mcq
-    });
+    const metaJson = JSON.stringify({ slot_id: draft.slot_id, desc_te: draft.desc_te, xp: draft.xp, format: draft.format, mcq: draft.mcq });
 
     const { error } = await sb.from('lessons').insert([{
-      title: draft.title,
-      class_name: draft.class_name,
-      material_type: materialType,
-      hindi_text: draft.hindi_text,
-      meaning_helper: metaJson,
-      file_url: draft.file_url,
-      html_content: draft.html_content
+      title: draft.title, class_name: draft.class_name, material_type: materialType,
+      hindi_text: draft.hindi_text, meaning_helper: metaJson, file_url: draft.file_url, html_content: draft.html_content
     }]);
 
     let localList = [];
@@ -3807,17 +4796,9 @@ function matchesOfficialJurisdiction(record) {
     localStorage.setItem(CUSTOM_ACT_LOCAL_KEY, JSON.stringify(localList));
 
     ['actTitle', 'actDescTe', 'actHtmlCode', 'actFileUrl', 'actHindiText', 'actMcqPrompt', 'actMcqOpt1', 'actMcqOpt2', 'actMcqOpt3', 'actMcqOpt4'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.value = '';
+      const el = document.getElementById(id); if (el) el.value = '';
     });
-    const fileInput = document.getElementById('actHtmlFile');
-    if (fileInput) fileInput.value = '';
-
-    if (error) {
-      showToast('Saved locally (Supabase note: ' + error.message + ')');
-    } else {
-      showToast('🎉 Published to ' + (draft.section === 'duolingo' ? 'Duolingo Path!' : 'PSchool Drills!'));
-    }
+    showToast(error ? 'Saved locally!' : '🎉 Published to ' + (draft.section === 'duolingo' ? 'Duolingo Path!' : 'PSchool Drills!'));
     loadOwnerHtmlActivities();
   }
 
@@ -3825,13 +4806,7 @@ function matchesOfficialJurisdiction(record) {
     const list = await fetchCustomHtmlActivities();
     const countEl = document.getElementById('ownActCount');
     if (countEl) countEl.textContent = list.length;
-
-    const fmtLabels = {
-      html: '🧩 HTML',
-      file: '📂 File / Link',
-      reading: '🗣️ Reading',
-      question: '❓ MCQ'
-    };
+    const fmtLabels = { html: '🧩 HTML', file: '📂 File / Link', reading: '🗣️ Reading', question: '❓ MCQ' };
     const unitMap = Object.fromEntries(getAllDuoUnits().map((u, i) => [u.id, `Unit ${i + 1}: ${u.title}`]));
     document.getElementById('ownActivitiesBody').innerHTML = list.length
       ? list.map(a => {
@@ -3855,9 +4830,7 @@ function matchesOfficialJurisdiction(record) {
 
   async function deleteCustomHtmlActivity(actId, dbId) {
     if (!confirm('Delete this HTML activity?')) return;
-    if (dbId) {
-      await sb.from('lessons').delete().eq('id', dbId);
-    }
+    if (dbId) await sb.from('lessons').delete().eq('id', dbId);
     try {
       const localList = JSON.parse(localStorage.getItem(CUSTOM_ACT_LOCAL_KEY) || '[]');
       localStorage.setItem(CUSTOM_ACT_LOCAL_KEY, JSON.stringify(localList.filter(x => String(x.id) !== String(actId))));
@@ -3869,13 +4842,13 @@ function matchesOfficialJurisdiction(record) {
   function previewOwnerLesson(id) {
     const l = ownerLessonsCache.find(x => x.id === id);
     if (!l) return;
-    document.getElementById('modalTitle').textContent = `👁️ Preview: ${l.title}`;
+    document.getElementById('modalTitle').textContent = `👁️ Preview: ${l.title} (${l.material_type})`;
     const body = document.getElementById('modalBody');
     const words = (l.hindi_text || '').split(/\s+/).filter(Boolean);
     const chips = words.map(w => `<span class="word-chip hindi" data-text="${esc(w)}" onclick="speakHindi(this.dataset.text, 0.85)">${esc(w)}</span>`).join('');
     body.innerHTML = `
       <div style="margin-bottom:10px;"><span class="badge">${esc(l.class_name)}</span> <span class="badge badge-blue">${esc(l.material_type)}</span></div>
-      ${l.hindi_text ? `
+      ${l.hindi_text && !l.html_content ? `
         <div style="background:#f0fdf4; border:1px solid #86efac; padding:14px; border-radius:12px; margin-bottom:12px;">
           <div style="margin-bottom:8px;">${chips}</div>
           ${l.meaning_helper ? `<p style="font-size:0.88rem; color:#475569; margin-bottom:10px;">💡 ${esc(l.meaning_helper)}</p>` : ''}
@@ -3887,7 +4860,7 @@ function matchesOfficialJurisdiction(record) {
     `;
     if (l.html_content) {
       const iframe = document.createElement('iframe');
-      iframe.style.cssText = 'width:100%; height:64vh; border:1px solid #cbd5e1; border-radius:8px;';
+      iframe.style.cssText = 'width:100%; height:70vh; border:1px solid #cbd5e1; border-radius:8px; background:#fff;';
       iframe.srcdoc = l.html_content;
       document.getElementById('lessonPreviewHtmlMount').appendChild(iframe);
     }
@@ -3898,7 +4871,7 @@ function matchesOfficialJurisdiction(record) {
     const { data } = await sb.from('lessons').select('*').order('created_at', { ascending: false });
     ownerLessonsCache = (data || []).filter(l => !['DUOLINGO_HTML', 'PSCHOOL_HTML', 'DUOLINGO_ITEM', 'PSCHOOL_ITEM', 'DUO_UNIT_DEF', 'PSCHOOL_CAT_DEF'].includes(l.material_type));
     document.getElementById('ownLessonsBody').innerHTML = ownerLessonsCache.map(l => `<tr>
-      <td>${esc(l.class_name)}</td><td><strong>${esc(l.title)}</strong></td><td>${esc(l.material_type)}</td>
+      <td>${esc(l.class_name)}</td><td>${esc(l.board || 'All Boards')}</td><td class="hindi"><strong>${esc(l.title)}</strong></td><td><span class="badge badge-blue">${esc(l.material_type)}</span></td>
       <td>
         <button type="button" class="btn btn-outline" style="padding:4px 8px; font-size:0.78rem;" onclick="previewOwnerLesson(${l.id})">👁️ Preview</button>
         <button type="button" class="btn btn-danger" onclick="deleteLesson(${l.id})">Delete</button>
@@ -3917,7 +4890,7 @@ function matchesOfficialJurisdiction(record) {
     const questions = raw.split('\n').map(l => l.split('|').map(p => p.trim())).filter(p => p.length >= 6).map(p => ({
       q: p[0], options: [p[1], p[2], p[3], p[4]], answer: map[p[5].toUpperCase()] ?? 0
     }));
-    await sb.from('quizzes').insert([{ title, class_name: className, questions }]);
+    await sb.from('quizzes').insert([{ title, class_name: className, board: document.getElementById('qBoard').value, questions }]);
     showToast('Quiz published!');
     loadOwnerQuizzes();
   }
@@ -3947,7 +4920,7 @@ function matchesOfficialJurisdiction(record) {
     const { data } = await sb.from('quizzes').select('*').order('created_at', { ascending: false });
     ownerQuizzesCache = data || [];
     document.getElementById('ownQuizzesBody').innerHTML = ownerQuizzesCache.map(q => `<tr>
-      <td>${esc(q.class_name)}</td><td><strong>${esc(q.title)}</strong></td><td>${(q.questions || []).length}</td>
+      <td>${esc(q.class_name)}</td><td>${esc(q.board || 'All Boards')}</td><td><strong>${esc(q.title)}</strong></td><td>${(q.questions || []).length}</td>
       <td>
         <button type="button" class="btn btn-outline" style="padding:4px 8px; font-size:0.78rem;" onclick="previewOwnerQuiz(${q.id})">👁️ Preview</button>
         <button type="button" class="btn btn-danger" onclick="deleteQuiz(${q.id})">Delete</button>
