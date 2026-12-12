@@ -6,139 +6,214 @@
   <title>Learn Hindi with Savyasachi</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700;800&family=Playfair+Display:wght@600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <style>
     :root {
-      --primary: #16a34a;
-      --primary-dark: #15803d;
-      --secondary: #2563eb;
+      --primary: #059669;
+      --primary-dark: #047857;
+      --primary-light: #d1fae5;
+      --secondary: #4f46e5;
+      --secondary-dark: #4338ca;
       --accent: #f59e0b;
+      --accent-dark: #d97706;
       --danger: #dc2626;
-      --bg: #f1f5f9;
+      --bg: #f3f7fc;
       --card: #ffffff;
-      --text: #1e293b;
+      --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.07);
+      --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.10);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Poppins', 'Noto Sans Devanagari', sans-serif;
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 10% 0%, rgba(16, 185, 129, 0.08), transparent 38%),
+        radial-gradient(circle at 92% 12%, rgba(245, 158, 11, 0.09), transparent 36%),
+        var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      line-height: 1.55;
+      min-height: 100vh;
     }
     .hindi { font-family: 'Noto Sans Devanagari', sans-serif; }
+    .serif { font-family: 'Playfair Display', Georgia, serif; }
+
     header {
-      background: linear-gradient(135deg, #15803d, #166534);
+      background: linear-gradient(135deg, #065f46 0%, #059669 52%, #0d9488 100%);
       color: #fff;
-      padding: 14px 20px;
+      padding: 15px 24px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+      gap: 12px;
+      box-shadow: 0 6px 22px rgba(6, 95, 70, 0.22);
+      position: sticky;
+      top: 0;
+      z-index: 100;
     }
-    header h1 { font-size: 1.25rem; font-weight: 700; }
-    header p { font-size: 0.8rem; opacity: 0.9; }
-    .container { max-width: 1120px; margin: 20px auto; padding: 0 16px; }
+    header h1 {
+      font-size: 1.32rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    header p { font-size: 0.82rem; opacity: 0.92; font-weight: 400; }
+    .header-user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+      padding: 6px 8px 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+    }
+
+    .container { max-width: 1140px; margin: 22px auto; padding: 0 16px 40px; }
     .card {
       background: var(--card);
-      border-radius: 14px;
-      padding: 20px;
-      box-shadow: 0 5px 18px rgba(15,23,42,.06);
-      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: var(--shadow-md);
+      border: 1px solid rgba(226, 232, 240, 0.9);
       margin-bottom: 20px;
+      transition: box-shadow 0.2s ease;
     }
+
+    /* Login Hero */
+    .login-hero {
+      max-width: 540px;
+      margin: 34px auto;
+      border-top: 6px solid var(--primary);
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    }
+    .login-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #ecfdf5, #fef3c7);
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
     .role-tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      gap: 10px;
       margin-bottom: 18px;
     }
     .role-tab {
-      padding: 11px 8px;
+      padding: 12px 8px;
       border: 2px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       background: #fff;
       cursor: pointer;
       text-align: center;
       font-weight: 600;
       font-size: 0.88rem;
-      transition: all 0.2s;
+      transition: all 0.2s ease;
     }
+    .role-tab:hover { border-color: #86efac; transform: translateY(-1px); }
     .role-tab.active {
       border-color: var(--primary);
-      background: #f0fdf4;
-      color: var(--primary-dark);
+      background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+      color: #065f46;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.16);
     }
+
     .sub-tabs {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
       margin-bottom: 18px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
+      background: #fff;
+      padding: 10px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
     }
     .sub-tab {
-      padding: 8px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid transparent;
       background: #f8fafc;
+      color: #334155;
       cursor: pointer;
       font-size: 0.86rem;
       font-weight: 600;
+      transition: all 0.18s ease;
     }
+    .sub-tab:hover { background: #ecfdf5; color: #065f46; }
     .sub-tab.active {
-      background: var(--primary);
+      background: linear-gradient(135deg, var(--primary), #0d9488);
       color: #fff;
-      border-color: var(--primary);
-      box-shadow: 0 4px 10px rgba(37,99,235,.18);
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28);
     }
+
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
-    label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 4px; color: #334155; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+
+    label { display: block; font-size: 0.84rem; font-weight: 600; margin-bottom: 5px; color: #334155; }
     input, select, textarea {
       width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
+      padding: 10px 13px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
       font-size: 0.92rem;
       font-family: inherit;
       margin-bottom: 12px;
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
     input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.16);
     }
+
     button.btn {
       padding: 10px 16px;
       border: none;
-      border-radius: 8px;
+      border-radius: 10px;
       font-weight: 600;
       font-size: 0.88rem;
+      font-family: inherit;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: 0.15s;
+      transition: transform 0.12s ease, box-shadow 0.15s ease, background 0.15s ease;
     }
-    button.btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
-    .btn-secondary { background: var(--secondary); color: #fff; }
-    .btn-ai { background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; }
-    .btn-accent { background: var(--accent); color: #fff; }
+    button.btn:hover:not(:disabled) { transform: translateY(-1px); }
+    button.btn:active:not(:disabled) { transform: translateY(0); }
+    button.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: #fff; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.24); }
+    .btn-primary:hover:not(:disabled) { box-shadow: 0 6px 16px rgba(5, 150, 105, 0.32); }
+    .btn-secondary { background: linear-gradient(135deg, var(--secondary), var(--secondary-dark)); color: #fff; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.22); }
+    .btn-ai { background: linear-gradient(135deg, #2563eb, #7c3aed); color: #fff; box-shadow: 0 4px 12px rgba(124, 58, 237, 0.24); }
+    .btn-accent { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.26); }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, #b45309); color: #fff; box-shadow: 0 4px 14px rgba(180, 83, 9, 0.28); }
     .btn-danger { background: var(--danger); color: #fff; padding: 6px 10px; font-size: 0.8rem; }
-    .btn-outline { background: #fff; border: 1px solid #cbd5e1; color: var(--text); }
+    .btn-outline { background: #fff; border: 1.5px solid #cbd5e1; color: var(--text); }
+    .btn-outline:hover:not(:disabled) { border-color: var(--primary); background: #f0fdf4; }
+
     .hidden { display: none !important; }
     .badge {
       display: inline-block;
-      padding: 3px 9px;
+      padding: 3px 10px;
       border-radius: 999px;
       font-size: 0.76rem;
       font-weight: 600;
@@ -157,49 +232,113 @@
       border-radius: 999px;
       margin-left: 4px;
     }
-    .table-wrap { overflow-x: auto; }
+
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
     table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
-    th { background: #f8fafc; font-weight: 600; color: #475569; }
+    th, td { padding: 11px 13px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #f8fafc; font-weight: 700; color: #475569; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.02em; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f8fafc; }
+
     .word-chip {
       display: inline-block;
-      background: #f0fdf4;
-      border: 1px solid #86efac;
-      color: #14532d;
-      padding: 6px 12px;
+      background: #ecfdf5;
+      border: 1.5px solid #6ee7b7;
+      color: #065f46;
+      padding: 6px 13px;
       margin: 4px;
-      border-radius: 10px;
-      font-size: 1.2rem;
-      cursor: pointer;
-    }
-    .word-chip:hover { background: #bbf7d0; }
-    .stat-box {
-      background: linear-gradient(145deg,#ffffff,#eff6ff);
-      border: 1px solid var(--border);
-      border-top: 3px solid #60a5fa;
       border-radius: 12px;
-      padding: 12px;
-      text-align: center;
+      font-size: 1.2rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.15s;
     }
-    .stat-box h3 { font-size: 1.35rem; color: var(--primary-dark); }
-    .stat-box p { font-size: 0.78rem; color: var(--muted); }
+    .word-chip:hover { background: #a7f3d0; transform: translateY(-1px); }
+
+    .stat-box {
+      background: linear-gradient(155deg, #ffffff 0%, #f0f9ff 100%);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: 14px;
+      padding: 13px 10px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .stat-box.accent-amber { border-top-color: #f59e0b; background: linear-gradient(155deg, #fff, #fffbeb); }
+    .stat-box.accent-indigo { border-top-color: #4f46e5; background: linear-gradient(155deg, #fff, #eef2ff); }
+    .stat-box h3 { font-size: 1.4rem; font-weight: 800; color: #0f172a; }
+    .stat-box p { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+
+    /* Student Motivation Hero & Level Bar */
+    .stu-hero-card {
+      background: linear-gradient(135deg, #ffffff 0%, #ecfdf5 55%, #fffbeb 100%);
+      border: 1px solid #a7f3d0;
+    }
+    .motivation-banner {
+      background: linear-gradient(135deg, #4f46e5, #059669);
+      color: #fff;
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: 0 8px 20px rgba(79, 70, 229, 0.18);
+    }
+    .xp-progress-track {
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 6px;
+    }
+    .xp-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #10b981, #f59e0b);
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+    .ach-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: #fff;
+      border: 1.5px solid #cbd5e1;
+      color: #64748b;
+    }
+    .ach-pill.earned {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+      box-shadow: 0 2px 6px rgba(245, 158, 11, 0.18);
+    }
+
     .quiz-option {
       display: block;
       width: 100%;
       text-align: left;
-      padding: 12px 14px;
-      margin-bottom: 8px;
+      padding: 13px 15px;
+      margin-bottom: 9px;
       border: 2px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       background: #fff;
       cursor: pointer;
-      font-size: 0.95rem;
+      font-size: 0.96rem;
+      transition: all 0.15s;
     }
-    .quiz-option.selected { border-color: var(--secondary); background: #eff6ff; font-weight: 600; }
+    .quiz-option:hover { border-color: #93c5fd; background: #f8fafc; }
+    .quiz-option.selected { border-color: var(--secondary); background: #eef2ff; font-weight: 600; }
+
     .duo-node {
       border: 2px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 16px;
+      border-radius: 16px;
+      padding: 15px 18px;
       margin-bottom: 12px;
       display: flex;
       justify-content: space-between;
@@ -207,13 +346,16 @@
       flex-wrap: wrap;
       gap: 10px;
       background: #f8fafc;
+      transition: transform 0.15s;
     }
-    .duo-node.unlocked { border-color: #86efac; background: #f0fdf4; }
-    .duo-node.locked { opacity: 0.6; }
+    .duo-node.unlocked { border-color: #6ee7b7; background: linear-gradient(135deg, #f0fdf4, #ffffff); }
+    .duo-node.unlocked:hover { transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+    .duo-node.locked { opacity: 0.62; }
+
     .tile-tray {
-      min-height: 48px;
+      min-height: 52px;
       border: 2px dashed #94a3b8;
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 8px;
       background: #f8fafc;
       margin-bottom: 10px;
@@ -221,25 +363,26 @@
     .tile-chip {
       padding: 8px 14px;
       margin: 4px;
-      border: 1px solid #cbd5e1;
+      border: 1.5px solid #cbd5e1;
       border-radius: 10px;
       background: #fff;
       font-size: 1rem;
       font-weight: 600;
       cursor: pointer;
     }
-    .feedback-bar { margin-top: 14px; padding: 14px; border-radius: 10px; font-weight: 600; }
+    .feedback-bar { margin-top: 14px; padding: 14px; border-radius: 12px; font-weight: 600; }
     .feedback-bar.ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
     .feedback-bar.err { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+
     .pschool-card {
       border: 2px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
+      border-radius: 14px;
+      padding: 15px;
       background: #fff;
       cursor: pointer;
-      transition: 0.15s;
+      transition: all 0.18s ease;
     }
-    .pschool-card:hover { border-color: var(--secondary); background: #eff6ff; transform: translateY(-1px); }
+    .pschool-card:hover { border-color: var(--secondary); background: #eef2ff; transform: translateY(-2px); box-shadow: var(--shadow-sm); }
     .pschool-visual {
       font-size: 3.1rem;
       text-align: center;
@@ -257,24 +400,27 @@
       border: 1px solid #cbd5e1;
       font-size: 0.88rem;
     }
+
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.65);
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.68);
+      backdrop-filter: blur(4px);
       display: flex; align-items: center; justify-content: center;
       padding: 16px; z-index: 1000;
     }
     .modal-box {
-      background: #fff; border-radius: 14px; max-width: 920px; width: 100%;
-      max-height: 92vh; overflow-y: auto; padding: 20px;
+      background: #fff; border-radius: 18px; max-width: 940px; width: 100%;
+      max-height: 92vh; overflow-y: auto; padding: 22px;
+      box-shadow: var(--shadow-lg);
     }
     .toast {
-      position: fixed; bottom: 20px; right: 20px; background: #1e293b; color: #fff;
-      padding: 12px 18px; border-radius: 10px; font-size: 0.9rem; z-index: 2000;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      position: fixed; bottom: 22px; right: 22px; background: #0f172a; color: #fff;
+      padding: 13px 20px; border-radius: 12px; font-size: 0.9rem; font-weight: 500; z-index: 2000;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
     }
     .info-banner {
       background: #f8fafc;
       border: 1px dashed #94a3b8;
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 12px;
       font-size: 0.83rem;
       color: #334155;
@@ -283,8 +429,8 @@
     .ai-box {
       background: linear-gradient(135deg, #eff6ff, #f5f3ff);
       border: 1px solid #c7d2fe;
-      border-radius: 12px;
-      padding: 14px;
+      border-radius: 14px;
+      padding: 15px;
       margin-bottom: 16px;
     }
     .builder-box {
@@ -302,6 +448,279 @@
       margin-top: 10px;
       font-size: 0.9rem;
     }
+
+    /* Bilingual Certificate Styling */
+    .cert-frame {
+      background: linear-gradient(180deg, #fffdf7 0%, #ffffff 50%, #f8fdf9 100%);
+      border: 8px double #b45309;
+      outline: 3px solid #059669;
+      outline-offset: -14px;
+      border-radius: 12px;
+      padding: 28px 26px;
+      position: relative;
+      text-align: center;
+      color: #1e293b;
+      box-shadow: inset 0 0 40px rgba(245, 158, 11, 0.08);
+    }
+    .cert-ribbon {
+      display: inline-block;
+      background: linear-gradient(135deg, #065f46, #059669);
+      color: #fef3c7;
+      padding: 5px 18px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      margin-bottom: 10px;
+    }
+    .cert-title-hi {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #b45309;
+      line-height: 1.2;
+    }
+    .cert-title-en {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #065f46;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .cert-recipient {
+      font-size: 1.9rem;
+      font-weight: 800;
+      color: #0f172a;
+      border-bottom: 2px solid #d97706;
+      display: inline-block;
+      padding: 4px 26px;
+      margin: 8px 0 6px;
+    }
+    .cert-stats-row {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin: 14px 0;
+    }
+    .cert-stat-pill {
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      color: #92400e;
+      border-radius: 10px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .cert-citation-box {
+      max-width: 740px;
+      margin: 10px auto;
+      font-size: 0.94rem;
+      line-height: 1.65;
+      color: #334155;
+    }
+    .cert-sign-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 26px;
+      align-items: end;
+    }
+    .cert-sign-line {
+      border-top: 1.5px solid #475569;
+      padding-top: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    @media (max-width: 640px) {
+      header { padding: 12px 14px; }
+      .card { padding: 16px; border-radius: 14px; }
+      .role-tabs { grid-template-columns: repeat(2, 1fr); }
+      .cert-frame { padding: 18px 14px; outline-offset: -10px; }
+      .cert-sign-grid { grid-template-columns: 1fr; gap: 14px; }
+    }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      #certificateModal, #certificateModal * { visibility: visible !important; }
+      #certificateModal {
+        position: absolute !important;
+        inset: 0 !important;
+        background: #fff !important;
+        padding: 0 !important;
+      }
+      #certificateModal .modal-box {
+        box-shadow: none !important;
+        max-height: none !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+      }
+      .no-print { display: none !important; }
+    }
+  
+    /* ===== THRILLING STUDENT GAMIFICATION STYLES ===== */
+    @keyframes xpFloatUp {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.8); }
+      20% { opacity: 1; transform: translate(-50%, -8px) scale(1.1); }
+      100% { opacity: 0; transform: translate(-50%, -64px) scale(1); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45); }
+      50% { box-shadow: 0 0 0 10px rgba(245, 158, 11, 0); }
+    }
+    @keyframes wobbleChest {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-7deg) scale(1.06); }
+      40% { transform: rotate(7deg) scale(1.08); }
+      60% { transform: rotate(-5deg) scale(1.05); }
+      80% { transform: rotate(5deg) scale(1.03); }
+    }
+    .xp-float-pop {
+      position: fixed;
+      left: 50%;
+      top: 42%;
+      z-index: 2500;
+      pointer-events: none;
+      background: linear-gradient(135deg, #f59e0b, #10b981);
+      color: #fff;
+      font-weight: 800;
+      font-size: 1.15rem;
+      padding: 8px 18px;
+      border-radius: 999px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.25);
+      animation: xpFloatUp 1.05s ease-out forwards;
+    }
+    .avatar-btn {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 3px solid #f59e0b;
+      background: linear-gradient(135deg, #fef3c7, #d1fae5);
+      font-size: 1.85rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.28);
+      transition: transform 0.16s ease;
+      flex-shrink: 0;
+    }
+    .avatar-btn:hover { transform: scale(1.08) rotate(-4deg); }
+    .avatar-picker-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+    }
+    .avatar-choice {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 2px solid #e2e8f0;
+      background: #f8fafc;
+      font-size: 1.3rem;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.12s;
+    }
+    .avatar-choice:hover, .avatar-choice.active {
+      border-color: #059669;
+      background: #ecfdf5;
+      transform: scale(1.12);
+    }
+    .thrill-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .mystery-card {
+      background: linear-gradient(135deg, #312e81 0%, #4f46e5 55%, #7c3aed 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 12px 28px rgba(79, 70, 229, 0.24);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .chest-icon {
+      font-size: 2.6rem;
+      display: inline-block;
+      animation: wobbleChest 2.2s infinite;
+    }
+    .chest-icon.opened { animation: none; opacity: 0.9; }
+    .wotd-card {
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border: 2px solid #fcd34d;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 10px 24px rgba(245, 158, 11, 0.14);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .combo-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #f97316, #ef4444);
+      color: #fff;
+      animation: pulseGlow 1.5s infinite;
+    }
+    .lightning-arena {
+      background: linear-gradient(160deg, #0f172a 0%, #1e1b4b 60%, #064e3b 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.28);
+    }
+    .lightning-timer-track {
+      height: 12px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 12px 0 16px;
+    }
+    .lightning-timer-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ef4444, #f59e0b, #10b981);
+      transition: width 0.25s linear;
+    }
+    .lightning-opt {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 13px 16px;
+      margin-bottom: 9px;
+      border-radius: 12px;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.09);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.15s, border-color 0.15s;
+    }
+    .lightning-opt:hover {
+      background: rgba(255, 255, 255, 0.18);
+      border-color: #fbbf24;
+      transform: translateX(3px);
+    }
+    .lightning-opt.flash-ok { background: #16a34a !important; border-color: #86efac !important; }
+    .lightning-opt.flash-bad { background: #dc2626 !important; border-color: #fca5a5 !important; }
   </style>
 </head>
 <body>
@@ -309,20 +728,25 @@
 <header>
   <div>
     <h1>🇮🇳 Learn Hindi with Savyasachi</h1>
-    <p>Free Duolingo Path, PSchool Drills, 15 Interactive Activity Builders & School Analytics</p>
+    <p>Joyful Hindi Learning • Interactive Practice • Performance Tracker &amp; Bilingual Certificates</p>
   </div>
   <div id="userHeaderInfo" class="hidden">
-    <span id="loggedUserLabel" style="font-size:0.88rem; margin-right:10px;"></span>
-    <button class="btn btn-outline" style="padding:6px 12px;" onclick="logout()">Logout</button>
+    <div class="header-user-pill">
+      <span id="loggedUserLabel" style="font-size:0.86rem; font-weight:600;"></span>
+      <button class="btn btn-outline" style="padding:5px 12px; font-size:0.8rem;" onclick="logout()">Logout</button>
+    </div>
   </div>
 </header>
 
 <div class="container">
 
   <!-- LOGIN SCREEN -->
-  <div id="loginView" class="card" style="max-width:520px; margin: 30px auto;">
-    <h2 style="margin-bottom:6px; text-align:center;">Welcome / नमस्ते</h2>
-    <p style="text-align:center; color:var(--muted); font-size:0.88rem; margin-bottom:16px;">Select your role to continue</p>
+  <div id="loginView" class="card login-hero">
+    <div style="text-align:center;">
+      <span class="login-badge">✨ Learn • Practice • Earn Appreciation Certificates</span>
+      <h2 style="margin-bottom:4px; font-size:1.55rem;">नमस्ते! Welcome Back</h2>
+      <p style="color:var(--muted); font-size:0.88rem; margin-bottom:18px;">Select your role to start learning or tracking progress</p>
+    </div>
 
     <div class="role-tabs">
       <div class="role-tab active" id="tab-student" onclick="selectLoginRole('student')">🎒 Student</div>
@@ -346,26 +770,97 @@
 
   <!-- ================= STUDENT DASHBOARD ================= -->
   <div id="studentView" class="hidden">
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
-        <div>
-          <h2 id="stuWelcome">Namaste!</h2>
-          <p id="stuMeta" style="color:var(--muted); font-size:0.86rem;"></p>
+    <div class="card stu-hero-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
+        <div style="flex:1; min-width:250px;">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <button type="button" id="stuAvatarBtn" class="avatar-btn" title="Change my learning buddy avatar" onclick="toggleAvatarPicker()">🦁</button>
+            <div>
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:4px;">
+                <span id="stuLevelBadge" class="badge badge-amber">🌱 नवांकुर • Hindi Starter</span>
+                <span id="stuQuickAvgBadge" class="badge badge-blue">Avg: 0%</span>
+                <span id="stuLiveComboPill" class="combo-pill hidden">🔥 2x Combo!</span>
+              </div>
+              <h2 id="stuWelcome" style="font-size:1.45rem;">Namaste!</h2>
+              <p id="stuMeta" style="color:var(--muted); font-size:0.85rem;"></p>
+            </div>
+          </div>
+          <div id="stuAvatarPickerBar" class="avatar-picker-bar hidden"></div>
         </div>
-        <div class="grid-3" style="min-width:320px;">
-          <div class="stat-box"><h3 id="stuStatXp">0</h3><p>⚡ XP</p></div>
+        <div class="grid-3" style="min-width:300px; flex:1; max-width:420px;">
+          <div class="stat-box accent-amber"><h3 id="stuStatXp">0</h3><p>⚡ Total XP</p></div>
           <div class="stat-box"><h3 id="stuStatStreak">1</h3><p>🔥 Day Streak</p></div>
-          <div class="stat-box"><h3 id="stuStatHearts">5</h3><p>❤️ Hearts</p></div>
+          <div class="stat-box accent-indigo"><h3 id="stuStatHearts">5</h3><p>❤️ Hearts</p></div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <div style="display:flex; justify-content:space-between; font-size:0.8rem; font-weight:600; color:#334155;">
+          <span id="stuLevelNextLabel">Progress to Next Hindi Rank</span>
+          <span id="stuXpBarText">0 / 100 XP</span>
+        </div>
+        <div class="xp-progress-track">
+          <div id="stuXpProgressFill" class="xp-progress-fill" style="width:0%;"></div>
+        </div>
+        <div id="stuAchievementsRow" style="display:flex; flex-wrap:wrap; gap:7px; margin-top:8px;"></div>
+      </div>
+
+      <div class="motivation-banner">
+        <div>
+          <div id="stuQuoteHi" class="hindi" style="font-weight:700; font-size:0.98rem;">"हर नया शब्द आपकी शक्ति बढ़ाता है — आज एक कदम और आगे बढ़ें!"</div>
+          <div id="stuQuoteEn" style="font-size:0.82rem; opacity:0.92;">"Every new Hindi word builds your superpower — take one more step today!"</div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" id="sfxToggleBtn" class="btn btn-outline" style="padding:6px 12px; font-size:0.8rem;" onclick="toggleSoundFx()">🔔 SFX: ON</button>
+          <button type="button" class="btn btn-outline" style="padding:6px 12px; font-size:0.8rem;" onclick="speakCurrentMotivation()">🔊 Hear</button>
+          <button type="button" class="btn btn-gold" style="padding:6px 14px; font-size:0.8rem;" onclick="openStudentCertificate()">🏆 My Certificate</button>
         </div>
       </div>
     </div>
 
     <div class="sub-tabs" id="stuSubTabsBar">
-      <button class="sub-tab active" data-tab="stu-duolingo" onclick="switchStuTab('stu-duolingo', this)">🦉 Duolingo Path</button>
-      <button class="sub-tab" data-tab="stu-pschool" onclick="switchStuTab('stu-pschool', this)">🎯 PSchool Drills</button>
-      <button class="sub-tab" data-tab="stu-lessons" onclick="switchStuTab('stu-lessons', this)">🗣️ Study Material & Activities</button>
+      <button class="sub-tab" data-tab="stu-lessons" onclick="switchStuTab('stu-lessons', this)">🗣️ Study Material &amp; Activities</button>
+      <button class="sub-tab active" data-tab="stu-duolingo" onclick="switchStuTab('stu-duolingo', this)">🦉 Lingo Path</button>
+      <button class="sub-tab" data-tab="stu-pschool" onclick="switchStuTab('stu-pschool', this)">🎯 School Drills</button>
+      <button class="sub-tab" data-tab="stu-lightning" onclick="switchStuTab('stu-lightning', this)">⚡ Lightning Challenge</button>
       <button class="sub-tab" data-tab="stu-quizzes" onclick="switchStuTab('stu-quizzes', this)">📝 Class Tests</button>
       <button class="sub-tab" data-tab="stu-progress" onclick="switchStuTab('stu-progress', this)">📊 My Performance</button>
+    </div>
+
+    <!-- THRILLING DAILY SURPRISE & WORD OF THE DAY -->
+    <div class="thrill-grid">
+      <div class="mystery-card">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
+          <div>
+            <span class="badge badge-amber" style="margin-bottom:6px;">🎁 Daily Surprise Box</span>
+            <h3 class="hindi" style="font-size:1.12rem;">आज का रहस्यमयी ख़ज़ाना!</h3>
+            <p id="mysteryStatusText" style="font-size:0.82rem; opacity:0.9; margin-top:4px;">Open today's mystery chest to win surprise bonus XP or a Heart refill!</p>
+          </div>
+          <span id="mysteryChestIcon" class="chest-icon">🎁</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button type="button" id="mysteryOpenBtn" class="btn btn-gold" onclick="openDailyMysteryChest()">✨ Open Today's Chest!</button>
+          <span id="mysteryRewardBadge" class="badge hidden" style="background:rgba(255,255,255,0.2); color:#fff;"></span>
+        </div>
+      </div>
+
+      <div class="wotd-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <span class="badge badge-amber">🌟 आज का जादुई शब्द • Word of the Day</span>
+          <span id="wotdClaimedPill" class="badge hidden">✅ +10 XP Claimed</span>
+        </div>
+        <div>
+          <div style="display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;">
+            <span id="wotdHindi" class="hindi" style="font-size:1.55rem; font-weight:800; color:#92400e;">उत्साह</span>
+            <span id="wotdMeaning" style="font-size:0.88rem; font-weight:600; color:#78350f;">Enthusiasm / ఉత్సాహం</span>
+          </div>
+          <p id="wotdExample" class="hindi" style="font-size:0.84rem; color:#451a03; margin-top:4px;">"हम उत्साह से हिंदी सीखते हैं।"</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline" style="padding:6px 12px; font-size:0.8rem;" onclick="speakWordOfTheDay()">🔊 Listen Word</button>
+          <button type="button" id="wotdClaimBtn" class="btn btn-primary" style="padding:6px 12px; font-size:0.8rem;" onclick="claimWordOfTheDay()">⚡ Learn &amp; Claim +10 XP</button>
+        </div>
+      </div>
     </div>
 
     <!-- DAILY TASKS / MISSIONS CARD -->
@@ -407,21 +902,107 @@
       </div>
     </div>
 
+    <!-- ⚡ 60-SECOND HINDI LIGHTNING CHALLENGE -->
+    <div id="stu-lightning" class="hidden">
+      <div class="lightning-arena">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+          <div>
+            <span class="badge badge-amber">⚡ Arcade Sprint</span>
+            <h3 class="hindi" style="font-size:1.35rem; margin-top:4px;">बिजली चुनौती — 60-Second Hindi Lightning Challenge</h3>
+            <p style="font-size:0.84rem; opacity:0.88;">Race the clock! Build consecutive streaks for <strong>2x &amp; 3x Combo Points</strong> and beat your personal record.</p>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:0.76rem; opacity:0.8; text-transform:uppercase;">Personal Best</div>
+            <div id="lightningBestScore" style="font-size:1.5rem; font-weight:800; color:#fbbf24;">0 pts</div>
+          </div>
+        </div>
+
+        <div id="lightningLobby">
+          <div class="grid-2" style="margin:14px 0;">
+            <div>
+              <label style="color:#e2e8f0;">Choose Challenge Deck</label>
+              <select id="lightningDeckSelect" style="margin:0; background:#1e293b; color:#fff; border-color:#475569;">
+                <option value="ALL">🔥 All Hindi Mix (Letters, Words, Grammar)</option>
+                <option value="शब्द">📖 Vocabulary &amp; Idioms Sprint</option>
+                <option value="व्याकरण">🧠 Grammar Master Sprint</option>
+                <option value="चित्र">🖼️ Picture &amp; Sound Rapid Fire</option>
+              </select>
+            </div>
+            <div style="display:flex; align-items:end;">
+              <button type="button" class="btn btn-gold" style="width:100%; padding:12px; font-size:1rem;" onclick="startLightningChallenge()">🚀 Start 60s Lightning Sprint!</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="lightningPlayArea" class="hidden">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+            <span id="lightningTimeLabel" style="font-size:1.15rem; font-weight:800; color:#fbbf24;">⏱️ 60s</span>
+            <span id="lightningComboLabel" class="combo-pill hidden">🔥 2x Combo</span>
+            <span id="lightningScoreLabel" style="font-size:1.15rem; font-weight:800; color:#34d399;">Score: 0</span>
+          </div>
+          <div class="lightning-timer-track">
+            <div id="lightningTimerFill" class="lightning-timer-fill" style="width:100%;"></div>
+          </div>
+          <div id="lightningVisual" style="font-size:3rem; text-align:center; margin-bottom:8px;" class="hidden"></div>
+          <h4 id="lightningPrompt" class="hindi" style="font-size:1.22rem; margin-bottom:6px;"></h4>
+          <p id="lightningSub" style="font-size:0.84rem; opacity:0.85; margin-bottom:14px;"></p>
+          <div id="lightningOptions"></div>
+          <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center;">
+            <button type="button" class="btn btn-outline" style="padding:6px 12px; font-size:0.8rem;" onclick="speakLightningCurrent()">🔊 Listen</button>
+            <button type="button" class="btn btn-danger" onclick="stopLightningChallenge(false)">Stop Sprint</button>
+          </div>
+        </div>
+
+        <div id="lightningResultArea" class="hidden" style="text-align:center; padding:16px 8px;">
+          <div style="font-size:2.8rem; margin-bottom:6px;">🏆</div>
+          <h3 id="lightningResultHeadline" style="font-size:1.4rem; color:#fbbf24;">Time's Up!</h3>
+          <p id="lightningResultStats" style="margin:8px 0 16px; font-size:0.96rem;"></p>
+          <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-gold" onclick="startLightningChallenge()">⚡ Play Again!</button>
+            <button type="button" class="btn btn-outline" onclick="resetLightningLobby()">Change Mode</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div id="stu-quizzes" class="hidden">
       <div id="studentQuizzesList"></div>
       <div id="activeQuizCard" class="card hidden"></div>
     </div>
 
-    <div id="stu-progress" class="hidden card">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-        <h3>My Activity & Test History</h3>
-        <button class="btn btn-primary" onclick="shareStudentWhatsApp()">📲 Share My Progress on WhatsApp</button>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Date</th><th>Activity</th><th>Title</th><th>Score</th></tr></thead>
-          <tbody id="stuResultsBody"></tbody>
-        </table>
+    <div id="stu-progress" class="hidden">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+          <div>
+            <h3>📊 My Hindi Learning Performance</h3>
+            <p style="font-size:0.84rem; color:var(--muted);">Track your scores, growth trend, and earn your bilingual Appreciation Certificate.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-gold" onclick="openStudentCertificate()">🏆 Appreciation Certificate (Hindi &amp; English)</button>
+            <button class="btn btn-primary" onclick="shareStudentWhatsApp()">📲 Share on WhatsApp</button>
+          </div>
+        </div>
+
+        <div class="grid-4" style="margin-bottom:16px;">
+          <div class="stat-box"><h3 id="stuPerfCount">0</h3><p>Activities Completed</p></div>
+          <div class="stat-box accent-amber"><h3 id="stuPerfAvg">0%</h3><p>Average Score</p></div>
+          <div class="stat-box accent-indigo"><h3 id="stuPerfBest">0%</h3><p>Best Score</p></div>
+          <div class="stat-box"><h3 id="stuPerfRank">Starter</h3><p>Hindi Rank</p></div>
+        </div>
+
+        <div id="stuCategoryBreakdown" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px;"></div>
+
+        <div style="position:relative; height:250px; margin-bottom:18px; background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:12px;">
+          <canvas id="studentProgressChart"></canvas>
+        </div>
+
+        <h4 style="margin-bottom:8px;">Activity &amp; Test History</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Date</th><th>Activity</th><th>Title</th><th>Score</th><th>%</th></tr></thead>
+            <tbody id="stuResultsBody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
@@ -591,10 +1172,19 @@
           <button class="btn btn-primary" onclick="shareTeacherWhatsApp()">📲 Share Summary on WhatsApp</button>
         </div>
       </div>
-      <div class="grid-3" style="margin:8px 0 14px;">
+      <div class="grid-4" style="margin-bottom:14px;">
+        <div class="stat-box"><h3 id="tchStatStudents">0</h3><p>Total Students</p></div>
+        <div class="stat-box accent-indigo"><h3 id="tchStatAttempts">0</h3><p>Activities Completed</p></div>
+        <div class="stat-box accent-amber"><h3 id="tchStatAvg">0%</h3><p>Average Score</p></div>
+        <div class="stat-box"><h3 id="tchStatTop" style="font-size:1rem;">—</h3><p>Top Performer</p></div>
+      </div>
+      <div class="grid-2" style="margin:8px 0 14px; align-items:end;">
         <div><label>Chart Representation</label><select id="teacherChartType" onchange="renderTeacherReports()" style="margin:0;"><option value="bar">Bar Chart</option><option value="line">Line Chart</option><option value="pie">Pie Chart</option><option value="doughnut">Doughnut Chart</option></select></div>
-        <div><label>Individual Student Report</label><select id="teacherShareStudent" style="margin:0;"><option value="">Select a student</option></select></div>
-        <div style="display:flex;align-items:end;"><button class="btn btn-primary" style="width:100%;" onclick="shareSelectedStudentWhatsApp()">📲 Share Selected Student</button></div>
+        <div><label>Select Student (Report / Appreciation Certificate)</label><select id="teacherShareStudent" style="margin:0;"><option value="">Select a student</option></select></div>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
+        <button class="btn btn-gold" onclick="openTeacherStudentCertificate()">🏆 Generate Appreciation Certificate (Hindi &amp; English)</button>
+        <button class="btn btn-primary" onclick="shareSelectedStudentWhatsApp()">📲 Share Selected Student on WhatsApp</button>
       </div>
       <div style="height:280px; margin-bottom:20px;"><canvas id="teacherChart"></canvas></div>
       <div class="table-wrap">
@@ -1233,7 +1823,16 @@
 
     <div id="own-quizzes" class="hidden">
       <div class="card">
-        <h3 style="margin-bottom:10px;">Create New Quiz / Test</h3>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <div>
+            <h3 style="margin-bottom:3px;">Create New Quiz / Test</h3>
+            <p style="font-size:0.82rem; color:var(--muted);">Every quiz you publish here is <strong>automatically available</strong> in both <em>Class Tests</em> and the <strong>⚡ Student Lightning Challenge</strong>!</p>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="badge badge-amber">⚡ Auto-Synced to Lightning Challenge</span>
+            <button type="button" id="ownerLightningToggleBtn" class="btn btn-primary" style="padding:7px 13px; font-size:0.82rem;" onclick="toggleOwnerLightningSetting()">⚡ Lightning Mode: ON</button>
+          </div>
+        </div>
 
         <div class="ai-box">
           <div style="font-weight:700; color:#3730a3; margin-bottom:6px;">✨ Generate Quiz Questions Automatically with AI</div>
@@ -1446,12 +2045,83 @@
   </div>
 </div>
 
+<!-- BILINGUAL APPRECIATION CERTIFICATE MODAL -->
+<div id="certificateModal" class="modal-backdrop hidden" onclick="if(event.target.id==='certificateModal') closeCertificateModal()">
+  <div class="modal-box" style="max-width:880px;" onclick="event.stopPropagation()">
+    <div class="no-print" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+      <h3 style="color:#065f46;">🏆 प्रशंसा पत्र / Appreciation Certificate</h3>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary" onclick="downloadCertificatePNG()">⬇️ Download PNG</button>
+        <button type="button" class="btn btn-secondary" onclick="window.print()">🖨️ Print / Save PDF</button>
+        <button type="button" class="btn btn-gold" onclick="shareCertificateWhatsApp()">📲 Share</button>
+        <button type="button" class="btn btn-outline" onclick="closeCertificateModal()">✕ Close</button>
+      </div>
+    </div>
+
+    <div id="certTeacherRemarkBar" class="no-print hidden" style="background:#f8fafc; border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:14px;">
+      <label for="certRemarkInput">Optional Teacher Remark (Shown on Certificate in Hindi / English)</label>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <input id="certRemarkInput" style="margin:0; flex:1;" placeholder="e.g. बहुत सुंदर प्रयास! Keep shining in Hindi!" oninput="updateCertificateRemark()" />
+      </div>
+    </div>
+
+    <div id="certificatePrintArea" class="cert-frame">
+      <div class="cert-ribbon">LEARN HINDI WITH SAVYASACHI • उत्कृष्ट हिंदी सम्मान</div>
+      <div class="cert-title-hi hindi">प्रशंसा पत्र</div>
+      <div class="cert-title-en serif">Certificate of Appreciation</div>
+
+      <p style="font-size:0.9rem; color:#475569; margin-top:6px;">यह सम्मानपूर्वक प्रदान किया जाता है / Proudly Presented To</p>
+      <div id="certStudentName" class="cert-recipient hindi">Student Name</div>
+      <div id="certStudentMeta" style="font-size:0.9rem; font-weight:600; color:#475569; margin-bottom:8px;">Class • School</div>
+
+      <div class="cert-stats-row">
+        <span id="certStatActivities" class="cert-stat-pill">📚 0 Activities</span>
+        <span id="certStatAvg" class="cert-stat-pill">⭐ 0% Average</span>
+        <span id="certStatXp" class="cert-stat-pill">⚡ 0 XP</span>
+        <span id="certStatRank" class="cert-stat-pill">🏅 Hindi Starter</span>
+      </div>
+
+      <div id="certHindiText" class="cert-citation-box hindi" style="background:#f0fdf4; border:1px solid #bbf7d0; border-radius:10px; padding:10px 14px;"></div>
+      <div id="certEnglishText" class="cert-citation-box" style="background:#fffbeb; border:1px solid #fde68a; border-radius:10px; padding:10px 14px;"></div>
+
+      <div id="certRemarkDisplay" class="hidden hindi" style="margin:10px auto; max-width:680px; font-weight:700; color:#065f46; font-size:0.95rem;"></div>
+
+      <div class="cert-sign-grid">
+        <div>
+          <div style="font-size:0.85rem; font-weight:700; color:#0f172a;" id="certIssueDate">Date</div>
+          <div class="cert-sign-line">दिनांक / Date &amp; ID: <span id="certIdLabel">CERT-001</span></div>
+        </div>
+        <div>
+          <div style="font-size:1.5rem; margin-bottom:2px;">🏅</div>
+          <div style="font-size:0.75rem; font-weight:700; color:#b45309;">SAVYASACHI SEAL</div>
+        </div>
+        <div>
+          <div id="certSignerName" style="font-size:0.9rem; font-weight:700; color:#065f46;" class="hindi">हिंदी शिक्षक / Hindi Teacher</div>
+          <div class="cert-sign-line">हस्ताक्षर / Authorized Signature</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- IN-PAGE CONFIRM MODAL -->
+<div id="confirmModal" class="modal-backdrop hidden">
+  <div class="modal-box" style="max-width:420px; text-align:center;">
+    <h3 style="margin-bottom:8px;">Please Confirm</h3>
+    <p id="confirmModalMsg" style="color:#475569; font-size:0.92rem; margin-bottom:18px;"></p>
+    <div style="display:flex; justify-content:center; gap:10px;">
+      <button type="button" class="btn btn-outline" onclick="resolveConfirmModal(false)">Cancel</button>
+      <button type="button" class="btn btn-danger" style="padding:10px 18px; font-size:0.88rem;" onclick="resolveConfirmModal(true)">Yes, Proceed</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast" class="toast hidden"></div>
 
 <script>
   const SUPABASE_URL = 'https://gitxdglzezfqbzamnnzt.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_ArMRJ274K9XdwuUpGFHhmQ_veuSLMAM';
-  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
   const OWNER_UID = 'OWNER01';
   const OWNER_PASS = 'Hindi@2026';
@@ -2622,7 +3292,7 @@ ${scriptBody}
       showToast('🎉 All 3 Daily Tasks Complete! +50 Bonus XP & +1 Heart!');
       speakHindi('शाबाश! आपने आज के सभी दैनिक कार्य पूरे कर लिए हैं।');
     }
-    localStorage.setItem(getStuProgressKey(), JSON.stringify(st));
+    try { localStorage.setItem(getStuProgressKey(), JSON.stringify(st)); } catch (e) {}
     updateStudentStatBar();
     renderDailyTasks();
   }
@@ -2743,6 +3413,7 @@ ${scriptBody}
       document.getElementById('stuWelcome').textContent = `नमस्ते, ${currentUser.student_name}!`;
       document.getElementById('stuMeta').textContent = `${currentUser.class_name} (Sec ${currentUser.section || 'A'}) • ${currentUser.school_name}, ${currentUser.mandal}`;
       updateStudentStatBar();
+      initThrillingStudentExperience();
       renderDailyTasks();
       renderDuoUnits();
       renderPschoolGrid();
@@ -2777,6 +3448,7 @@ ${scriptBody}
   }
 
   function logout() {
+    if (typeof stopLightningChallenge === 'function') stopLightningChallenge(false);
     currentUser = null;
     ['studentView', 'officialView', 'teacherView', 'ownerView', 'userHeaderInfo'].forEach(id => document.getElementById(id).classList.add('hidden'));
     document.getElementById('loginView').classList.remove('hidden');
@@ -3067,8 +3739,16 @@ ${scriptBody}
     s.checked = true;
     s.isOk = ans.trim() === q.answer.trim();
     const st = loadStuProgressState();
-    if (s.isOk) { s.correct++; st.xp += 10; speakHindi(q.speak); }
-    else { st.hearts = Math.max(0, st.hearts - 1); }
+    if (s.isOk) {
+      s.correct++;
+      const bonus = recordAnswerCombo(true);
+      st.xp += 10 + bonus;
+      showXpFloat(`+${10 + bonus} XP${bonus ? ' 🔥 Combo!' : ''}`);
+      speakHindi(q.speak);
+    } else {
+      recordAnswerCombo(false);
+      st.hearts = Math.max(0, st.hearts - 1);
+    }
     saveStuProgressState(st);
     renderDuoRunner();
   }
@@ -3224,7 +3904,13 @@ ${scriptBody}
     activePschool.selected = built;
     activePschool.answered = true;
     activePschool.isOk = built === q.answer.trim();
-    if (activePschool.isOk) activePschool.score++;
+    if (activePschool.isOk) {
+      activePschool.score++;
+      const bonus = recordAnswerCombo(true);
+      showXpFloat(`+${10 + bonus} XP${bonus ? ' 🔥' : ''}`);
+    } else {
+      recordAnswerCombo(false);
+    }
     speakHindi(q.speak);
     renderPschoolRunner(false);
   }
@@ -3235,7 +3921,13 @@ ${scriptBody}
     activePschool.selected = opt;
     activePschool.answered = true;
     activePschool.isOk = opt === q.answer;
-    if (activePschool.isOk) activePschool.score++;
+    if (activePschool.isOk) {
+      activePschool.score++;
+      const bonus = recordAnswerCombo(true);
+      showXpFloat(`+${10 + bonus} XP${bonus ? ' 🔥' : ''}`);
+    } else {
+      recordAnswerCombo(false);
+    }
     speakHindi(q.speak);
     renderPschoolRunner(false);
   }
@@ -3264,6 +3956,8 @@ ${scriptBody}
       score,
       total_marks: total
     }]);
+    populateLightningDecks();
+    await applyLightningVisibilityForStudent();
     loadStudentProgress();
   }
 
@@ -3274,7 +3968,11 @@ ${scriptBody}
   }
 
   function switchStuTab(tabId, btn) {
-    ['stu-duolingo', 'stu-pschool', 'stu-lessons', 'stu-quizzes', 'stu-progress'].forEach(id => document.getElementById(id).classList.add('hidden'));
+    if (tabId !== 'stu-lightning' && typeof stopLightningChallenge === 'function') stopLightningChallenge(false);
+    ['stu-duolingo', 'stu-pschool', 'stu-lightning', 'stu-lessons', 'stu-quizzes', 'stu-progress'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    });
     document.getElementById(tabId).classList.remove('hidden');
     if (btn && btn.parentElement) {
       btn.parentElement.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
@@ -3438,7 +4136,7 @@ ${scriptBody}
     renderDuoUnits();
     renderPschoolGrid();
     const { data: lessons } = await sb.from('lessons').select('*').order('created_at', { ascending: false });
-    studentLessonsCache = (lessons || []).filter(l => (!l.board || l.board === 'ALL' || String(l.board).toLowerCase() === String(currentUser.board || '').toLowerCase()) && !['DUOLINGO_HTML', 'PSCHOOL_HTML', 'DUOLINGO_ITEM', 'PSCHOOL_ITEM', 'DUO_UNIT_DEF', 'PSCHOOL_CAT_DEF'].includes(l.material_type) && (l.class_name === currentUser.class_name || l.class_name === 'ALL'));
+    studentLessonsCache = (lessons || []).filter(l => (!l.board || l.board === 'ALL' || String(l.board).toLowerCase() === String(currentUser.board || '').toLowerCase()) && !['DUOLINGO_HTML', 'PSCHOOL_HTML', 'DUOLINGO_ITEM', 'PSCHOOL_ITEM', 'DUO_UNIT_DEF', 'PSCHOOL_CAT_DEF', 'APP_SETTING'].includes(l.material_type) && (l.class_name === currentUser.class_name || l.class_name === 'ALL'));
     const container = document.getElementById('studentLessonsList');
 
     if (!studentLessonsCache.length) {
@@ -3511,17 +4209,86 @@ ${scriptBody}
     document.getElementById('viewerModal').classList.remove('hidden');
   }
 
+  let studentResultsCache = [];
+  let studentProgressChartInstance = null;
+
   async function loadStudentProgress() {
     const { data: results } = await sb.from('results').select('*').eq('student_uid', currentUser.student_uid).order('created_at', { ascending: false });
     const list = results || [];
-    document.getElementById('stuResultsBody').innerHTML = list.length
-      ? list.map(r => `<tr>
-          <td>${new Date(r.created_at).toLocaleDateString()}</td>
-          <td>${esc(r.activity_type)}</td>
-          <td>${esc(r.activity_title)}</td>
-          <td><strong>${r.score} / ${r.total_marks}</strong></td>
-        </tr>`).join('')
-      : `<tr><td colspan="4">No attempts yet.</td></tr>`;
+    studentResultsCache = list;
+
+    const totalCount = list.length;
+    const pcts = list.map(r => r.total_marks ? Math.round((Number(r.score) / Number(r.total_marks)) * 100) : 0);
+    const avgPct = totalCount ? Math.round(pcts.reduce((a, b) => a + b, 0) / totalCount) : 0;
+    const bestPct = totalCount ? Math.max(...pcts) : 0;
+    const st = loadStuProgressState();
+    const rank = getHindiRankInfo(st.xp || 0);
+
+    const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+    setTxt('stuPerfCount', totalCount);
+    setTxt('stuPerfAvg', avgPct + '%');
+    setTxt('stuPerfBest', bestPct + '%');
+    setTxt('stuPerfRank', rank.shortEn);
+    setTxt('stuQuickAvgBadge', `Avg: ${avgPct}% • ${totalCount} Done`);
+    renderStudentMotivationAndBadges(avgPct, totalCount);
+
+    const catMap = {};
+    list.forEach((r, idx) => {
+      const k = r.activity_type || 'Practice';
+      if (!catMap[k]) catMap[k] = { count: 0, sum: 0 };
+      catMap[k].count++;
+      catMap[k].sum += pcts[idx];
+    });
+    const catBox = document.getElementById('stuCategoryBreakdown');
+    if (catBox) {
+      catBox.innerHTML = Object.keys(catMap).map(k => {
+        const cAvg = Math.round(catMap[k].sum / catMap[k].count);
+        return `<span class="badge badge-blue">${esc(k)}: ${catMap[k].count} (${cAvg}%)</span>`;
+      }).join('');
+    }
+
+    const tbody = document.getElementById('stuResultsBody');
+    if (tbody) {
+      tbody.innerHTML = list.length
+        ? list.map((r, i) => `<tr>
+            <td>${new Date(r.created_at).toLocaleDateString()}</td>
+            <td><span class="badge">${esc(r.activity_type)}</span></td>
+            <td class="hindi">${esc(r.activity_title)}</td>
+            <td><strong>${r.score} / ${r.total_marks}</strong></td>
+            <td><strong>${pcts[i]}%</strong></td>
+          </tr>`).join('')
+        : `<tr><td colspan="5">No attempts yet. Complete a Lingo Unit, School Drill, or Test to see your progress!</td></tr>`;
+    }
+
+    const canvas = document.getElementById('studentProgressChart');
+    if (canvas && window.Chart) {
+      const recent = list.slice(0, 10).reverse();
+      const labels = recent.map(r => (r.activity_title || r.activity_type || 'Activity').slice(0, 16));
+      const dataPts = recent.map(r => r.total_marks ? Math.round((Number(r.score) / Number(r.total_marks)) * 100) : 0);
+      if (studentProgressChartInstance) studentProgressChartInstance.destroy();
+      studentProgressChartInstance = new Chart(canvas.getContext('2d'), {
+        type: 'line',
+        data: {
+          labels: labels.length ? labels : ['No Data Yet'],
+          datasets: [{
+            label: 'Score (%)',
+            data: dataPts.length ? dataPts : [0],
+            borderColor: '#059669',
+            backgroundColor: 'rgba(16, 185, 129, 0.16)',
+            borderWidth: 3,
+            pointBackgroundColor: '#f59e0b',
+            pointRadius: 5,
+            fill: true,
+            tension: 0.32
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { beginAtZero: true, max: 100, title: { display: true, text: 'Score (%)' } } }
+        }
+      });
+    }
   }
 
   let currentQuiz = null;
@@ -3573,8 +4340,15 @@ ${scriptBody}
     const qs = currentQuiz.questions || [];
     let score = 0;
     qs.forEach((item, idx) => { if (studentAnswers[idx] === item.answer) score++; });
+    const pct = qs.length ? Math.round((score / qs.length) * 100) : 0;
+    const st = loadStuProgressState();
+    const xpGain = score * 10 + (pct >= 70 ? 25 : 0);
+    st.xp = (st.xp || 0) + xpGain;
+    saveStuProgressState(st);
+    if (pct >= 60) { playSfx('fanfare'); triggerCelebrationConfetti(); } else { playSfx('correct'); }
+    showXpFloat(`+${xpGain} XP!`);
     await logPracticeToSupabase('Quiz / Test', currentQuiz.title, score, qs.length);
-    showToast(`Test Submitted! You scored ${score} out of ${qs.length}`);
+    showToast(`🎉 Test Submitted! You scored ${score}/${qs.length} (${pct}%) • +${xpGain} XP!`);
     cancelQuiz();
   }
 
@@ -3736,6 +4510,27 @@ ${scriptBody}
       groups[k].count++;
     });
 
+    const avgAll = filtered.length
+      ? Math.round(filtered.reduce((n, r) => n + (r.total_marks ? (Number(r.score) / Number(r.total_marks)) * 100 : 0), 0) / filtered.length)
+      : 0;
+    const stuAvgMap = {};
+    filtered.forEach(r => {
+      const nm = r.student_name || r.student_uid;
+      if (!stuAvgMap[nm]) stuAvgMap[nm] = { sum: 0, cnt: 0 };
+      stuAvgMap[nm].sum += r.total_marks ? (Number(r.score) / Number(r.total_marks)) * 100 : 0;
+      stuAvgMap[nm].cnt++;
+    });
+    let topName = '—', topScore = -1;
+    Object.keys(stuAvgMap).forEach(nm => {
+      const a = Math.round(stuAvgMap[nm].sum / stuAvgMap[nm].cnt);
+      if (a > topScore) { topScore = a; topName = `${nm} (${a}%)`; }
+    });
+    const setTchTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    setTchTxt('tchStatStudents', teacherStudentsCache.length);
+    setTchTxt('tchStatAttempts', filtered.length);
+    setTchTxt('tchStatAvg', avgAll + '%');
+    setTchTxt('tchStatTop', topName);
+
     const labels = Object.keys(groups);
     const values = labels.map(k => Math.round(groups[k].sum / groups[k].count));
     if (officialChartInstance) officialChartInstance.destroy();
@@ -3877,7 +4672,7 @@ ${scriptBody}
   }
 
   async function deleteStudent(studentId) {
-    if (!confirm('Remove this student?')) return;
+    if (!(await askConfirm('Remove this student from your school list?'))) return;
     await sb.from('students').delete().eq('id', studentId);
     loadTeacherData();
   }
@@ -4088,6 +4883,7 @@ ${scriptBody}
     await loadOwnerQueries();
     loadOwnerLessons();
     loadOwnerQuizzes();
+    await syncOwnerLightningSettingUI();
     await fetchCustomGroups();
     updateActivityTargetOptions();
     renderCustomGroupsManager();
@@ -4272,7 +5068,7 @@ ${scriptBody}
     a.click();
   }
 
-  async function deleteOfficialLogin(id) { if (!confirm('Remove this official login?')) return; await sb.from('officials').delete().eq('id', id); loadOwnerOfficials(); }
+  async function deleteOfficialLogin(id) { if (!(await askConfirm('Remove this official login?'))) return; await sb.from('officials').delete().eq('id', id); loadOwnerOfficials(); }
 
   function getMandalPrefix(mandal) { return (mandal || '').replace(/[^A-Za-z]/g, '').toUpperCase().slice(0, 4) || 'MNDL'; }
 
@@ -4395,7 +5191,7 @@ ${scriptBody}
     a.click();
   }
 
-  async function deleteTeacher(id) { if (!confirm('Delete this teacher?')) return; await sb.from('teachers').delete().eq('id', id); loadOwnerTeachers(); }
+  async function deleteTeacher(id) { if (!(await askConfirm('Delete this teacher?'))) return; await sb.from('teachers').delete().eq('id', id); loadOwnerTeachers(); }
 
   // ================= SEND CONTENT DIRECTLY TO TEACHERS =================
   function toggleTargetValueBox() {
@@ -4687,7 +5483,7 @@ ${scriptBody}
   }
 
   async function deleteCustomGroup(type, id, dbId) {
-    if (!confirm('Remove this custom Unit / Skill Category?')) return;
+    if (!(await askConfirm('Remove this custom Unit / Skill Category?'))) return;
     if (dbId) await sb.from('lessons').delete().eq('id', dbId);
     try {
       const raw = JSON.parse(localStorage.getItem(CUSTOM_GROUPS_LOCAL_KEY) || '{}');
@@ -4829,7 +5625,7 @@ ${scriptBody}
   }
 
   async function deleteCustomHtmlActivity(actId, dbId) {
-    if (!confirm('Delete this HTML activity?')) return;
+    if (!(await askConfirm('Delete this activity?'))) return;
     if (dbId) await sb.from('lessons').delete().eq('id', dbId);
     try {
       const localList = JSON.parse(localStorage.getItem(CUSTOM_ACT_LOCAL_KEY) || '[]');
@@ -4869,7 +5665,7 @@ ${scriptBody}
 
   async function loadOwnerLessons() {
     const { data } = await sb.from('lessons').select('*').order('created_at', { ascending: false });
-    ownerLessonsCache = (data || []).filter(l => !['DUOLINGO_HTML', 'PSCHOOL_HTML', 'DUOLINGO_ITEM', 'PSCHOOL_ITEM', 'DUO_UNIT_DEF', 'PSCHOOL_CAT_DEF'].includes(l.material_type));
+    ownerLessonsCache = (data || []).filter(l => !['DUOLINGO_HTML', 'PSCHOOL_HTML', 'DUOLINGO_ITEM', 'PSCHOOL_ITEM', 'DUO_UNIT_DEF', 'PSCHOOL_CAT_DEF', 'APP_SETTING'].includes(l.material_type));
     document.getElementById('ownLessonsBody').innerHTML = ownerLessonsCache.map(l => `<tr>
       <td>${esc(l.class_name)}</td><td>${esc(l.board || 'All Boards')}</td><td class="hindi"><strong>${esc(l.title)}</strong></td><td><span class="badge badge-blue">${esc(l.material_type)}</span></td>
       <td>
@@ -4920,7 +5716,7 @@ ${scriptBody}
     const { data } = await sb.from('quizzes').select('*').order('created_at', { ascending: false });
     ownerQuizzesCache = data || [];
     document.getElementById('ownQuizzesBody').innerHTML = ownerQuizzesCache.map(q => `<tr>
-      <td>${esc(q.class_name)}</td><td>${esc(q.board || 'All Boards')}</td><td><strong>${esc(q.title)}</strong></td><td>${(q.questions || []).length}</td>
+      <td>${esc(q.class_name)}</td><td>${esc(q.board || 'All Boards')}</td><td><strong>${esc(q.title)}</strong> <span class="badge badge-amber" style="margin-left:4px;">⚡ Lightning Ready</span></td><td>${(q.questions || []).length}</td>
       <td>
         <button type="button" class="btn btn-outline" style="padding:4px 8px; font-size:0.78rem;" onclick="previewOwnerQuiz(${q.id})">👁️ Preview</button>
         <button type="button" class="btn btn-danger" onclick="deleteQuiz(${q.id})">Delete</button>
@@ -4929,6 +5725,900 @@ ${scriptBody}
   }
 
   async function deleteQuiz(id) { await sb.from('quizzes').delete().eq('id', id); loadOwnerQuizzes(); }
+
+  // ================= MOTIVATION, CONFETTI, CONFIRM MODAL & BILINGUAL CERTIFICATE =================
+  let _confirmResolver = null;
+  function askConfirm(msg) {
+    return new Promise(resolve => {
+      _confirmResolver = resolve;
+      document.getElementById('confirmModalMsg').textContent = msg;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    });
+  }
+  function resolveConfirmModal(ans) {
+    document.getElementById('confirmModal').classList.add('hidden');
+    if (_confirmResolver) { const fn = _confirmResolver; _confirmResolver = null; fn(ans); }
+  }
+
+  function triggerCelebrationConfetti() {
+    try {
+      if (typeof confetti === 'function') {
+        confetti({ particleCount: 70, spread: 68, origin: { y: 0.65 } });
+      }
+    } catch (e) {}
+  }
+
+  const MOTIVATION_QUOTES = [
+    { hi: 'हर नया शब्द आपकी शक्ति बढ़ाता है — आज एक कदम और आगे बढ़ें!', en: 'Every new Hindi word builds your superpower — take one more step today!' },
+    { hi: 'नियमित अभ्यास ही सफलता की कुंजी है। शाबाश, लगे रहो!', en: 'Regular practice is the key to mastery. Keep going, you are doing great!' },
+    { hi: 'हिंदी हमारी संस्कृति और संवाद की सुंदर भाषा है। गर्व से सीखें!', en: 'Hindi is a beautiful language of culture and connection. Learn with pride!' },
+    { hi: 'छोटी-छोटी कोशिशें हर दिन बड़ा परिणाम लाती हैं!', en: 'Small efforts every day create big achievements!' }
+  ];
+  let currentMotivationIdx = new Date().getDate() % MOTIVATION_QUOTES.length;
+
+  function speakCurrentMotivation() {
+    const q = MOTIVATION_QUOTES[currentMotivationIdx] || MOTIVATION_QUOTES[0];
+    speakHindi(q.hi, 0.9);
+  }
+
+  function getHindiRankInfo(xp) {
+    if (xp >= 1000) return { title: '🏆 सव्यसाची चैंपियन • Hindi Champion', shortEn: 'Champion', nextXp: 1500, prevXp: 1000 };
+    if (xp >= 500) return { title: '🌟 भाषा रत्न • Language Gem', shortEn: 'Language Gem', nextXp: 1000, prevXp: 500 };
+    if (xp >= 250) return { title: '✍️ वाक्य वीर • Sentence Hero', shortEn: 'Sentence Hero', nextXp: 500, prevXp: 250 };
+    if (xp >= 100) return { title: '📖 शब्द साधक • Word Explorer', shortEn: 'Word Explorer', nextXp: 250, prevXp: 100 };
+    return { title: '🌱 नवांकुर • Hindi Starter', shortEn: 'Hindi Starter', nextXp: 100, prevXp: 0 };
+  }
+
+  function renderStudentMotivationAndBadges(avgPct = 0, totalActivities = 0) {
+    const st = loadStuProgressState();
+    const xp = st.xp || 0;
+    const rank = getHindiRankInfo(xp);
+    const badgeEl = document.getElementById('stuLevelBadge');
+    if (badgeEl) badgeEl.textContent = rank.title;
+
+    const span = Math.max(1, rank.nextXp - rank.prevXp);
+    const pctFill = Math.min(100, Math.max(4, Math.round(((xp - rank.prevXp) / span) * 100)));
+    const fillEl = document.getElementById('stuXpProgressFill');
+    const txtEl = document.getElementById('stuXpBarText');
+    if (fillEl) fillEl.style.width = pctFill + '%';
+    if (txtEl) txtEl.textContent = `${xp} / ${rank.nextXp} XP`;
+
+    const q = MOTIVATION_QUOTES[currentMotivationIdx] || MOTIVATION_QUOTES[0];
+    const qHi = document.getElementById('stuQuoteHi');
+    const qEn = document.getElementById('stuQuoteEn');
+    if (qHi) qHi.textContent = `"${q.hi}"`;
+    if (qEn) qEn.textContent = `"${q.en}"`;
+
+    const achBox = document.getElementById('stuAchievementsRow');
+    if (achBox) {
+      const achs = [
+        { label: '🌱 First Step', ok: totalActivities >= 1 || xp >= 10 },
+        { label: '🔥 Daily Star', ok: st.daily && (st.daily.duoDone || st.daily.pschoolDone || st.daily.speakingDone) },
+        { label: '⭐ 80%+ Scorer', ok: avgPct >= 80 && totalActivities >= 1 },
+        { label: '🏅 100+ XP Club', ok: xp >= 100 },
+        { label: '👑 5+ Activities', ok: totalActivities >= 5 }
+      ];
+      achBox.innerHTML = achs.map(a => `<span class="ach-pill ${a.ok ? 'earned' : ''}">${a.label}</span>`).join('');
+    }
+  }
+
+  let activeCertData = null;
+
+  function openStudentCertificate() {
+    if (!currentUser || currentUser.role !== 'student') return;
+    const st = loadStuProgressState();
+    const list = studentResultsCache || [];
+    const total = list.length;
+    const avg = total
+      ? Math.round(list.reduce((n, r) => n + (r.total_marks ? (Number(r.score) / Number(r.total_marks)) * 100 : 0), 0) / total)
+      : 0;
+    const rank = getHindiRankInfo(st.xp || 0);
+    renderCertificateModal({
+      name: currentUser.student_name,
+      uid: currentUser.student_uid,
+      className: currentUser.class_name,
+      section: currentUser.section || 'A',
+      school: currentUser.school_name,
+      activities: total,
+      avgPct: avg,
+      xp: st.xp || 0,
+      rankLabel: rank.title,
+      signer: 'सव्यसाची हिंदी मंच / Hindi Mentor',
+      isTeacherIssued: false
+    });
+  }
+
+  function openTeacherStudentCertificate() {
+    const uid = document.getElementById('teacherShareStudent')?.value;
+    if (!uid) { showToast('Please select a student first.'); return; }
+    const st = teacherStudentsCache.find(x => x.student_uid === uid);
+    if (!st) { showToast('Student record not found.'); return; }
+    const rows = teacherResultsCache.filter(r => r.student_uid === uid);
+    const total = rows.length;
+    const avg = total
+      ? Math.round(rows.reduce((n, r) => n + (r.total_marks ? (Number(r.score) / Number(r.total_marks)) * 100 : 0), 0) / total)
+      : 0;
+    const estXp = total * 25 + Math.round(avg * 0.5);
+    const rank = getHindiRankInfo(estXp);
+
+    renderCertificateModal({
+      name: st.student_name,
+      uid: st.student_uid,
+      className: st.class_name,
+      section: st.section || 'A',
+      school: st.school_name || currentUser.school_name,
+      activities: total,
+      avgPct: avg,
+      xp: estXp,
+      rankLabel: rank.title,
+      signer: `${currentUser.teacher_name} (हिंदी शिक्षक / Hindi Teacher)`,
+      isTeacherIssued: true
+    });
+  }
+
+  function renderCertificateModal(data) {
+    activeCertData = {
+      ...data,
+      dateStr: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+      certId: 'LHS-' + (data.uid || 'STU').replace(/[^A-Z0-9]/gi, '').slice(-6).toUpperCase() + '-' + new Date().getFullYear(),
+      remark: ''
+    };
+
+    document.getElementById('certStudentName').textContent = data.name;
+    document.getElementById('certStudentMeta').textContent = `${data.className} (Section ${data.section}) • ${data.school}`;
+    document.getElementById('certStatActivities').textContent = `📚 ${data.activities} Activities`;
+    document.getElementById('certStatAvg').textContent = `⭐ ${data.avgPct}% Average`;
+    document.getElementById('certStatXp').textContent = `⚡ ${data.xp} XP`;
+    document.getElementById('certStatRank').textContent = data.rankLabel;
+
+    document.getElementById('certHindiText').innerHTML =
+      `यह प्रमाणित किया जाता है कि <strong>${esc(data.name)}</strong> (${esc(data.className)} - ${esc(data.section)}, ${esc(data.school)}) ने <strong>'Learn Hindi with Savyasachi'</strong> के अंतर्गत <strong>${data.activities} गतिविधियों</strong> को सफलतापूर्वक पूर्ण कर <strong>${data.avgPct}% औसत अंक</strong> एवं <strong>${data.xp} XP</strong> अर्जित किए हैं। हम उनके उज्ज्वल भविष्य की कामना करते हैं।`;
+
+    document.getElementById('certEnglishText').innerHTML =
+      `This certificate is proudly presented to <strong>${esc(data.name)}</strong> (${esc(data.className)} - Section ${esc(data.section)}, ${esc(data.school)}) in appreciation of dedicated Hindi learning on <strong>Learn Hindi with Savyasachi</strong>, completing <strong>${data.activities} activities</strong> with an average score of <strong>${data.avgPct}%</strong> and <strong>${data.xp} XP</strong>.`;
+
+    document.getElementById('certIssueDate').textContent = activeCertData.dateStr;
+    document.getElementById('certIdLabel').textContent = activeCertData.certId;
+    document.getElementById('certSignerName').textContent = data.signer;
+
+    const remarkBar = document.getElementById('certTeacherRemarkBar');
+    const remarkInp = document.getElementById('certRemarkInput');
+    const remarkDisp = document.getElementById('certRemarkDisplay');
+    remarkInp.value = '';
+    remarkDisp.classList.add('hidden');
+    remarkDisp.textContent = '';
+    remarkBar.classList.toggle('hidden', !data.isTeacherIssued);
+
+    document.getElementById('certificateModal').classList.remove('hidden');
+    triggerCelebrationConfetti();
+    speakHindi(`बधाई हो ${data.name}! आपका हिंदी प्रशंसा पत्र तैयार है।`, 0.9);
+  }
+
+  function updateCertificateRemark() {
+    if (!activeCertData) return;
+    const val = document.getElementById('certRemarkInput').value.trim();
+    activeCertData.remark = val;
+    const disp = document.getElementById('certRemarkDisplay');
+    if (val) {
+      disp.textContent = `✨ शिक्षक संदेश / Teacher's Remark: "${val}"`;
+      disp.classList.remove('hidden');
+    } else {
+      disp.classList.add('hidden');
+    }
+  }
+
+  function closeCertificateModal() {
+    document.getElementById('certificateModal').classList.add('hidden');
+  }
+
+  function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+    const words = text.split(' ');
+    let line = '';
+    let curY = y;
+    for (let n = 0; n < words.length; n++) {
+      const testLine = line + words[n] + ' ';
+      if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+        ctx.fillText(line.trim(), x, curY);
+        line = words[n] + ' ';
+        curY += lineHeight;
+      } else {
+        line = testLine;
+      }
+    }
+    if (line.trim()) ctx.fillText(line.trim(), x, curY);
+    return curY + lineHeight;
+  }
+
+  function downloadCertificatePNG() {
+    if (!activeCertData) return;
+    const d = activeCertData;
+    const c = document.createElement('canvas');
+    c.width = 1600;
+    c.height = 1130;
+    const ctx = c.getContext('2d');
+
+    // Background
+    const grad = ctx.createLinearGradient(0, 0, 0, c.height);
+    grad.addColorStop(0, '#fffdf7');
+    grad.addColorStop(1, '#f0fdf4');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, c.width, c.height);
+
+    // Outer & Inner Borders
+    ctx.strokeStyle = '#b45309';
+    ctx.lineWidth = 14;
+    ctx.strokeRect(28, 28, c.width - 56, c.height - 56);
+    ctx.strokeStyle = '#059669';
+    ctx.lineWidth = 5;
+    ctx.strokeRect(52, 52, c.width - 104, c.height - 104);
+
+    // Header Ribbon
+    ctx.fillStyle = '#065f46';
+    ctx.beginPath();
+    ctx.roundRect(470, 88, 660, 46, 23);
+    ctx.fill();
+    ctx.fillStyle = '#fef3c7';
+    ctx.font = 'bold 22px Poppins, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('LEARN HINDI WITH SAVYASACHI • उत्कृष्ट हिंदी सम्मान', 800, 118);
+
+    // Titles
+    ctx.fillStyle = '#b45309';
+    ctx.font = 'bold 64px "Noto Sans Devanagari", sans-serif';
+    ctx.fillText('प्रशंसा पत्र', 800, 206);
+
+    ctx.fillStyle = '#065f46';
+    ctx.font = 'bold 40px "Playfair Display", Georgia, serif';
+    ctx.fillText('CERTIFICATE OF APPRECIATION', 800, 260);
+
+    // Recipient
+    ctx.fillStyle = '#475569';
+    ctx.font = '24px Poppins, "Noto Sans Devanagari", sans-serif';
+    ctx.fillText('यह सम्मानपूर्वक प्रदान किया जाता है / Proudly Presented To', 800, 322);
+
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 54px Poppins, "Noto Sans Devanagari", sans-serif';
+    ctx.fillText(d.name, 800, 392);
+
+    ctx.strokeStyle = '#d97706';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(460, 410);
+    ctx.lineTo(1140, 410);
+    ctx.stroke();
+
+    ctx.fillStyle = '#334155';
+    ctx.font = '600 24px Poppins, sans-serif';
+    ctx.fillText(`${d.className} (Section ${d.section}) • ${d.school}`, 800, 452);
+
+    // Stats Box
+    ctx.fillStyle = '#fffbeb';
+    ctx.strokeStyle = '#fcd34d';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(220, 482, 1160, 58, 14);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#92400e';
+    ctx.font = 'bold 24px Poppins, "Noto Sans Devanagari", sans-serif';
+    ctx.fillText(`${d.activities} Activities   •   ${d.avgPct}% Average   •   ${d.xp} XP   •   ${d.rankLabel}`, 800, 519);
+
+    // Hindi Citation
+    ctx.fillStyle = '#1e293b';
+    ctx.font = '26px "Noto Sans Devanagari", sans-serif';
+    const hiLine = `यह प्रमाणित किया जाता है कि ${d.name} (${d.className} - ${d.section}, ${d.school}) ने 'Learn Hindi with Savyasachi' के अंतर्गत ${d.activities} गतिविधियों को सफलतापूर्वक पूर्ण कर ${d.avgPct}% औसत अंक एवं ${d.xp} XP अर्जित किए हैं।`;
+    let nextY = wrapCanvasText(ctx, hiLine, 800, 600, 1260, 40);
+
+    // English Citation
+    ctx.fillStyle = '#334155';
+    ctx.font = '24px Poppins, sans-serif';
+    const enLine = `This certificate is proudly presented to ${d.name} (${d.className} - Sec ${d.section}, ${d.school}) in recognition of dedicated Hindi learning on Learn Hindi with Savyasachi, completing ${d.activities} activities with ${d.avgPct}% average score and ${d.xp} XP.`;
+    nextY = wrapCanvasText(ctx, enLine, 800, nextY + 18, 1260, 36);
+
+    if (d.remark) {
+      ctx.fillStyle = '#065f46';
+      ctx.font = 'bold 24px Poppins, "Noto Sans Devanagari", sans-serif';
+      ctx.fillText(`Teacher's Remark: "${d.remark}"`, 800, nextY + 22);
+    }
+
+    // Footer Signatures
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 22px Poppins, sans-serif';
+    ctx.fillText(`${d.dateStr} (${d.certId})`, 320, 965);
+    ctx.fillText(d.signer, 1260, 965);
+
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(160, 982); ctx.lineTo(480, 982);
+    ctx.moveTo(1080, 982); ctx.lineTo(1440, 982);
+    ctx.stroke();
+
+    ctx.fillStyle = '#475569';
+    ctx.font = '20px Poppins, "Noto Sans Devanagari", sans-serif';
+    ctx.fillText('दिनांक एवं प्रमाण-पत्र क्रमांक / Date & ID', 320, 1015);
+    ctx.fillText('हस्ताक्षर / Authorized Signature', 1260, 1015);
+
+    ctx.fillStyle = '#b45309';
+    ctx.font = 'bold 22px Poppins, sans-serif';
+    ctx.fillText('🏅 SAVYASACHI SEAL', 800, 995);
+
+    const a = document.createElement('a');
+    a.href = c.toDataURL('image/png');
+    a.download = `Hindi_Appreciation_Certificate_${d.name.replace(/[^a-zA-Z0-9]+/g, '_')}.png`;
+    a.click();
+    showToast('🎉 Appreciation Certificate PNG downloaded!');
+  }
+
+  function shareCertificateWhatsApp() {
+    if (!activeCertData) return;
+    const d = activeCertData;
+    const msg = `🏆 प्रशंसा पत्र / APPRECIATION CERTIFICATE
+Learn Hindi with Savyasachi
+
+Student: ${d.name}
+Class: ${d.className} (Sec ${d.section})
+School: ${d.school}
+Activities Completed: ${d.activities}
+Average Score: ${d.avgPct}% | Total XP: ${d.xp}
+Rank: ${d.rankLabel}
+Certificate ID: ${d.certId}`;
+    window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+  }
+
+  // ================= THRILLING STUDENT EXPERIENCE ENGINE =================
+  let sfxEnabled = true;
+  let _audioCtx = null;
+  let liveComboCount = 0;
+
+  function getAudioCtx() {
+    try {
+      if (!_audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) _audioCtx = new AC();
+      }
+      if (_audioCtx && _audioCtx.state === 'suspended') _audioCtx.resume();
+      return _audioCtx;
+    } catch (e) { return null; }
+  }
+
+  function playSfx(type) {
+    if (!sfxEnabled) return;
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const playTone = (freq, startOffset, dur, wave = 'sine', gainPeak = 0.14) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = wave;
+      osc.frequency.setValueAtTime(freq, now + startOffset);
+      g.gain.setValueAtTime(0.0001, now + startOffset);
+      g.gain.exponentialRampToValueAtTime(gainPeak, now + startOffset + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + dur);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now + startOffset);
+      osc.stop(now + startOffset + dur + 0.02);
+    };
+    if (type === 'correct') {
+      playTone(587.33, 0, 0.14, 'triangle', 0.15);
+      playTone(880, 0.09, 0.22, 'triangle', 0.16);
+    } else if (type === 'wrong') {
+      playTone(230, 0, 0.16, 'sawtooth', 0.08);
+      playTone(185, 0.12, 0.2, 'sawtooth', 0.08);
+    } else if (type === 'fanfare') {
+      playTone(523.25, 0, 0.14, 'triangle', 0.15);
+      playTone(659.25, 0.1, 0.14, 'triangle', 0.15);
+      playTone(783.99, 0.2, 0.16, 'triangle', 0.16);
+      playTone(1046.5, 0.32, 0.34, 'triangle', 0.18);
+    } else if (type === 'tick') {
+      playTone(740, 0, 0.05, 'sine', 0.06);
+    }
+  }
+
+  function toggleSoundFx() {
+    sfxEnabled = !sfxEnabled;
+    const btn = document.getElementById('sfxToggleBtn');
+    if (btn) btn.textContent = sfxEnabled ? '🔔 SFX: ON' : '🔕 SFX: OFF';
+    if (sfxEnabled) playSfx('correct');
+  }
+
+  function showXpFloat(text) {
+    const el = document.createElement('div');
+    el.className = 'xp-float-pop';
+    el.textContent = text;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1100);
+  }
+
+  function recordAnswerCombo(isCorrect) {
+    const pill = document.getElementById('stuLiveComboPill');
+    if (isCorrect) {
+      liveComboCount++;
+      playSfx(liveComboCount >= 3 ? 'fanfare' : 'correct');
+      if (liveComboCount >= 3) triggerCelebrationConfetti();
+      if (pill) {
+        if (liveComboCount >= 2) {
+          pill.textContent = `🔥 ${liveComboCount}x Combo!`;
+          pill.classList.remove('hidden');
+        } else {
+          pill.classList.add('hidden');
+        }
+      }
+      return liveComboCount >= 5 ? 10 : liveComboCount >= 3 ? 5 : 0;
+    } else {
+      liveComboCount = 0;
+      playSfx('wrong');
+      if (pill) pill.classList.add('hidden');
+      return 0;
+    }
+  }
+
+  // Buddy Avatar Picker
+  const STUDENT_AVATARS = ['🦁', '🐯', '🦚', '🚀', '🦉', '🌟', '👑', '🦊'];
+  function getAvatarKey() { return 'lhws_avatar_' + (currentUser ? currentUser.student_uid : 'guest'); }
+
+  function renderStudentAvatar() {
+    let saved = '🦁';
+    try { saved = localStorage.getItem(getAvatarKey()) || '🦁'; } catch (e) {}
+    const btn = document.getElementById('stuAvatarBtn');
+    if (btn) btn.textContent = saved;
+    const bar = document.getElementById('stuAvatarPickerBar');
+    if (bar) {
+      bar.innerHTML = '<span style="font-size:0.78rem; font-weight:600; color:#475569; align-self:center; margin-right:4px;">Pick Buddy:</span>' +
+        STUDENT_AVATARS.map(av => `<button type="button" class="avatar-choice ${av === saved ? 'active' : ''}" onclick="selectStudentAvatar('${av}')">${av}</button>`).join('');
+    }
+  }
+
+  function toggleAvatarPicker() {
+    const bar = document.getElementById('stuAvatarPickerBar');
+    if (bar) bar.classList.toggle('hidden');
+  }
+
+  function selectStudentAvatar(av) {
+    try { localStorage.setItem(getAvatarKey(), av); } catch (e) {}
+    renderStudentAvatar();
+    const bar = document.getElementById('stuAvatarPickerBar');
+    if (bar) bar.classList.add('hidden');
+    playSfx('correct');
+    showToast(`Buddy updated to ${av}!`);
+  }
+
+  // Daily Mystery Treasure Chest
+  const MYSTERY_REWARDS = [
+    { label: '+30 Bonus XP ⚡', xp: 30, hearts: 0 },
+    { label: '+50 Super XP 🌟', xp: 50, hearts: 0 },
+    { label: '+40 XP + 1 Heart ❤️', xp: 40, hearts: 1 },
+    { label: 'Full 5 Hearts Refill ❤️ + 25 XP', xp: 25, hearts: 5 },
+    { label: 'Jackpot +75 XP 🏆', xp: 75, hearts: 1 }
+  ];
+
+  function getMysteryKey() { return 'lhws_mystery_' + (currentUser ? currentUser.student_uid : 'guest'); }
+
+  function renderDailyMysteryChest() {
+    const today = getTodayDateStr();
+    let claimed = null;
+    try {
+      const raw = JSON.parse(localStorage.getItem(getMysteryKey()) || 'null');
+      if (raw && raw.date === today) claimed = raw;
+    } catch (e) {}
+
+    const btn = document.getElementById('mysteryOpenBtn');
+    const icon = document.getElementById('mysteryChestIcon');
+    const status = document.getElementById('mysteryStatusText');
+    const badge = document.getElementById('mysteryRewardBadge');
+    if (!btn) return;
+
+    if (claimed) {
+      btn.disabled = true;
+      btn.textContent = '✅ Opened Today';
+      if (icon) { icon.textContent = '🎉'; icon.classList.add('opened'); }
+      if (status) status.textContent = 'Come back tomorrow for a brand-new surprise treasure!';
+      if (badge) { badge.textContent = 'Won: ' + claimed.label; badge.classList.remove('hidden'); }
+    } else {
+      btn.disabled = false;
+      btn.textContent = "✨ Open Today's Chest!";
+      if (icon) { icon.textContent = '🎁'; icon.classList.remove('opened'); }
+      if (status) status.textContent = "Open today's mystery chest to win surprise bonus XP or a Heart refill!";
+      if (badge) badge.classList.add('hidden');
+    }
+  }
+
+  function openDailyMysteryChest() {
+    const today = getTodayDateStr();
+    const pick = MYSTERY_REWARDS[Math.floor(Math.random() * MYSTERY_REWARDS.length)];
+    const st = loadStuProgressState();
+    st.xp = (st.xp || 0) + pick.xp;
+    if (pick.hearts > 0) st.hearts = Math.min(5, (st.hearts || 0) + pick.hearts);
+    saveStuProgressState(st);
+    try { localStorage.setItem(getMysteryKey(), JSON.stringify({ date: today, label: pick.label })); } catch (e) {}
+
+    playSfx('fanfare');
+    triggerCelebrationConfetti();
+    showXpFloat(`🎁 ${pick.label}`);
+    speakHindi('बधाई हो! आपको आज का विशेष उपहार मिला है।', 0.92);
+    renderDailyMysteryChest();
+  }
+
+  // Hindi Word of the Day
+  const WORDS_OF_THE_DAY = [
+    { hi: 'उत्साह', meaning: 'Enthusiasm / ఉత్సాహం', ex: 'हम उत्साह से हिंदी सीखते हैं।' },
+    { hi: 'परिश्रम', meaning: 'Hard Work / కృషి', ex: 'परिश्रम से हर लक्ष्य संभव है।' },
+    { hi: 'मित्रता', meaning: 'Friendship / స్నేహం', ex: 'सच्ची मित्रता अनमोल होती है।' },
+    { hi: 'जिज्ञासा', meaning: 'Curiosity / జిజ్ఞాస', ex: 'जिज्ञासा हमें नया ज्ञान सिखाती है।' },
+    { hi: 'स्वागत', meaning: 'Welcome / స్వాగతం', ex: 'विद्यालय में आपका स्वागत है।' },
+    { hi: 'प्रकृति', meaning: 'Nature / ప్రకృతి', ex: 'हमें प्रकृति की रक्षा करनी चाहिए।' },
+    { hi: 'सफलता', meaning: 'Success / విజయం', ex: 'नियमित अभ्यास से सफलता मिलती है।' },
+    { hi: 'आत्मविश्वास', meaning: 'Self-Confidence / ఆత్మవిశ్వాసం', ex: 'आत्मविश्वास से बोलना आसान होता है।' },
+    { hi: 'प्रेरणा', meaning: 'Inspiration / ప్రేరణ', ex: 'अच्छी पुस्तकें हमें प्रेरणा देती हैं।' },
+    { hi: 'सद्भाव', meaning: 'Harmony / సామరస్యం', ex: 'सभी के साथ सद्भाव से रहें।' }
+  ];
+
+  function getTodayWordObj() {
+    const dayNum = Math.floor(Date.now() / 86400000);
+    return WORDS_OF_THE_DAY[dayNum % WORDS_OF_THE_DAY.length];
+  }
+
+  function getWotdKey() { return 'lhws_wotd_' + (currentUser ? currentUser.student_uid : 'guest'); }
+
+  function renderWordOfTheDay() {
+    const w = getTodayWordObj();
+    const today = getTodayDateStr();
+    let done = false;
+    try { done = localStorage.getItem(getWotdKey()) === today; } catch (e) {}
+    const hiEl = document.getElementById('wotdHindi');
+    const mnEl = document.getElementById('wotdMeaning');
+    const exEl = document.getElementById('wotdExample');
+    const btn = document.getElementById('wotdClaimBtn');
+    const pill = document.getElementById('wotdClaimedPill');
+    if (hiEl) hiEl.textContent = w.hi;
+    if (mnEl) mnEl.textContent = w.meaning;
+    if (exEl) exEl.textContent = `"${w.ex}"`;
+    if (btn) btn.classList.toggle('hidden', done);
+    if (pill) pill.classList.toggle('hidden', !done);
+  }
+
+  function speakWordOfTheDay() {
+    const w = getTodayWordObj();
+    speakHindi(`${w.hi}। ${w.ex}`, 0.88);
+  }
+
+  function claimWordOfTheDay() {
+    const today = getTodayDateStr();
+    try { localStorage.setItem(getWotdKey(), today); } catch (e) {}
+    const st = loadStuProgressState();
+    st.xp = (st.xp || 0) + 10;
+    saveStuProgressState(st);
+    playSfx('correct');
+    showXpFloat('+10 XP 🌟 Word Learned!');
+    speakWordOfTheDay();
+    renderWordOfTheDay();
+  }
+
+  // ⚡ 60-Second Hindi Lightning Challenge
+  let lightningTimerId = null;
+  let lightningState = null;
+
+  function getLightningBestKey() { return 'lhws_lbest_' + (currentUser ? currentUser.student_uid : 'guest'); }
+
+  function renderLightningBest() {
+    let best = 0;
+    try { best = parseInt(localStorage.getItem(getLightningBestKey()) || '0', 10) || 0; } catch (e) {}
+    const el = document.getElementById('lightningBestScore');
+    if (el) el.textContent = `${best} pts`;
+  }
+
+  function getOwnerQuizQuestionsForLightning(quizId = null) {
+    const targetQuizzes = quizId === null
+      ? (studentQuizzesCache || [])
+      : (studentQuizzesCache || []).filter(q => String(q.id) === String(quizId));
+    const out = [];
+    targetQuizzes.forEach(quiz => {
+      (quiz.questions || []).forEach((item, i) => {
+        if (!item || !item.q || !Array.isArray(item.options) || item.options.length < 2) return;
+        const ansIdx = typeof item.answer === 'number' ? item.answer : 0;
+        const ansText = item.options[ansIdx] !== undefined ? item.options[ansIdx] : item.options[0];
+        out.push({
+          id: `oq_${quiz.id}_${i}`,
+          type: 'mcq',
+          prompt: item.q,
+          te: `📝 Owner Quiz: ${quiz.title}`,
+          options: item.options,
+          answer: ansText,
+          speak: item.q
+        });
+      });
+    });
+    return out;
+  }
+
+  function getOwnerCustomMcqsForLightning() {
+    const cls = currentUser && currentUser.class_name ? currentUser.class_name : 'ALL';
+    return (customHtmlActivitiesCache || [])
+      .filter(a => a.format === 'question' && a.mcq && a.mcq.prompt && (a.class_name === 'ALL' || a.class_name === cls))
+      .map(a => ({
+        id: `oc_${a.id}`,
+        type: 'mcq',
+        prompt: a.mcq.prompt,
+        te: a.desc_te || `🎮 Owner Practice: ${a.title}`,
+        options: a.mcq.options || [],
+        answer: a.mcq.answer,
+        speak: a.mcq.prompt
+      }));
+  }
+
+  function populateLightningDecks() {
+    const sel = document.getElementById('lightningDeckSelect');
+    if (!sel) return;
+    const prevVal = sel.value;
+    const ownerAllQs = getOwnerQuizQuestionsForLightning(null);
+    const customMcqs = getOwnerCustomMcqsForLightning();
+
+    let htmlOpts = `
+      <optgroup label="🌟 Built-in Hindi Sprints">
+        <option value="ALL">🔥 All Hindi Mix (Built-in + Owner Quizzes)</option>
+        <option value="शब्द">📖 Vocabulary &amp; Idioms Sprint</option>
+        <option value="व्याकरण">🧠 Grammar Master Sprint</option>
+        <option value="चित्र">🖼️ Picture &amp; Sound Rapid Fire</option>
+      </optgroup>
+    `;
+
+    if (ownerAllQs.length || customMcqs.length) {
+      htmlOpts += `<optgroup label="⚡ Owner-Published Quizzes &amp; Questions">`;
+      if (ownerAllQs.length) {
+        htmlOpts += `<option value="OWNER_ALL">🏆 All Owner Quizzes Mix (${ownerAllQs.length} Qs)</option>`;
+      }
+      (studentQuizzesCache || []).forEach(q => {
+        const cnt = (q.questions || []).length;
+        if (cnt > 0) {
+          htmlOpts += `<option value="QUIZ_${q.id}">📝 ${esc(q.title)} (${cnt} Qs)</option>`;
+        }
+      });
+      if (customMcqs.length) {
+        htmlOpts += `<option value="CUSTOM_MCQS">🎮 Owner Path &amp; Drill MCQs (${customMcqs.length} Qs)</option>`;
+      }
+      htmlOpts += `</optgroup>`;
+    }
+
+    sel.innerHTML = htmlOpts;
+    if (prevVal && Array.from(sel.options).some(o => o.value === prevVal)) {
+      sel.value = prevVal;
+    }
+  }
+
+  const LIGHTNING_SETTING_KEY = 'lhws_lightning_enabled_v1';
+
+  async function fetchLightningEnabledSetting() {
+    let enabled = true;
+    try {
+      const localVal = localStorage.getItem(LIGHTNING_SETTING_KEY);
+      if (localVal === 'false') enabled = false;
+    } catch (e) {}
+    if (sb) {
+      try {
+        const { data } = await sb.from('lessons').select('id, meaning_helper').eq('material_type', 'APP_SETTING').eq('title', 'LIGHTNING_ENABLED').order('created_at', { ascending: false }).limit(1);
+        if (data && data.length) {
+          enabled = data[0].meaning_helper !== 'false';
+          try { localStorage.setItem(LIGHTNING_SETTING_KEY, String(enabled)); } catch (e) {}
+        }
+      } catch (e) {}
+    }
+    return enabled;
+  }
+
+  async function syncOwnerLightningSettingUI() {
+    const enabled = await fetchLightningEnabledSetting();
+    const btn = document.getElementById('ownerLightningToggleBtn');
+    if (btn) {
+      btn.textContent = enabled ? '⚡ Lightning Mode: ON' : '⏸️ Lightning Mode: PAUSED';
+      btn.className = enabled ? 'btn btn-primary' : 'btn btn-outline';
+    }
+  }
+
+  async function toggleOwnerLightningSetting() {
+    const current = await fetchLightningEnabledSetting();
+    const nextVal = !current;
+    try { localStorage.setItem(LIGHTNING_SETTING_KEY, String(nextVal)); } catch (e) {}
+    if (sb) {
+      try {
+        const { data } = await sb.from('lessons').select('id').eq('material_type', 'APP_SETTING').eq('title', 'LIGHTNING_ENABLED').limit(1);
+        if (data && data.length) {
+          await sb.from('lessons').update({ meaning_helper: String(nextVal) }).eq('id', data[0].id);
+        } else {
+          await sb.from('lessons').insert([{
+            title: 'LIGHTNING_ENABLED', class_name: 'ALL', board: 'ALL',
+            material_type: 'APP_SETTING', hindi_text: '', meaning_helper: String(nextVal), file_url: '', html_content: ''
+          }]);
+        }
+      } catch (e) {}
+    }
+    await syncOwnerLightningSettingUI();
+    showToast(nextVal ? '⚡ Lightning Challenge is now LIVE for students!' : '⏸️ Lightning Challenge paused for students.');
+  }
+
+  async function applyLightningVisibilityForStudent() {
+    const enabled = await fetchLightningEnabledSetting();
+    const tabBtn = document.querySelector('#stuSubTabsBar .sub-tab[data-tab="stu-lightning"]');
+    if (tabBtn) tabBtn.classList.toggle('hidden', !enabled);
+    if (!enabled) {
+      const sec = document.getElementById('stu-lightning');
+      if (sec && !sec.classList.contains('hidden')) {
+        stopLightningChallenge(false);
+        jumpToStudentTab('stu-duolingo');
+      }
+    }
+  }
+
+  function startLightningChallenge() {
+    if (lightningTimerId) { clearInterval(lightningTimerId); lightningTimerId = null; }
+    const selEl = document.getElementById('lightningDeckSelect');
+    const deck = selEl?.value || 'ALL';
+    const deckLabel = selEl?.selectedOptions?.[0]?.textContent?.trim() || '60s Hindi Sprint';
+
+    const builtInPool = PRACTICE_BANK.filter(p => p.type === 'mcq' && Array.isArray(p.options) && p.options.length >= 2);
+    const ownerQuizPool = getOwnerQuizQuestionsForLightning(null);
+    const ownerCustomPool = getOwnerCustomMcqsForLightning();
+
+    let pool = [];
+    if (deck === 'OWNER_ALL') {
+      pool = ownerQuizPool;
+    } else if (deck === 'CUSTOM_MCQS') {
+      pool = ownerCustomPool;
+    } else if (deck.startsWith('QUIZ_')) {
+      pool = getOwnerQuizQuestionsForLightning(deck.replace('QUIZ_', ''));
+    } else if (deck === 'ALL') {
+      pool = [...builtInPool, ...ownerQuizPool, ...ownerCustomPool];
+    } else {
+      const sub = builtInPool.filter(p => p.cat === deck || (deck === 'चित्र' && (p.cat === 'चित्र' || p.cat === 'ध्वनि')));
+      pool = sub.length >= 2 ? sub : builtInPool;
+    }
+
+    if (!pool.length) {
+      showToast('No MCQ questions available in this deck yet.');
+      return;
+    }
+    pool = pool.slice().sort(() => Math.random() - 0.5);
+
+    lightningState = { pool, deckLabel, idx: 0, timeLeft: 60, score: 0, correct: 0, attempts: 0, combo: 0, maxCombo: 0, locked: false };
+    document.getElementById('lightningLobby').classList.add('hidden');
+    document.getElementById('lightningResultArea').classList.add('hidden');
+    document.getElementById('lightningPlayArea').classList.remove('hidden');
+
+    renderLightningQuestion();
+    updateLightningHud();
+    playSfx('fanfare');
+
+    lightningTimerId = setInterval(() => {
+      if (!lightningState) { clearInterval(lightningTimerId); lightningTimerId = null; return; }
+      lightningState.timeLeft--;
+      if (lightningState.timeLeft <= 5 && lightningState.timeLeft > 0) playSfx('tick');
+      updateLightningHud();
+      if (lightningState.timeLeft <= 0) stopLightningChallenge(true);
+    }, 1000);
+  }
+
+  function updateLightningHud() {
+    if (!lightningState) return;
+    document.getElementById('lightningTimeLabel').textContent = `⏱️ ${lightningState.timeLeft}s`;
+    document.getElementById('lightningScoreLabel').textContent = `Score: ${lightningState.score}`;
+    document.getElementById('lightningTimerFill').style.width = Math.max(0, (lightningState.timeLeft / 60) * 100) + '%';
+    const cEl = document.getElementById('lightningComboLabel');
+    if (lightningState.combo >= 2) {
+      const mult = lightningState.combo >= 6 ? 3 : lightningState.combo >= 3 ? 2 : 1;
+      cEl.textContent = `🔥 ${lightningState.combo} Streak (${mult}x)`;
+      cEl.classList.remove('hidden');
+    } else {
+      cEl.classList.add('hidden');
+    }
+  }
+
+  function renderLightningQuestion() {
+    if (!lightningState) return;
+    if (lightningState.idx >= lightningState.pool.length) {
+      lightningState.pool = lightningState.pool.slice().sort(() => Math.random() - 0.5);
+      lightningState.idx = 0;
+    }
+    const q = lightningState.pool[lightningState.idx];
+    const vis = document.getElementById('lightningVisual');
+    if (q.visual) { vis.textContent = q.visual; vis.classList.remove('hidden'); }
+    else { vis.classList.add('hidden'); }
+    document.getElementById('lightningPrompt').textContent = q.prompt;
+    document.getElementById('lightningSub').textContent = q.te || '';
+
+    const opts = q.options.slice().sort(() => Math.random() - 0.5);
+    document.getElementById('lightningOptions').innerHTML = opts.map(o =>
+      `<button type="button" class="lightning-opt hindi" data-opt="${esc(o)}" onclick="answerLightningOption(this)">${esc(o)}</button>`
+    ).join('');
+  }
+
+  function speakLightningCurrent() {
+    if (!lightningState) return;
+    const q = lightningState.pool[lightningState.idx];
+    if (q) speakHindi(q.speak || q.prompt, 0.95);
+  }
+
+  function answerLightningOption(btn) {
+    if (!lightningState || lightningState.locked) return;
+    lightningState.locked = true;
+    const q = lightningState.pool[lightningState.idx];
+    const picked = btn.dataset.opt;
+    const isOk = picked === q.answer;
+    lightningState.attempts++;
+
+    if (isOk) {
+      lightningState.correct++;
+      lightningState.combo++;
+      if (lightningState.combo > lightningState.maxCombo) lightningState.maxCombo = lightningState.combo;
+      const mult = lightningState.combo >= 6 ? 3 : lightningState.combo >= 3 ? 2 : 1;
+      const pts = 10 * mult;
+      lightningState.score += pts;
+      btn.classList.add('flash-ok');
+      playSfx(lightningState.combo >= 3 ? 'fanfare' : 'correct');
+      showXpFloat(`+${pts} pts${mult > 1 ? ` 🔥 ${mult}x!` : ''}`);
+    } else {
+      lightningState.combo = 0;
+      btn.classList.add('flash-bad');
+      playSfx('wrong');
+    }
+    updateLightningHud();
+
+    setTimeout(() => {
+      if (!lightningState) return;
+      lightningState.idx++;
+      lightningState.locked = false;
+      renderLightningQuestion();
+    }, 320);
+  }
+
+  function stopLightningChallenge(finishedNaturally) {
+    if (lightningTimerId) { clearInterval(lightningTimerId); lightningTimerId = null; }
+    if (!lightningState) return;
+    const final = lightningState;
+    lightningState = null;
+
+    document.getElementById('lightningPlayArea').classList.add('hidden');
+    if (!finishedNaturally) {
+      document.getElementById('lightningLobby').classList.remove('hidden');
+      return;
+    }
+
+    let prevBest = 0;
+    try { prevBest = parseInt(localStorage.getItem(getLightningBestKey()) || '0', 10) || 0; } catch (e) {}
+    const isNewRecord = final.score > prevBest && final.score > 0;
+    if (isNewRecord) {
+      try { localStorage.setItem(getLightningBestKey(), String(final.score)); } catch (e) {}
+      renderLightningBest();
+    }
+
+    const xpEarned = Math.max(10, Math.round(final.score / 4));
+    const st = loadStuProgressState();
+    st.xp = (st.xp || 0) + xpEarned;
+    saveStuProgressState(st);
+
+    if (final.attempts > 0) {
+      logPracticeToSupabase('Lightning Challenge', final.deckLabel || '60s Hindi Sprint', final.correct, final.attempts);
+    }
+
+    playSfx('fanfare');
+    triggerCelebrationConfetti();
+    document.getElementById('lightningResultHeadline').textContent = isNewRecord ? '🎉 NEW HIGH SCORE!' : '⚡ Lightning Sprint Complete!';
+    document.getElementById('lightningResultStats').innerHTML =
+      `Points: <strong>${final.score}</strong> • Accuracy: <strong>${final.correct}/${final.attempts}</strong> • Max Streak: <strong>🔥 ${final.maxCombo}</strong> • Earned: <strong>+${xpEarned} XP</strong>`;
+    document.getElementById('lightningResultArea').classList.remove('hidden');
+  }
+
+  function resetLightningLobby() {
+    document.getElementById('lightningResultArea').classList.add('hidden');
+    document.getElementById('lightningLobby').classList.remove('hidden');
+  }
+
+  function initThrillingStudentExperience() {
+    liveComboCount = 0;
+    renderStudentAvatar();
+    renderDailyMysteryChest();
+    renderWordOfTheDay();
+    renderLightningBest();
+  }
 </script>
 </body>
 </html>
