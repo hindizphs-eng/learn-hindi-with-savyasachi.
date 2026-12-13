@@ -2191,7 +2191,56 @@
     </div>
   </div>
 </div>
+<!-- EDIT OFFICIAL / TEACHER MODAL (FOR TRANSFERS) -->
+<div id="editStaffModal" class="modal-backdrop hidden" onclick="if(event.target.id==='editStaffModal') closeEditStaffModal()">
+  <div class="modal-box" style="max-width:520px;" onclick="event.stopPropagation()">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <h3 id="editStaffModalTitle">✏️ Edit Name / Transfer Update</h3>
+      <button type="button" class="btn btn-outline" onclick="closeEditStaffModal()">✕ Close</button>
+    </div>
 
+    <form onsubmit="saveStaffEdit(event)">
+      <input type="hidden" id="editStaffType" />
+      <input type="hidden" id="editStaffId" />
+
+      <div class="info-banner" style="margin-bottom:12px;">
+        <strong>Role:</strong> <span id="editStaffRoleLabel"></span> &nbsp;|&nbsp;
+        <strong>Login UID:</strong> <code id="editStaffUid"></code><br>
+        <small>Updating the name replaces the transferred person while keeping the same Login UID and linked school data intact.</small>
+      </div>
+
+      <label>New / Updated Full Name</label>
+      <input type="text" id="editStaffName" placeholder="Enter new HM / MEO / DEO / Teacher name" required />
+
+      <label>Password (Optional — change if old staff transferred out)</label>
+      <input type="text" id="editStaffPassword" placeholder="Keep or update password" required />
+
+      <div class="grid-2">
+        <div>
+          <label>State</label>
+          <input type="text" id="editStaffState" />
+        </div>
+        <div>
+          <label>District</label>
+          <input type="text" id="editStaffDistrict" />
+        </div>
+        <div id="editStaffMandalWrap">
+          <label>Mandal</label>
+          <input type="text" id="editStaffMandal" />
+        </div>
+        <div id="editStaffSchoolWrap">
+          <label>School Name</label>
+          <input type="text" id="editStaffSchool" />
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:8px;">
+        <button type="button" class="btn btn-outline" onclick="closeEditStaffModal()">Cancel</button>
+        <button type="submit" class="btn btn-primary">💾 Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
 <div id="toast" class="toast hidden"></div>
 
 <script>
