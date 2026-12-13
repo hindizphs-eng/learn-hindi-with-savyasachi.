@@ -819,6 +819,7 @@
     </div>
 
     <div class="sub-tabs" id="stuSubTabsBar">
+      <button class="sub-tab" data-tab="stu-arcade" style="border:1.5px solid #059669; background:#ecfdf5; color:#065f46;" onclick="switchStuTab('stu-arcade', this)">🎮 12 Hindi Games (700+ Qs)</button>
       <button class="sub-tab" data-tab="stu-lessons" onclick="switchStuTab('stu-lessons', this)">🗣️ Study Material &amp; Activities</button>
       <button class="sub-tab active" data-tab="stu-duolingo" onclick="switchStuTab('stu-duolingo', this)">🦉 Lingo Path</button>
       <button class="sub-tab" data-tab="stu-pschool" onclick="switchStuTab('stu-pschool', this)">🎯 School Drills</button>
@@ -1255,8 +1256,10 @@
       <button class="sub-tab" onclick="switchOwnTab('own-quizzes', this)">❓ Create Quizzes</button>
       <button class="sub-tab" onclick="switchOwnTab('own-activities', this)">🎮 Path & PSchool Content</button>
       <button class="sub-tab" onclick="switchOwnTab('own-notebooklm', this)">📓 NotebookLM Studio</button>
+      <button class="sub-tab" data-tab="own-arcade" style="border:1.5px solid #059669; background:#ecfdf5; color:#065f46;" onclick="switchOwnTab('own-arcade', this)">🎮 12 Hindi Games Preview</button>
     </div>
     <!-- ================= OWNER-ONLY NOTEBOOKLM STUDIO ================= -->
+    <div id="own-arcade" class="hidden"><div id="haOwnerStage"></div></div>
     <div id="own-notebooklm" class="hidden">
       <div class="card" style="border-left: 5px solid #4f46e5;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
@@ -13032,9 +13035,14 @@ ${stu.attempts === 0 ? `🔑 Login UID: ${stu.student_uid} | Password: ${stu.pas
     { id: 'twisters', icon: '🌪️', title: 'Tongue Twisters', hi: 'टंग ट्विस्टर्स', count: '50 Twisters', desc: 'Listen at Slow/Normal/Fast speed and test your voice!' }
   ];
 
+  let activeStageId = 'haStage';
+  function getHaStage() {
+    return document.getElementById(activeStageId) || document.getElementById('haStage') || document.getElementById('haOwnerStage');
+  }
+
   // -------------------- HUB & NAVIGATION --------------------
   window.haOpenHub = function () {
-    const mount = document.getElementById('haStage');
+    const mount = getHaStage();
     if (!mount) return;
     mount.innerHTML = `
       <div class="card">
@@ -13113,7 +13121,7 @@ ${stu.attempts === 0 ? `🔑 Login UID: ${stu.student_uid} | Password: ${stu.pas
       rowsHtml += `<div class="ha-wordle-row">${cells}</div>`;
     }
     const hintPool = shuffle(Array.from(new Set([...s.target, 'क','म','ल','र','न','स','प','ब','त','द','ा','ि','ी','ु','ू']))).slice(0, 12);
-    document.getElementById('haStage').innerHTML = `
+    getHaStage().innerHTML = `
       <div class="card">
         ${topBarHtml('🟩 हिंदी वर्डल (Hindi Wordle)', `Word ${s.idx + 1} / ${WORDLE_DATA.length}`)}
         <p style="font-size:0.85rem; color:#475569; text-align:center;">
@@ -13210,7 +13218,7 @@ ${stu.attempts === 0 ? `🔑 Login UID: ${stu.student_uid} | Password: ${stu.pas
     const blanks = s.aks.map(ak =>
       `<span class="ha-wcell hindi ${s.picked.includes(ak) ? 'green' : ''}" style="width:46px;height:46px;font-size:1.25rem;">${s.picked.includes(ak) || s.done ? hEsc(ak) : '_'}</span>`
     ).join('');
-    document.getElementById('haStage').innerHTML = `
+    getHaStage().innerHTML = `
       <div class="card">
         ${topBarHtml('🎈 शब्द बचाओ (Hindi Hangman)', `Word ${s.idx + 1} / ${HANGMAN_DATA.length} • ❤️ ${s.maxWrong - s.wrong} left`)}
         <div style="text-align:center;">
@@ -13297,7 +13305,7 @@ ${stu.attempts === 0 ? `🔑 Login UID: ${stu.student_uid} | Password: ${stu.pas
   function renderWordSearch() {
     const s = wsState;
     const allFound = s.placed.every(p => p.found);
-    document.getElementById('haStage').innerHTML = `
+    getHaStage().innerHTML = `
       <div class="card">
         ${topBarHtml('🔍 शब्द खोज पहेली (Word Search)', `Level ${s.idx + 1} / ${WORDSEARCH_LEVELS.length}`)}
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
@@ -13355,7 +13363,7 @@ ${stu.attempts === 0 ? `🔑 Login UID: ${stu.student_uid} | Password: ${stu.pas
     const s = dictState;
     const item = DICTATION_DATA[s.idx];
     if (autoSpeak) setTimeout(() => hSay(item[0], 0.85), 200);
-    document.getElementById('haStage').innerHTML = `
+    getHaStage().innerHTML = `
       <div class="card">
         ${topBarHtml('🎧 श्रुतलेख (Listen & Type Dictation)', `Item ${s.idx + 1} / ${DICTATION_DATA.length} • Score: ${s.score}`)}
         <div style="text-align:center; background:#f0fdf4; border:1px solid #86efac; border-radius:12px; padding:16px; margin-bottom:12px;">
@@ -13417,7 +13425,7 @@ ${stu.attempts === 0 ? `🔑 Login UID: ${stu.student_uid} | Password: ${stu.pas
       if (i >= typedChars.length) return `<span class="ha-ch-rem">${hEsc(ch)}</span>`;
       return `<span class="${typedChars[i] === ch ? 'ha-ch-ok' : 'ha-ch-bad'}">${hEsc(ch)}</span>`;
     }).join('');
-    document.getElementById('haStage').innerHTML = `
+    getHaStage().innerHTML = `
       <div class="card">
         ${topBarHtml('⌨️ देवनागरी टाइपिंग अभ्यास (Devanagari Typing)', `Prompt ${s.idx + 1} / ${TYPING_DATA.length}`)}
         <p style="font-size:0.84rem; color:#475569; margin-bottom:8px;">
@@ -13517,7 +13525,7 @@ ${stu.attempts === 0 ? `🔑 Login UID: ${stu.student_uid} | Password: ${stu.pas
         ` : ''}
       `;
     }
-    document.getElementById('haStage').innerHTML = `
+    getHaStage().innerHTML = `
       <div class="card">
         ${topBarHtml('🔢 हिंदी गिनती १ से १०० (Numbers 1–100)', '100 Numbers & 100 Quiz Qs')}
         <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
@@ -13572,7 +13580,7 @@ ${stu.attempts === 0 ? `🔑 Login UID: ${stu.student_uid} | Password: ${stu.pas
   function renderTime() {
     const s = tmState;
     const digital = `${s.h}:${String(s.m).padStart(2, '0')}`;
-    document.getElementById('haStage').innerHTML = `
+    getHaStage().innerHTML = `
       <div class="card">
         ${topBarHtml('🕒 घड़ी देखकर समय बताएँ (Telling Time in Hindi)', `Clock ${s.idx + 1} / ${TIME_DATA.length} • Score: ${s.score}`)}
         <div style="text-align:center; margin-bottom:12px;">
@@ -13581,7 +13589,7 @@ ${stu.attempts === 0 ? `🔑 Login UID: ${stu.student_uid} | Password: ${stu.pas
           <p class="hindi" style="font-weight:600; margin-top:4px;">घड़ी में कितने बजे हैं?</p>
         </div>
         <div>
-          ${s.opts.map(o => `<button type="button" class="quiz-option hindi" ${s.answered ? 'disabled' : ''} onclick="haTimePick(${JSON.stringify(o)})">${hEsc(o)}</button>`).join('')}
+          ${s.opts.map(o => `<button type="button" class="quiz-option hindi" ${s.answered ? 'disabled' : ''} data-val="${hEsc(o)}" onclick="haTimePick(this.dataset.val)">${hEsc(o)}</button>`).join('')}
         </div>
         ${s.answered ? `
           <div class="feedback-bar ${s.ok ? 'ok' : 'err'}">
@@ -13614,15 +13622,15 @@ ${stu.attempts === 0 ? `🔑 Login UID: ${stu.student_uid} | Password: ${stu.pas
   }
   function renderMoney() {
     const s = mnState;
-    document.getElementById('haStage').innerHTML = `
+    getHaStage().innerHTML = `
       <div class="card">
         ${topBarHtml('🛍️ रुपये-पैसे और बाज़ार (Money & Shopping)', `Problem ${s.idx + 1} / ${MONEY_DATA.length} • Score: ${s.score}`)}
         <div style="background:#fffbeb; border:1.5px solid #fcd34d; border-radius:14px; padding:16px; margin-bottom:12px;">
           <p class="hindi" style="font-size:1.15rem; font-weight:700; color:#78350f;">${hEsc(s.q)}</p>
-          <button type="button" class="btn btn-outline" style="margin-top:8px; padding:4px 10px; font-size:0.8rem;" onclick="hSay(${JSON.stringify(s.q)},0.88)">🔊 प्रश्न सुनें</button>
+          <button type="button" class="btn btn-outline" style="margin-top:8px; padding:4px 10px; font-size:0.8rem;" data-say="${hEsc(s.q)}" onclick="hSay(this.dataset.say,0.88)">🔊 प्रश्न सुनें</button>
         </div>
         <div class="grid-2">
-          ${s.opts.map(o => `<button type="button" class="quiz-option hindi" style="font-size:1.1rem;text-align:center;" ${s.answered ? 'disabled' : ''} onclick="haMoneyPick(${JSON.stringify(o)})">${hEsc(o)}</button>`).join('')}
+          ${s.opts.map(o => `<button type="button" class="quiz-option hindi" style="font-size:1.1rem;text-align:center;" ${s.answered ? 'disabled' : ''} data-val="${hEsc(o)}" onclick="haMoneyPick(this.dataset.val)">${hEsc(o)}</button>`).join('')}
         </div>
         ${s.answered ? `
           <div class="feedback-bar ${s.ok ? 'ok' : 'err'}">
@@ -13656,7 +13664,7 @@ ${stu.attempts === 0 ? `🔑 Login UID: ${stu.student_uid} | Password: ${stu.pas
     const item = bank[s.idx];
     const left = s.mode === 'gender' ? 'पुल्लिंग' : 'एकवचन';
     const right = s.mode === 'gender' ? 'स्त्रीलिंग' : 'बहुवचन';
-    document.getElementById('haStage').innerHTML = `
+    getHaStage().innerHTML = `
       <div class="card">
         ${topBarHtml('⚖️ लिंग और वचन छाँटें (Gender & Plural Sorters)', `${s.idx + 1} / ${bank.length} • Score: ${s.score}`)}
         <div style="display:flex; gap:8px; margin-bottom:12px;">
@@ -13703,7 +13711,7 @@ ${stu.attempts === 0 ? `🔑 Login UID: ${stu.student_uid} | Password: ${stu.pas
     const s = ppState;
     const item = POSTPOSITION_DATA[s.idx];
     const full = item[0].replace('___', item[1]);
-    document.getElementById('haStage').innerHTML = `
+    getHaStage().innerHTML = `
       <div class="card">
         ${topBarHtml('✍️ कारक चिह्न अभ्यास (ने, को, से)', `Sentence ${s.idx + 1} / ${POSTPOSITION_DATA.length} • Score: ${s.score}`)}
         <div style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:14px; padding:18px; text-align:center; margin-bottom:14px;">
@@ -13718,7 +13726,7 @@ ${stu.attempts === 0 ? `🔑 Login UID: ${stu.student_uid} | Password: ${stu.pas
             <div class="hindi" style="font-weight:normal; margin-top:4px;">💡 नियम: ${hEsc(item[2])}</div>
           </div>
           <div style="margin-top:10px; display:flex; gap:8px;">
-            <button type="button" class="btn btn-outline" onclick="hSay(${JSON.stringify(full)},0.88)">🔊 पूरा वाक्य सुनें</button>
+            <button type="button" class="btn btn-outline" data-say="${hEsc(full)}" onclick="hSay(this.dataset.say,0.88)">🔊 पूरा वाक्य सुनें</button>
             <button type="button" class="btn btn-primary" onclick="haPpNext()">Next Sentence ▶</button>
           </div>
         ` : ''}
@@ -13770,7 +13778,7 @@ ${stu.attempts === 0 ? `🔑 Login UID: ${stu.student_uid} | Password: ${stu.pas
     const dueCount = FLASHCARDS_DATA.filter((_, i) => !db[i] || db[i].due <= now).length;
     const masteredCount = FLASHCARDS_DATA.filter((_, i) => db[i] && db[i].interval >= 6).length;
     const c = FLASHCARDS_DATA[fcState.cardIdx];
-    document.getElementById('haStage').innerHTML = `
+    getHaStage().innerHTML = `
       <div class="card">
         ${topBarHtml('🃏 स्मृति कार्ड — Spaced Repetition Flashcards', `Due: ${dueCount} • Mastered: ${masteredCount}/${FLASHCARDS_DATA.length}`)}
         <div class="ha-flashcard ${fcState.flipped ? 'flipped' : ''}" onclick="haFcFlip()">
@@ -13837,7 +13845,7 @@ ${stu.attempts === 0 ? `🔑 Login UID: ${stu.student_uid} | Password: ${stu.pas
   function renderTwisters() {
     const item = TWISTER_DATA[twState.idx];
     const doneCount = Object.keys(twState.mastered).length;
-    document.getElementById('haStage').innerHTML = `
+    getHaStage().innerHTML = `
       <div class="card">
         ${topBarHtml('🌪️ जीभ घुमाने वाले वाक्य (Hindi Tongue Twisters)', `Twister ${twState.idx + 1} / ${TWISTER_DATA.length} • Mastered: ${doneCount}`)}
         <div style="background:linear-gradient(135deg,#eef2ff,#f0fdf4); border:2px solid #a5b4fc; border-radius:16px; padding:20px; text-align:center; margin-bottom:14px;">
@@ -13877,25 +13885,31 @@ ${stu.attempts === 0 ? `🔑 Login UID: ${stu.student_uid} | Password: ${stu.pas
     }
   };
 
-  // ==================== AUTO-INJECT INTO STUDENT DASHBOARD ====================
+  // ==================== MOUNT INTO STUDENT & OWNER DASHBOARDS ====================
   function mountHindiArcade() {
     injectStyles();
     const tabsBar = document.getElementById('stuSubTabsBar');
     const stuView = document.getElementById('studentView');
-    if (!tabsBar || !stuView || document.getElementById('stu-arcade')) return;
 
-    const btn = document.createElement('button');
-    btn.className = 'sub-tab';
-    btn.dataset.tab = 'stu-arcade';
-    btn.textContent = '🎮 12 Hindi Games (700+ Qs)';
-    btn.onclick = function () { window.switchStuTab('stu-arcade', this); };
-    tabsBar.appendChild(btn);
+    if (tabsBar && !tabsBar.querySelector('[data-tab="stu-arcade"]')) {
+      const btn = document.createElement('button');
+      btn.className = 'sub-tab';
+      btn.dataset.tab = 'stu-arcade';
+      btn.style.cssText = 'border:1.5px solid #059669; background:#ecfdf5; color:#065f46;';
+      btn.textContent = '🎮 12 Hindi Games (700+ Qs)';
+      btn.onclick = function () { window.switchStuTab('stu-arcade', this); };
+      tabsBar.insertBefore(btn, tabsBar.firstChild);
+    }
 
-    const panel = document.createElement('div');
-    panel.id = 'stu-arcade';
-    panel.className = 'hidden';
-    panel.innerHTML = '<div id="haStage"></div>';
-    stuView.appendChild(panel);
+    if (stuView && !document.getElementById('stu-arcade')) {
+      const panel = document.createElement('div');
+      panel.id = 'stu-arcade';
+      panel.className = 'hidden';
+      panel.innerHTML = '<div id="haStage"></div>';
+      const duoEl = document.getElementById('stu-duolingo');
+      if (duoEl && duoEl.parentElement === stuView) stuView.insertBefore(panel, duoEl);
+      else stuView.appendChild(panel);
+    }
 
     const origSwitch = window.switchStuTab;
     window.switchStuTab = function (tabId, tabBtn) {
@@ -13912,9 +13926,31 @@ ${stu.attempts === 0 ? `🔑 Login UID: ${stu.student_uid} | Password: ${stu.pas
           tabBtn.parentElement.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
           tabBtn.classList.add('active');
         }
+        activeStageId = 'haStage';
         window.haOpenHub();
       } else if (typeof origSwitch === 'function') {
         origSwitch(tabId, tabBtn);
+      }
+    };
+
+    const origOwnSwitch = window.switchOwnTab;
+    window.switchOwnTab = function (tabId, tabBtn) {
+      const ownArc = document.getElementById('own-arcade');
+      if (ownArc) ownArc.classList.add('hidden');
+      if (tabId === 'own-arcade') {
+        ['own-analytics', 'own-officials', 'own-teachers', 'own-teacher-share', 'own-queries', 'own-content', 'own-quizzes', 'own-activities', 'own-notebooklm', 'own-funzone'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.add('hidden');
+        });
+        if (ownArc) ownArc.classList.remove('hidden');
+        if (tabBtn && tabBtn.parentElement) {
+          tabBtn.parentElement.querySelectorAll('.sub-tab').forEach(b => b.classList.remove('active'));
+          tabBtn.classList.add('active');
+        }
+        activeStageId = 'haOwnerStage';
+        window.haOpenHub();
+      } else if (typeof origOwnSwitch === 'function') {
+        origOwnSwitch(tabId, tabBtn);
       }
     };
   }
