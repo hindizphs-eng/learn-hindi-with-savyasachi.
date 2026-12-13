@@ -11502,5 +11502,684 @@ ${siteUrl}
   };
 })();
 </script>
+<!-- ==================== COMPLETE CLASS PERFORMANCE TRACKER & WHATSAPP DESK ==================== -->
+<style>
+  #completeClassTrackerDesk {
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    border: 2px solid #a7f3d0;
+    border-radius: 16px;
+    padding: 18px;
+    margin: 16px 0 20px;
+    box-shadow: 0 8px 22px rgba(5, 150, 105, 0.08);
+  }
+  .cpt-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .cpt-tier-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .cpt-tier-pill {
+    border: 1.5px solid #cbd5e1;
+    background: #fff;
+    color: #334155;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .cpt-tier-pill:hover { border-color: #059669; background: #ecfdf5; }
+  .cpt-tier-pill.active {
+    background: #059669;
+    border-color: #059669;
+    color: #fff;
+  }
+  .cpt-filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .cpt-filters input, .cpt-filters select { margin-bottom: 0; }
+  .cpt-scroll-wrap {
+    max-height: 460px;
+    overflow-y: auto;
+    overflow-x: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    background: #fff;
+  }
+  .cpt-scroll-wrap thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #f1f5f9;
+  }
+  .cpt-badge-star { background: #dcfce7; color: #166534; }
+  .cpt-badge-good { background: #dbeafe; color: #1e40af; }
+  .cpt-badge-help { background: #fee2e2; color: #991b1b; }
+  .cpt-badge-idle { background: #f1f5f9; color: #475569; }
+  .cpt-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .cpt-btn-sm {
+    padding: 5px 10px !important;
+    font-size: 0.78rem !important;
+    border-radius: 8px !important;
+  }
+  .cpt-wa-btn {
+    background: linear-gradient(135deg, #16a34a, #15803d) !important;
+    color: #fff !important;
+  }
+  .cpt-wa-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+</style>
+
+<!-- WhatsApp Desk Modal -->
+<div id="waDeskModal" class="modal-backdrop hidden" onclick="if(event.target.id==='waDeskModal') closeWaDeskModal()">
+  <div class="modal-box" style="max-width:620px;" onclick="event.stopPropagation()">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+      <h3 id="waDeskTitle" style="color:#15803d;">📲 WhatsApp Performance Desk</h3>
+      <button type="button" class="btn btn-outline" onclick="closeWaDeskModal()">✕ Close</button>
+    </div>
+
+    <div id="waDeskStudentSummary" class="info-banner" style="margin-bottom:12px;"></div>
+
+    <div class="cpt-wa-tabs">
+      <button type="button" id="waModePerfBtn" class="btn btn-primary cpt-btn-sm" onclick="switchWaDeskMode('performance')">📊 Performance Report</button>
+      <button type="button" id="waModeLoginBtn" class="btn btn-outline cpt-btn-sm" onclick="switchWaDeskMode('login')">🔑 Login Invite / Reminder</button>
+      <button type="button" id="waModeHindiBtn" class="btn btn-outline cpt-btn-sm" onclick="switchWaDeskMode('hindi')">🇮🇳 Hindi Feedback</button>
+    </div>
+
+    <label for="waDeskPhone">Parent / Student WhatsApp Number (Optional — 10 digits; leave blank to choose contact/group in WhatsApp)</label>
+    <input type="tel" id="waDeskPhone" placeholder="e.g. 9876543210 (optional)" />
+
+    <label for="waDeskMessage">Editable WhatsApp Message</label>
+    <textarea id="waDeskMessage" class="hindi" rows="10"></textarea>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <button type="button" class="btn btn-outline" onclick="copyWaDeskMessage()">📋 Copy Message</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-outline" onclick="closeWaDeskModal()">Cancel</button>
+        <button type="button" class="btn cpt-wa-btn" onclick="sendWaDeskMessage()">📲 Send on WhatsApp</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Individual Student Performance Detail Modal -->
+<div id="stuDetailModal" class="modal-backdrop hidden" onclick="if(event.target.id==='stuDetailModal') closeStuDetailModal()">
+  <div class="modal-box" style="max-width:780px;" onclick="event.stopPropagation()">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+      <h3 id="stuDetailTitle">📊 Student Performance</h3>
+      <button type="button" class="btn btn-outline" onclick="closeStuDetailModal()">✕ Close</button>
+    </div>
+    <div id="stuDetailBody"></div>
+  </div>
+</div>
+
+<script>
+(function initCompleteClassPerformanceDesk() {
+  let cptActiveTier = 'ALL';
+  let waDeskCurrentStudent = null;
+
+  function normUid(v) {
+    return String(v || '').trim().toLowerCase();
+  }
+
+  // Build per-student performance metrics for ALL enrolled students
+  function buildStudentPerformanceList() {
+    const students = Array.isArray(teacherStudentsCache) ? teacherStudentsCache : [];
+    const results = Array.isArray(teacherResultsCache) ? teacherResultsCache : [];
+
+    const resultsByUid = {};
+    results.forEach(r => {
+      const k = normUid(r.student_uid);
+      if (!k) return;
+      if (!resultsByUid[k]) resultsByUid[k] = [];
+      resultsByUid[k].push(r);
+    });
+
+    const list = students.map(s => {
+      const key = normUid(s.student_uid);
+      const rows = (resultsByUid[key] || []).slice().sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      const attempts = rows.length;
+      const pcts = rows.map(r => r.total_marks ? Math.round((Number(r.score || 0) / Number(r.total_marks)) * 100) : 0);
+      const avgPct = attempts ? Math.round(pcts.reduce((sum, p) => sum + p, 0) / attempts) : 0;
+      const bestPct = attempts ? Math.max(...pcts) : 0;
+      const totalScore = rows.reduce((sum, r) => sum + Number(r.score || 0), 0);
+      const totalMarks = rows.reduce((sum, r) => sum + Number(r.total_marks || 0), 0);
+
+      // Compute strongest and weakest areas
+      const areaMap = {};
+      rows.forEach((r, idx) => {
+        const area = r.activity_type || r.activity_title || 'Practice';
+        if (!areaMap[area]) areaMap[area] = { sum: 0, count: 0 };
+        areaMap[area].sum += pcts[idx];
+        areaMap[area].count++;
+      });
+
+      let weakArea = '—';
+      let strongArea = '—';
+      let minAvg = 101;
+      let maxAvg = -1;
+      Object.keys(areaMap).forEach(area => {
+        const aAvg = Math.round(areaMap[area].sum / areaMap[area].count);
+        if (aAvg < minAvg) { minAvg = aAvg; weakArea = `${area} (${aAvg}%)`; }
+        if (aAvg > maxAvg) { maxAvg = aAvg; strongArea = `${area} (${aAvg}%)`; }
+      });
+
+      let tier = 'IDLE';
+      let tierLabel = '⏳ Not Started';
+      let tierClass = 'cpt-badge-idle';
+      if (attempts > 0) {
+        if (avgPct >= 80) { tier = 'STAR'; tierLabel = '🌟 Star (80%+)'; tierClass = 'cpt-badge-star'; }
+        else if (avgPct >= 50) { tier = 'GOOD'; tierLabel = '👍 Good (50–79%)'; tierClass = 'cpt-badge-good'; }
+        else { tier = 'HELP'; tierLabel = '⚠️ Needs Support'; tierClass = 'cpt-badge-help'; }
+      }
+
+      if (attempts > 0 && minAvg >= 75) weakArea = 'Doing well across all areas';
+
+      return {
+        ...s,
+        section: s.section || 'A',
+        rows,
+        attempts,
+        avgPct,
+        bestPct,
+        totalScore,
+        totalMarks,
+        weakArea: attempts ? weakArea : 'No activity completed yet',
+        strongArea: attempts ? strongArea : '—',
+        lastDate: attempts ? new Date(rows[0].created_at).toLocaleDateString('en-IN') : '—',
+        tier,
+        tierLabel,
+        tierClass
+      };
+    });
+
+    return list.sort((a, b) => {
+      if ((a.class_name || '') !== (b.class_name || '')) return (a.class_name || '').localeCompare(b.class_name || '', undefined, { numeric: true });
+      if ((a.section || '') !== (b.section || '')) return (a.section || '').localeCompare(b.section || '');
+      return (a.student_name || '').localeCompare(b.student_name || '');
+    });
+  }
+
+  // Ensure the Desk container exists inside #tch-reports and clean up any old duplicate radar/desk
+  function ensureTrackerDeskMounted() {
+    const reportsTab = document.getElementById('tch-reports');
+    if (!reportsTab) return null;
+
+    // Hide any older broken tracker/radar block injected inside #tch-reports to prevent duplicates
+    Array.from(reportsTab.children).forEach(child => {
+      if (child.id === 'completeClassTrackerDesk') return;
+      const txt = (child.textContent || '');
+      if (
+        child.id === 'tchRadarCard' ||
+        child.id === 'teacherPerfDesk' ||
+        (txt.includes('Class Performance Tracker') && txt.includes('WhatsApp Desk'))
+      ) {
+        child.style.display = 'none';
+      }
+    });
+
+    let desk = document.getElementById('completeClassTrackerDesk');
+    if (!desk) {
+      desk = document.createElement('div');
+      desk.id = 'completeClassTrackerDesk';
+      desk.innerHTML = `
+        <div class="cpt-header">
+          <div>
+            <h3 style="color:#065f46; margin-bottom:2px;">📋 Complete Class Performance Tracker &amp; WhatsApp Desk</h3>
+            <p style="font-size:0.83rem; color:#475569;">View every enrolled student's performance, inspect full history, and send individual WhatsApp reports or login reminders.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <span id="cptCountBadge" class="badge badge-blue">0 Students</span>
+            <button type="button" class="btn btn-secondary cpt-btn-sm" onclick="exportClassTrackerCSV()">⬇️ Export Tracker CSV</button>
+          </div>
+        </div>
+
+        <div id="cptTierBar" class="cpt-tier-bar"></div>
+
+        <div class="cpt-filters">
+          <input type="text" id="cptSearchInput" placeholder="🔍 Search student name, UID, class..." oninput="renderCompleteClassTrackerDesk()" />
+          <select id="cptSectionFilter" onchange="renderCompleteClassTrackerDesk()">
+            <option value="ALL">All Sections</option>
+          </select>
+          <select id="cptSortBy" onchange="renderCompleteClassTrackerDesk()">
+            <option value="name">Sort: Class &amp; Name (A–Z)</option>
+            <option value="avg_desc">Sort: Highest Average First</option>
+            <option value="avg_asc">Sort: Lowest Average First</option>
+            <option value="attempts_desc">Sort: Most Active First</option>
+            <option value="idle_first">Sort: Not Started First</option>
+          </select>
+        </div>
+
+        <div class="cpt-scroll-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Student &amp; UID</th>
+                <th>Class / Sec</th>
+                <th>Status Tier</th>
+                <th>Activities</th>
+                <th>Avg %</th>
+                <th>Best %</th>
+                <th>Focus / Improvement Area</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="cptStudentsTbody"></tbody>
+          </table>
+        </div>
+      `;
+
+      // Insert right after the 4 stat-boxes grid inside #tch-reports
+      const statGrid = reportsTab.querySelector('.grid-4');
+      if (statGrid && statGrid.parentNode === reportsTab) {
+        statGrid.insertAdjacentElement('afterend', desk);
+      } else {
+        reportsTab.insertBefore(desk, reportsTab.firstChild);
+      }
+    }
+    return desk;
+  }
+
+  window.setCptTierFilter = function(tier) {
+    cptActiveTier = tier;
+    renderCompleteClassTrackerDesk();
+  };
+
+  window.renderCompleteClassTrackerDesk = function() {
+    const desk = ensureTrackerDeskMounted();
+    if (!desk) return;
+
+    const allStudents = buildStudentPerformanceList();
+    const topClassFilter = document.getElementById('tchReportClass')?.value || 'ALL';
+    const topSearch = (document.getElementById('tchSearchStudent')?.value || '').trim().toLowerCase();
+    const localSearch = (document.getElementById('cptSearchInput')?.value || '').trim().toLowerCase();
+    const secFilterEl = document.getElementById('cptSectionFilter');
+    const sortBy = document.getElementById('cptSortBy')?.value || 'name';
+
+    // Populate available sections dynamically
+    if (secFilterEl) {
+      const prevSec = secFilterEl.value || 'ALL';
+      const secs = [...new Set(allStudents.map(s => s.section || 'A'))].sort();
+      secFilterEl.innerHTML = `<option value="ALL">All Sections</option>` +
+        secs.map(sc => `<option value="${esc(sc)}">Section ${esc(sc)}</option>`).join('');
+      if (secs.includes(prevSec)) secFilterEl.value = prevSec;
+    }
+    const secFilter = secFilterEl?.value || 'ALL';
+
+    // Base class & section filter (for accurate tier pill counts)
+    const baseList = allStudents.filter(s => {
+      const clsOk = topClassFilter === 'ALL' || s.class_name === topClassFilter;
+      const secOk = secFilter === 'ALL' || (s.section || 'A') === secFilter;
+      return clsOk && secOk;
+    });
+
+    const counts = {
+      ALL: baseList.length,
+      STAR: baseList.filter(s => s.tier === 'STAR').length,
+      GOOD: baseList.filter(s => s.tier === 'GOOD').length,
+      HELP: baseList.filter(s => s.tier === 'HELP').length,
+      IDLE: baseList.filter(s => s.tier === 'IDLE').length
+    };
+
+    const tierBar = document.getElementById('cptTierBar');
+    if (tierBar) {
+      const pills = [
+        { id: 'ALL', label: `All (${counts.ALL})` },
+        { id: 'STAR', label: `🌟 Star ≥80% (${counts.STAR})` },
+        { id: 'GOOD', label: `👍 Good 50–79% (${counts.GOOD})` },
+        { id: 'HELP', label: `⚠️ Needs Support <50% (${counts.HELP})` },
+        { id: 'IDLE', label: `⏳ Not Started (${counts.IDLE})` }
+      ];
+      tierBar.innerHTML = pills.map(p =>
+        `<button type="button" class="cpt-tier-pill ${cptActiveTier === p.id ? 'active' : ''}" onclick="setCptTierFilter('${p.id}')">${p.label}</button>`
+      ).join('');
+    }
+
+    // Apply tier & search filters
+    let filtered = baseList.filter(s => {
+      if (cptActiveTier !== 'ALL' && s.tier !== cptActiveTier) return false;
+      const q = localSearch || topSearch;
+      if (q) {
+        const hay = `${s.student_name} ${s.student_uid} ${s.class_name} ${s.section}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    // Apply sorting
+    if (sortBy === 'avg_desc') filtered.sort((a, b) => b.avgPct - a.avgPct || b.attempts - a.attempts);
+    else if (sortBy === 'avg_asc') filtered.sort((a, b) => a.avgPct - b.avgPct || a.attempts - b.attempts);
+    else if (sortBy === 'attempts_desc') filtered.sort((a, b) => b.attempts - a.attempts || b.avgPct - a.avgPct);
+    else if (sortBy === 'idle_first') filtered.sort((a, b) => a.attempts - b.attempts || a.avgPct - b.avgPct);
+
+    const countBadge = document.getElementById('cptCountBadge');
+    if (countBadge) countBadge.textContent = `Showing ${filtered.length} of ${allStudents.length} Students`;
+
+    const tbody = document.getElementById('cptStudentsTbody');
+    if (!tbody) return;
+
+    if (!filtered.length) {
+      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:18px; color:#64748b;">No students match the current filter.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtered.map((s, idx) => `
+      <tr>
+        <td>${idx + 1}</td>
+        <td>
+          <strong>${esc(s.student_name)}</strong><br>
+          <code style="font-size:0.76rem; color:#475569;">${esc(s.student_uid)}</code>
+        </td>
+        <td>${esc(s.class_name)} <span class="badge badge-blue">${esc(s.section)}</span></td>
+        <td><span class="badge ${s.tierClass}">${s.tierLabel}</span></td>
+        <td><strong>${s.attempts}</strong><br><small style="color:#64748b;">Last: ${esc(s.lastDate)}</small></td>
+        <td><strong style="color:${s.attempts ? (s.avgPct >= 80 ? '#15803d' : s.avgPct >= 50 ? '#1d4ed8' : '#dc2626') : '#64748b'};">${s.attempts ? s.avgPct + '%' : '—'}</strong></td>
+        <td>${s.attempts ? s.bestPct + '%' : '—'}</td>
+        <td style="font-size:0.82rem; color:#334155;">${esc(s.weakArea)}</td>
+        <td>
+          <div class="cpt-actions">
+            <button type="button" class="btn btn-outline cpt-btn-sm" data-uid="${esc(s.student_uid)}" onclick="openStudentPerfModal(this.dataset.uid)">👁️ View</button>
+            <button type="button" class="btn cpt-wa-btn cpt-btn-sm" data-uid="${esc(s.student_uid)}" onclick="openWaDeskForStudent(this.dataset.uid)">📲 WhatsApp</button>
+            <button type="button" class="btn btn-gold cpt-btn-sm" data-uid="${esc(s.student_uid)}" onclick="openStudentCertDirect(this.dataset.uid)" title="Appreciation Certificate">🏆</button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+  };
+
+  // Fix the 4 Teacher KPI stat boxes whenever renderTeacherReports runs
+  function updateTeacherKpiCards() {
+    const cls = document.getElementById('tchReportClass')?.value || 'ALL';
+    const search = (document.getElementById('tchSearchStudent')?.value || '').trim().toLowerCase();
+
+    const matchedStudents = (teacherStudentsCache || []).filter(s => {
+      const clsOk = cls === 'ALL' || s.class_name === cls;
+      const srchOk = !search || `${s.student_name} ${s.student_uid}`.toLowerCase().includes(search);
+      return clsOk && srchOk;
+    });
+
+    const filteredRes = (teacherResultsCache || []).filter(r => {
+      const clsOk = cls === 'ALL' || r.class_name === cls;
+      const srchOk = !search || `${r.student_name} ${r.student_uid}`.toLowerCase().includes(search);
+      return clsOk && srchOk;
+    });
+
+    const avgAll = filteredRes.length
+      ? Math.round(filteredRes.reduce((n, r) => n + (r.total_marks ? (Number(r.score) / Number(r.total_marks)) * 100 : 0), 0) / filteredRes.length)
+      : 0;
+
+    const stuMap = {};
+    filteredRes.forEach(r => {
+      const nm = r.student_name || r.student_uid;
+      if (!stuMap[nm]) stuMap[nm] = { sum: 0, cnt: 0 };
+      stuMap[nm].sum += r.total_marks ? (Number(r.score) / Number(r.total_marks)) * 100 : 0;
+      stuMap[nm].cnt++;
+    });
+
+    let topName = '—', topScore = -1;
+    Object.keys(stuMap).forEach(nm => {
+      const a = Math.round(stuMap[nm].sum / stuMap[nm].cnt);
+      if (a > topScore) { topScore = a; topName = `${nm} (${a}%)`; }
+    });
+
+    const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    setTxt('tchStatStudents', matchedStudents.length);
+    setTxt('tchStatAttempts', filteredRes.length);
+    setTxt('tchStatAvg', avgAll + '%');
+    setTxt('tchStatTop', topName);
+  }
+
+  // Open Individual Student Performance Modal
+  window.openStudentPerfModal = function(uid) {
+    const stu = buildStudentPerformanceList().find(s => normUid(s.student_uid) === normUid(uid));
+    if (!stu) { showToast('Student record not found.'); return; }
+
+    document.getElementById('stuDetailTitle').textContent = `📊 ${stu.student_name} (${stu.class_name} - Sec ${stu.section})`;
+    const body = document.getElementById('stuDetailBody');
+
+    const historyRows = stu.rows.length
+      ? stu.rows.map(r => {
+          const pct = r.total_marks ? Math.round((Number(r.score) / Number(r.total_marks)) * 100) : 0;
+          return `<tr>
+            <td>${new Date(r.created_at).toLocaleDateString('en-IN')}</td>
+            <td><span class="badge">${esc(r.activity_type || 'Practice')}</span></td>
+            <td class="hindi">${esc(r.activity_title || '—')}</td>
+            <td><strong>${r.score} / ${r.total_marks}</strong></td>
+            <td><strong>${pct}%</strong></td>
+          </tr>`;
+        }).join('')
+      : `<tr><td colspan="5" style="text-align:center; padding:16px; color:#64748b;">This student has not completed any activities yet.</td></tr>`;
+
+    body.innerHTML = `
+      <div class="grid-4" style="margin-bottom:14px;">
+        <div class="stat-box"><h3>${stu.attempts}</h3><p>Activities Done</p></div>
+        <div class="stat-box accent-amber"><h3>${stu.attempts ? stu.avgPct + '%' : '—'}</h3><p>Average Score</p></div>
+        <div class="stat-box accent-indigo"><h3>${stu.attempts ? stu.bestPct + '%' : '—'}</h3><p>Best Score</p></div>
+        <div class="stat-box"><h3 style="font-size:0.95rem;">${stu.tierLabel}</h3><p>Current Tier</p></div>
+      </div>
+
+      <div class="info-banner" style="margin-bottom:12px;">
+        <strong>Login UID:</strong> <code>${esc(stu.student_uid)}</code> &nbsp;|&nbsp;
+        <strong>Password:</strong> <code>${esc(stu.password)}</code><br>
+        <strong>Strong Area:</strong> ${esc(stu.strongArea)} &nbsp;|&nbsp;
+        <strong>Improvement Area:</strong> ${esc(stu.weakArea)}
+      </div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+        <button type="button" class="btn cpt-wa-btn" data-uid="${esc(stu.student_uid)}" onclick="closeStuDetailModal(); openWaDeskForStudent(this.dataset.uid);">📲 Send Performance on WhatsApp</button>
+        <button type="button" class="btn btn-gold" data-uid="${esc(stu.student_uid)}" onclick="closeStuDetailModal(); openStudentCertDirect(this.dataset.uid);">🏆 Appreciation Certificate</button>
+      </div>
+
+      <h4 style="margin-bottom:8px;">All Completed Activities (${stu.rows.length})</h4>
+      <div class="table-wrap" style="max-height:320px; overflow-y:auto;">
+        <table>
+          <thead><tr><th>Date</th><th>Type</th><th>Activity Title</th><th>Score</th><th>%</th></tr></thead>
+          <tbody>${historyRows}</tbody>
+        </table>
+      </div>
+    `;
+    document.getElementById('stuDetailModal').classList.remove('hidden');
+  };
+
+  window.closeStuDetailModal = function() {
+    document.getElementById('stuDetailModal').classList.add('hidden');
+  };
+
+  // Build editable WhatsApp message templates
+  function buildWaMessage(stu, mode) {
+    const school = stu.school_name || (currentUser ? currentUser.school_name : '');
+    const teacherName = currentUser ? currentUser.teacher_name : 'Hindi Teacher';
+    const appUrl = window.location.origin + window.location.pathname;
+
+    if (mode === 'login') {
+      return `🙏 Namaste!
+📘 *Learn Hindi with Savyasachi — Student Login Details*
+
+👤 *Student:* ${stu.student_name}
+🏫 *School:* ${school}
+📚 *Class:* ${stu.class_name} (Section ${stu.section})
+🔑 *Login UID:* ${stu.student_uid}
+🔒 *Password:* ${stu.password}
+
+🌐 *Open App:* ${appUrl}
+
+Please log in daily and complete at least 1 Hindi Lingo Unit or School Drill to improve reading, vocabulary, and grammar!
+— ${teacherName}`;
+    }
+
+    const recentLines = stu.rows.length
+      ? stu.rows.slice(0, 5).map(r => {
+          const pct = r.total_marks ? Math.round((Number(r.score) / Number(r.total_marks)) * 100) : 0;
+          return `• ${r.activity_title || r.activity_type}: ${r.score}/${r.total_marks} (${pct}%)`;
+        }).join('\n')
+      : '• No activities completed yet.';
+
+    if (mode === 'hindi') {
+      return `🙏 नमस्ते!
+📘 *हिंदी प्रगति रिपोर्ट — Learn Hindi with Savyasachi*
+
+👤 *विद्यार्थी:* ${stu.student_name} (${stu.class_name} - ${stu.section})
+🏫 *विद्यालय:* ${school}
+🆔 *UID:* ${stu.student_uid}
+
+📊 *कुल गतिविधियाँ:* ${stu.attempts}
+⭐ *औसत अंक:* ${stu.attempts ? stu.avgPct + '%' : 'अभी प्रारंभ नहीं हुआ'}
+🏆 *सर्वश्रेष्ठ स्कोर:* ${stu.attempts ? stu.bestPct + '%' : '—'}
+🎯 *अभ्यास का क्षेत्र:* ${stu.weakArea}
+
+📝 *हाल की गतिविधियाँ:*
+${recentLines}
+
+${stu.attempts === 0 ? `कृपया नियमित अभ्यास शुरू करें।\n🔑 UID: ${stu.student_uid} | Password: ${stu.password}\n🌐 ${appUrl}` : 'नियमित हिंदी अभ्यास जारी रखें। शाबाश!'}
+— ${teacherName}`;
+    }
+
+    // Default English Performance Report
+    return `📘 *STUDENT HINDI PERFORMANCE REPORT*
+*Learn Hindi with Savyasachi*
+
+👤 *Student:* ${stu.student_name}
+🆔 *UID:* ${stu.student_uid}
+📚 *Class / Section:* ${stu.class_name} / Sec ${stu.section}
+🏫 *School:* ${school}
+
+📊 *Activities Completed:* ${stu.attempts}
+⭐ *Average Score:* ${stu.attempts ? stu.avgPct + '%' : 'Not Started Yet'}
+🏆 *Best Score:* ${stu.attempts ? stu.bestPct + '%' : '—'}
+💪 *Strong Area:* ${stu.strongArea}
+🎯 *Focus / Improvement Area:* ${stu.weakArea}
+
+📝 *Recent Activities:*
+${recentLines}
+
+${stu.attempts === 0 ? `🔑 Login UID: ${stu.student_uid} | Password: ${stu.password}\n🌐 App Link: ${appUrl}\nPlease encourage the student to start practicing today!` : 'Keep up the daily Hindi practice!'}
+— ${teacherName}`;
+  }
+
+  window.openWaDeskForStudent = function(uid) {
+    const stu = buildStudentPerformanceList().find(s => normUid(s.student_uid) === normUid(uid));
+    if (!stu) { showToast('Student record not found.'); return; }
+    waDeskCurrentStudent = stu;
+
+    document.getElementById('waDeskTitle').textContent = `📲 WhatsApp Desk — ${stu.student_name}`;
+    document.getElementById('waDeskStudentSummary').innerHTML = `
+      <strong>${esc(stu.student_name)}</strong> (${esc(stu.class_name)} - Sec ${esc(stu.section)}) •
+      UID: <code>${esc(stu.student_uid)}</code> •
+      Activities: <strong>${stu.attempts}</strong> •
+      Avg: <strong>${stu.attempts ? stu.avgPct + '%' : 'Not Started'}</strong>
+    `;
+    document.getElementById('waDeskPhone').value = '';
+
+    // Auto-select Performance Report if student has attempts, or Login Invite if 0 attempts
+    switchWaDeskMode(stu.attempts > 0 ? 'performance' : 'login');
+    document.getElementById('waDeskModal').classList.remove('hidden');
+  };
+
+  window.switchWaDeskMode = function(mode) {
+    if (!waDeskCurrentStudent) return;
+    const btns = {
+      performance: document.getElementById('waModePerfBtn'),
+      login: document.getElementById('waModeLoginBtn'),
+      hindi: document.getElementById('waModeHindiBtn')
+    };
+    Object.keys(btns).forEach(k => {
+      if (!btns[k]) return;
+      btns[k].className = (k === mode ? 'btn btn-primary cpt-btn-sm' : 'btn btn-outline cpt-btn-sm');
+    });
+    document.getElementById('waDeskMessage').value = buildWaMessage(waDeskCurrentStudent, mode);
+  };
+
+  window.closeWaDeskModal = function() {
+    document.getElementById('waDeskModal').classList.add('hidden');
+  };
+
+  window.copyWaDeskMessage = async function() {
+    const text = document.getElementById('waDeskMessage').value.trim();
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast('📋 Message copied! You can paste it in WhatsApp.');
+    } catch {
+      const ta = document.getElementById('waDeskMessage');
+      ta.select();
+      document.execCommand('copy');
+      showToast('📋 Message copied!');
+    }
+  };
+
+  window.sendWaDeskMessage = function() {
+    const text = document.getElementById('waDeskMessage').value.trim();
+    if (!text) { showToast('Message cannot be empty.'); return; }
+    let digits = (document.getElementById('waDeskPhone').value || '').replace(/\D/g, '');
+    if (digits.length === 10) digits = '91' + digits;
+    const url = digits
+      ? `https://wa.me/${digits}?text=${encodeURIComponent(text)}`
+      : `https://wa.me/?text=${encodeURIComponent(text)}`;
+    window.open(url, '_blank');
+  };
+
+  window.openStudentCertDirect = function(uid) {
+    const sel = document.getElementById('teacherShareStudent');
+    if (sel) sel.value = uid;
+    if (typeof window.openTeacherStudentCertificate === 'function') {
+      window.openTeacherStudentCertificate();
+    }
+  };
+
+  window.exportClassTrackerCSV = function() {
+    const list = buildStudentPerformanceList();
+    if (!list.length) { showToast('No students to export.'); return; }
+    const csv = ['Class,Section,Student Name,UID,Tier,Activities,Average %,Best %,Focus Area,Last Activity']
+      .concat(list.map(s => `"${s.class_name}","${s.section}","${s.student_name}","${s.student_uid}","${s.tierLabel}",${s.attempts},${s.attempts ? s.avgPct : 0},${s.attempts ? s.bestPct : 0},"${s.weakArea}","${s.lastDate}"`))
+      .join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    a.download = `Class_Performance_Tracker_${(currentUser?.school_name || 'School').replace(/[^a-zA-Z0-9]+/g, '_')}.csv`;
+    a.click();
+    showToast('⬇️ Class Performance Tracker CSV downloaded!');
+  };
+
+  // Hook into existing Teacher functions cleanly
+  if (typeof window.renderTeacherReports === 'function') {
+    const _origRenderTeacherReports = window.renderTeacherReports;
+    window.renderTeacherReports = function() {
+      _origRenderTeacherReports.apply(this, arguments);
+      updateTeacherKpiCards();
+      renderCompleteClassTrackerDesk();
+    };
+  }
+
+  if (typeof window.loadTeacherData === 'function') {
+    const _origLoadTeacherData = window.loadTeacherData;
+    window.loadTeacherData = async function() {
+      const res = await _origLoadTeacherData.apply(this, arguments);
+      updateTeacherKpiCards();
+      renderCompleteClassTrackerDesk();
+      return res;
+    };
+  }
+})();
+</script>
 </body>
 </html>
