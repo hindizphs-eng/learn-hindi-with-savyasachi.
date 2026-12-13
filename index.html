@@ -10772,5 +10772,686 @@ Certificate ID: ${d.certId}`;
 })();
 </script>
 <!-- ==================== END OWNER EDIT OPTION FOR ALL ACTIVITIES ==================== -->
+ <!-- ==================== ENHANCED TEACHER PERFORMANCE RADAR & WHATSAPP FEEDBACK ==================== -->
+<style>
+  #enhancedRadarWrap {
+    margin: 18px 0 22px;
+    padding: 18px;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    border: 1.5px solid #cbd5e1;
+    border-radius: 16px;
+    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+  }
+  .er-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .er-controls {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 700px) {
+    .er-controls { grid-template-columns: 1fr; }
+  }
+  .er-controls input {
+    margin-bottom: 0;
+  }
+  .er-summary-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .er-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    border: 1.5px solid transparent;
+    cursor: pointer;
+    background: #f1f5f9;
+    color: #334155;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .er-pill:hover { transform: translateY(-1px); }
+  .er-pill.active { box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12); }
+  .er-pill.all.active { background: #0f172a; color: #fff; }
+  .er-pill.red { background: #fef2f2; color: #991b1b; border-color: #fca5a5; }
+  .er-pill.red.active { background: #dc2626; color: #fff; border-color: #dc2626; }
+  .er-pill.yellow { background: #fffbeb; color: #92400e; border-color: #fcd34d; }
+  .er-pill.yellow.active { background: #d97706; color: #fff; border-color: #d97706; }
+  .er-pill.blue { background: #eff6ff; color: #1e40af; border-color: #93c5fd; }
+  .er-pill.blue.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+  .er-pill.green { background: #f0fdf4; color: #166534; border-color: #86efac; }
+  .er-pill.green.active { background: #059669; color: #fff; border-color: #059669; }
+
+  .er-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 12px;
+  }
+  .er-col {
+    border-radius: 14px;
+    padding: 12px;
+    border: 1.5px solid #e2e8f0;
+    display: flex;
+    flex-direction: column;
+  }
+  .er-col.red { background: #fef2f2; border-color: #fca5a5; }
+  .er-col.yellow { background: #fffbeb; border-color: #fcd34d; }
+  .er-col.blue { background: #eff6ff; border-color: #93c5fd; }
+  .er-col.green { background: #f0fdf4; border-color: #86efac; }
+
+  .er-col-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+  }
+  .er-col-title {
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+  .er-col-count {
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.9);
+    color: #0f172a;
+    border: 1px solid rgba(15, 23, 42, 0.1);
+  }
+
+  /* Scrollable list with no 6-student limit */
+  .er-scroll-list {
+    max-height: 430px;
+    overflow-y: auto;
+    padding-right: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .er-scroll-list::-webkit-scrollbar { width: 6px; }
+  .er-scroll-list::-webkit-scrollbar-thumb {
+    background: rgba(100, 116, 139, 0.35);
+    border-radius: 999px;
+  }
+
+  .er-student-card {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 10px 11px;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
+  }
+  .er-stu-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .er-stu-name {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: #0f172a;
+    line-height: 1.3;
+  }
+  .er-stu-meta {
+    font-size: 0.76rem;
+    color: #64748b;
+    margin-top: 2px;
+  }
+  .er-stu-score {
+    font-weight: 800;
+    font-size: 0.85rem;
+    padding: 2px 8px;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
+  .er-stu-score.red { background: #fee2e2; color: #991b1b; }
+  .er-stu-score.yellow { background: #fef3c7; color: #92400e; }
+  .er-stu-score.blue { background: #dbeafe; color: #1e40af; }
+  .er-stu-score.green { background: #dcfce7; color: #166534; }
+
+  .er-weak-note {
+    margin-top: 6px;
+    font-size: 0.75rem;
+    color: #475569;
+    background: #f8fafc;
+    border: 1px dashed #cbd5e1;
+    border-radius: 7px;
+    padding: 4px 7px;
+  }
+  .er-stu-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+  .er-mini-btn {
+    flex: 1;
+    min-width: 96px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #0f172a;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-family: inherit;
+    transition: background 0.12s ease, border-color 0.12s ease;
+  }
+  .er-mini-btn.wa-fb {
+    background: #ecfdf5;
+    border-color: #6ee7b7;
+    color: #065f46;
+  }
+  .er-mini-btn.wa-fb:hover { background: #d1fae5; }
+  .er-mini-btn.wa-inv {
+    background: #eef2ff;
+    border-color: #a5b4fc;
+    color: #3730a3;
+  }
+  .er-mini-btn.wa-inv:hover { background: #e0e7ff; }
+</style>
+
+<!-- Editable WhatsApp Feedback & Website Invitation Modal -->
+<div id="waEditorModal" class="modal-backdrop hidden" onclick="if(event.target.id==='waEditorModal') closeWaEditorModal()">
+  <div class="modal-box" style="max-width:620px;" onclick="event.stopPropagation()">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+      <h3 id="waModalHeading" style="color:#065f46;">📲 WhatsApp Message Editor</h3>
+      <button type="button" class="btn btn-outline" style="padding:5px 11px;" onclick="closeWaEditorModal()">✕ Close</button>
+    </div>
+
+    <div id="waStudentSummary" style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; font-size:0.84rem; margin-bottom:12px;"></div>
+
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+      <button type="button" id="waModeFeedbackBtn" class="btn btn-primary" style="padding:7px 12px; font-size:0.82rem;" onclick="switchWaEditorMode('feedback')">📊 Performance Feedback</button>
+      <button type="button" id="waModeInviteBtn" class="btn btn-outline" style="padding:7px 12px; font-size:0.82rem;" onclick="switchWaEditorMode('invite')">🔗 Website Invitation &amp; Login ID</button>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:4px;">
+      <div>
+        <label for="waPhoneInput">Parent / Student WhatsApp Number (Optional)</label>
+        <input type="tel" id="waPhoneInput" placeholder="e.g. 9876543210 (leave blank to pick contact)" />
+      </div>
+      <div>
+        <label for="waSiteUrlInput">Website Link (Auto-filled, Editable)</label>
+        <input type="url" id="waSiteUrlInput" oninput="refreshWaInviteIfActive()" placeholder="https://your-site-link" />
+      </div>
+    </div>
+
+    <label for="waMessageText">Edit Message Before Sending</label>
+    <textarea id="waMessageText" class="hindi" rows="11" style="line-height:1.5;"></textarea>
+
+    <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
+      <button type="button" class="btn btn-outline" onclick="copyWaEditorMessage()">📋 Copy Text</button>
+      <button type="button" class="btn btn-primary" onclick="sendEditedWaMessage()">📲 Send on WhatsApp</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function initEnhancedTeacherRadar() {
+  let erCategoryFilter = 'ALL';
+  let erEnrichedMap = {};
+  let waActiveUid = null;
+  let waActiveMode = 'feedback';
+  const SITE_URL_STORAGE_KEY = 'lhws_teacher_site_url_v1';
+
+  function getSavedSiteUrl() {
+    try {
+      const saved = localStorage.getItem(SITE_URL_STORAGE_KEY);
+      if (saved && saved.trim()) return saved.trim();
+    } catch (e) {}
+    return window.location.origin + window.location.pathname;
+  }
+
+  function computeStudentAnalytics() {
+    const students = Array.isArray(window.teacherStudentsCache) ? window.teacherStudentsCache : [];
+    const results = Array.isArray(window.teacherResultsCache) ? window.teacherResultsCache : [];
+
+    // Group results by student_uid
+    const resByUid = {};
+    results.forEach(r => {
+      const uid = r.student_uid;
+      if (!uid) return;
+      if (!resByUid[uid]) resByUid[uid] = [];
+      resByUid[uid].push(r);
+    });
+
+    const enriched = students.map(st => {
+      const attempts = resByUid[st.student_uid] || [];
+      const count = attempts.length;
+
+      let avg = null;
+      let best = null;
+      let improvementAreas = [];
+      let strongAreas = [];
+
+      if (count > 0) {
+        const pcts = attempts.map(r => {
+          const total = Number(r.total_marks) || 0;
+          const score = Number(r.score) || 0;
+          return total > 0 ? Math.round((score / total) * 100) : 0;
+        });
+        avg = Math.round(pcts.reduce((a, b) => a + b, 0) / count);
+        best = Math.max(...pcts);
+
+        // Group performance by activity_type + activity_title for improvement insights
+        const areaMap = {};
+        attempts.forEach((r, idx) => {
+          const areaLabel = r.activity_title
+            ? `${r.activity_title} (${r.activity_type || 'Activity'})`
+            : (r.activity_type || 'Hindi Practice');
+          if (!areaMap[areaLabel]) areaMap[areaLabel] = { sum: 0, cnt: 0 };
+          areaMap[areaLabel].sum += pcts[idx];
+          areaMap[areaLabel].cnt += 1;
+        });
+
+        const areaStats = Object.keys(areaMap).map(label => ({
+          label,
+          avg: Math.round(areaMap[label].sum / areaMap[label].cnt)
+        })).sort((a, b) => a.avg - b.avg);
+
+        improvementAreas = areaStats.filter(a => a.avg < 70).slice(0, 3);
+        if (!improvementAreas.length && avg < 80 && areaStats.length) {
+          improvementAreas = [areaStats[0]];
+        }
+        strongAreas = areaStats.filter(a => a.avg >= 80).slice(-2).reverse();
+      }
+
+      let category = 'not_started';
+      if (count === 0) category = 'not_started';
+      else if (avg < 50) category = 'needs_support';
+      else if (avg < 80) category = 'on_track';
+      else category = 'star';
+
+      return {
+        ...st,
+        section: st.section || 'A',
+        attemptsCount: count,
+        avg,
+        best,
+        category,
+        improvementAreas,
+        strongAreas
+      };
+    });
+
+    enriched.sort((a, b) => {
+      if (a.avg === null && b.avg === null) return (a.student_name || '').localeCompare(b.student_name || '');
+      if (a.avg === null) return 1;
+      if (b.avg === null) return -1;
+      return b.avg - a.avg;
+    });
+
+    erEnrichedMap = {};
+    enriched.forEach(s => { erEnrichedMap[s.student_uid] = s; });
+    return enriched;
+  }
+
+  function ensureRadarContainer() {
+    const reportsTab = document.getElementById('tch-reports');
+    if (!reportsTab) return null;
+
+    // Hide any legacy radar container to avoid duplicate sections
+    reportsTab.querySelectorAll('.radar-grid').forEach(el => {
+      const parentBox = el.closest('.card') || el.parentElement;
+      if (parentBox && parentBox.id !== 'tch-reports' && parentBox.id !== 'enhancedRadarWrap') {
+        parentBox.style.display = 'none';
+      } else {
+        el.style.display = 'none';
+      }
+    });
+
+    let wrap = document.getElementById('enhancedRadarWrap');
+    if (!wrap) {
+      wrap = document.createElement('div');
+      wrap.id = 'enhancedRadarWrap';
+      const chartCanvas = document.getElementById('teacherChart');
+      const chartParent = chartCanvas ? chartCanvas.parentElement : null;
+      if (chartParent && chartParent.parentElement === reportsTab) {
+        reportsTab.insertBefore(wrap, chartParent);
+      } else {
+        reportsTab.appendChild(wrap);
+      }
+    }
+    return wrap;
+  }
+
+  window.setEnhancedRadarFilter = function(cat) {
+    erCategoryFilter = cat;
+    renderEnhancedTeacherRadar();
+  };
+
+  window.renderEnhancedTeacherRadar = function() {
+    const wrap = ensureRadarContainer();
+    if (!wrap) return;
+
+    const classFilter = document.getElementById('tchReportClass')?.value || 'ALL';
+    const existingInput = document.getElementById('erInstantSearch');
+    const searchVal = existingInput ? existingInput.value : '';
+    const savedSiteInput = document.getElementById('erQuickSiteUrl');
+    const siteUrlVal = savedSiteInput ? savedSiteInput.value : getSavedSiteUrl();
+
+    // Build shell once so instant search never loses cursor focus
+    if (!existingInput) {
+      wrap.innerHTML = `
+        <div class="er-header">
+          <div>
+            <h3 style="margin-bottom:2px;">🎯 Complete Class Performance Tracker &amp; WhatsApp Desk</h3>
+            <p style="font-size:0.82rem; color:var(--muted);">
+              Shows <strong>every enrolled student</strong> (attempted or not). Scroll any category to view the full class and send editable WhatsApp feedback or login invitations.
+            </p>
+          </div>
+          <span id="erTotalMatchedBadge" class="badge badge-blue">0 Students</span>
+        </div>
+
+        <div class="er-controls">
+          <div>
+            <label for="erInstantSearch">🔍 Instant Search (Name, UID, Class, or Section)</label>
+            <input type="text" id="erInstantSearch" placeholder="e.g. Ravi, ZPHS-6A, Class 7, Section B..." oninput="renderEnhancedTeacherRadar()" />
+          </div>
+          <div>
+            <label for="erQuickSiteUrl">🌐 Website Link for Invitations</label>
+            <input type="url" id="erQuickSiteUrl" value="${esc(siteUrlVal)}" oninput="saveTeacherSiteUrl(this.value)" placeholder="https://your-website-link" />
+          </div>
+        </div>
+
+        <div id="erSummaryPills" class="er-summary-pills"></div>
+        <div id="erCategoriesGrid" class="er-grid"></div>
+      `;
+    }
+
+    const q = (document.getElementById('erInstantSearch')?.value || searchVal || '').trim().toLowerCase();
+    const allEnriched = computeStudentAnalytics();
+
+    const filtered = allEnriched.filter(s => {
+      if (classFilter !== 'ALL' && s.class_name !== classFilter) return false;
+      if (!q) return true;
+      const hay = [
+        s.student_name || '',
+        s.student_uid || '',
+        s.class_name || '',
+        s.section || 'A',
+        `sec ${s.section || 'A'}`,
+        `section ${s.section || 'A'}`,
+        `${s.class_name || ''} ${s.section || 'A'}`
+      ].join(' ').toLowerCase();
+      return hay.includes(q);
+    });
+
+    const buckets = {
+      needs_support: filtered.filter(s => s.category === 'needs_support'),
+      not_started: filtered.filter(s => s.category === 'not_started'),
+      on_track: filtered.filter(s => s.category === 'on_track'),
+      star: filtered.filter(s => s.category === 'star')
+    };
+
+    const totalBadge = document.getElementById('erTotalMatchedBadge');
+    if (totalBadge) totalBadge.textContent = `${filtered.length} of ${allEnriched.length} Students`;
+
+    const pillsEl = document.getElementById('erSummaryPills');
+    if (pillsEl) {
+      pillsEl.innerHTML = `
+        <button type="button" class="er-pill all ${erCategoryFilter === 'ALL' ? 'active' : ''}" onclick="setEnhancedRadarFilter('ALL')">All (${filtered.length})</button>
+        <button type="button" class="er-pill red ${erCategoryFilter === 'needs_support' ? 'active' : ''}" onclick="setEnhancedRadarFilter('needs_support')">🔴 Needs Support &lt;50% (${buckets.needs_support.length})</button>
+        <button type="button" class="er-pill yellow ${erCategoryFilter === 'not_started' ? 'active' : ''}" onclick="setEnhancedRadarFilter('not_started')">🟡 Not Started (${buckets.not_started.length})</button>
+        <button type="button" class="er-pill blue ${erCategoryFilter === 'on_track' ? 'active' : ''}" onclick="setEnhancedRadarFilter('on_track')">🔵 On Track 50–79% (${buckets.on_track.length})</button>
+        <button type="button" class="er-pill green ${erCategoryFilter === 'star' ? 'active' : ''}" onclick="setEnhancedRadarFilter('star')">🟢 Star Performers 80%+ (${buckets.star.length})</button>
+      `;
+    }
+
+    const colDefs = [
+      { key: 'needs_support', color: 'red', title: '🔴 Needs Support (Below 50%)', empty: 'No students below 50%.' },
+      { key: 'not_started', color: 'yellow', title: '🟡 Not Started (0 Attempts)', empty: 'Every student has started practicing!' },
+      { key: 'on_track', color: 'blue', title: '🔵 On Track (50–79%)', empty: 'No students in the 50–79% range.' },
+      { key: 'star', color: 'green', title: '🟢 Star Performers (80%+)', empty: 'No students at 80%+ yet.' }
+    ].filter(c => erCategoryFilter === 'ALL' || erCategoryFilter === c.key);
+
+    const gridEl = document.getElementById('erCategoriesGrid');
+    if (!gridEl) return;
+
+    gridEl.innerHTML = colDefs.map(col => {
+      const list = buckets[col.key];
+      const cardsHtml = list.length
+        ? list.map(s => {
+            const scoreLabel = s.attemptsCount === 0 ? 'No Attempts' : `${s.avg}% (${s.attemptsCount})`;
+            const weakText = s.attemptsCount === 0
+              ? '📌 Invite to begin Lingo Path Unit 1 & School Drills'
+              : s.improvementAreas.length
+                ? `📌 Focus on: ${s.improvementAreas.map(a => `${a.label} (${a.avg}%)`).join(', ')}`
+                : `🌟 Consistent across all ${s.attemptsCount} activities (Best: ${s.best}%)`;
+
+            return `
+              <div class="er-student-card">
+                <div class="er-stu-top">
+                  <div>
+                    <div class="er-stu-name">${esc(s.student_name)}</div>
+                    <div class="er-stu-meta">${esc(s.class_name)} • Sec ${esc(s.section)} • <code>${esc(s.student_uid)}</code></div>
+                  </div>
+                  <span class="er-stu-score ${col.color}">${esc(scoreLabel)}</span>
+                </div>
+                <div class="er-weak-note hindi">${esc(weakText)}</div>
+                <div class="er-stu-actions">
+                  <button type="button" class="er-mini-btn wa-fb" data-uid="${esc(s.student_uid)}" onclick="openWaEditorModal(this.dataset.uid, 'feedback')">💬 Feedback</button>
+                  <button type="button" class="er-mini-btn wa-inv" data-uid="${esc(s.student_uid)}" onclick="openWaEditorModal(this.dataset.uid, 'invite')">🔗 Invite</button>
+                </div>
+              </div>
+            `;
+          }).join('')
+        : `<p style="font-size:0.82rem; color:#64748b; text-align:center; padding:18px 8px;">${col.empty}</p>`;
+
+      return `
+        <div class="er-col ${col.color}">
+          <div class="er-col-head">
+            <span class="er-col-title">${col.title}</span>
+            <span class="er-col-count">${list.length}</span>
+          </div>
+          <div class="er-scroll-list">${cardsHtml}</div>
+        </div>
+      `;
+    }).join('');
+  };
+
+  window.saveTeacherSiteUrl = function(val) {
+    try { localStorage.setItem(SITE_URL_STORAGE_KEY, (val || '').trim()); } catch (e) {}
+  };
+
+  function buildFeedbackMessage(s) {
+    const teacherName = currentUser?.teacher_name || 'Hindi Teacher';
+    const schoolName = s.school_name || currentUser?.school_name || '';
+    const siteUrl = document.getElementById('waSiteUrlInput')?.value.trim() || getSavedSiteUrl();
+
+    if (s.attemptsCount === 0) {
+      return `नमस्ते! / Hello Parent & ${s.student_name},
+
+This is a Hindi learning update from ${teacherName} (${schoolName}).
+
+👤 Student: ${s.student_name} (${s.class_name} - Section ${s.section})
+🆔 Login ID: ${s.student_uid}
+📊 Status: 🟡 Not Started (0 activities attempted so far)
+
+📌 Areas to Begin:
+• Start with Lingo Path – Unit 1 (Greetings & Basics)
+• Try 1 School Drill daily for 10 minutes
+
+🌐 Practice Link: ${siteUrl}
+
+Please encourage ${s.student_name} to log in and complete today's Hindi practice.
+– ${teacherName}`;
+    }
+
+    const catLabelMap = {
+      needs_support: '🔴 Needs Support (Below 50%)',
+      on_track: '🔵 On Track (50–79%)',
+      star: '🟢 Star Performer (80%+)'
+    };
+
+    const areasBlock = s.improvementAreas.length
+      ? s.improvementAreas.map(a => `• ${a.label}: ${a.avg}%`).join('\n')
+      : '• Doing well across attempted topics! Continue daily revision to stay sharp.';
+
+    const closingNote = s.category === 'star'
+      ? `🌟 शाबाश ${s.student_name}! Excellent Hindi performance. Keep up the great work!`
+      : s.category === 'on_track'
+        ? `👍 Good progress, ${s.student_name}! Practicing the focus areas above will help reach 80%+.`
+        : `💪 With 10–15 minutes of daily practice on the focus areas above, ${s.student_name} will improve quickly.`;
+
+    return `नमस्ते! / Hello Parent & ${s.student_name},
+
+📘 HINDI PERFORMANCE FEEDBACK
+School: ${schoolName}
+
+👤 Student: ${s.student_name} (${s.class_name} - Section ${s.section})
+🆔 Login ID: ${s.student_uid}
+🏷️ Category: ${catLabelMap[s.category] || 'Active'}
+📊 Average Marks: ${s.avg}% (Best: ${s.best}% | Activities Completed: ${s.attemptsCount})
+
+📌 Areas Requiring Improvement:
+${areasBlock}
+
+${closingNote}
+
+🌐 Continue practicing here: ${siteUrl}
+– ${teacherName}`;
+  }
+
+  function buildInviteMessage(s) {
+    const teacherName = currentUser?.teacher_name || 'Hindi Teacher';
+    const schoolName = s.school_name || currentUser?.school_name || '';
+    const siteUrl = document.getElementById('waSiteUrlInput')?.value.trim() || getSavedSiteUrl();
+
+    return `नमस्ते ${s.student_name}! 🇮🇳
+You are invited to practice Hindi on *Learn Hindi with Savyasachi*!
+
+🏫 School: ${schoolName}
+📚 Class & Section: ${s.class_name} - Section ${s.section}
+
+🌐 Website Link:
+${siteUrl}
+
+🔑 Your Student Login Details:
+• Role: 🎒 Student
+• Student Login ID (UID): ${s.student_uid}
+• Password: ${s.password || '(Ask teacher)'}
+
+✅ How to Start:
+1. Open the website link above.
+2. Select "Student" and enter your Login ID & Password.
+3. Complete your daily Lingo Path, School Drills, and Class Tests!
+
+– ${teacherName}`;
+  }
+
+  window.openWaEditorModal = function(uid, mode) {
+    const s = erEnrichedMap[uid];
+    if (!s) { showToast('Student details not found.'); return; }
+    waActiveUid = uid;
+    waActiveMode = mode || 'feedback';
+
+    const siteInp = document.getElementById('waSiteUrlInput');
+    if (siteInp) siteInp.value = document.getElementById('erQuickSiteUrl')?.value.trim() || getSavedSiteUrl();
+
+    const sumEl = document.getElementById('waStudentSummary');
+    if (sumEl) {
+      sumEl.innerHTML = `
+        <strong>${esc(s.student_name)}</strong> (${esc(s.class_name)} - Sec ${esc(s.section)}) •
+        UID: <code>${esc(s.student_uid)}</code> •
+        Avg: <strong>${s.attemptsCount === 0 ? 'Not Started' : s.avg + '% (' + s.attemptsCount + ' attempts)'}</strong>
+      `;
+    }
+
+    switchWaEditorMode(waActiveMode);
+    document.getElementById('waEditorModal').classList.remove('hidden');
+  };
+
+  window.switchWaEditorMode = function(mode) {
+    waActiveMode = mode;
+    const s = erEnrichedMap[waActiveUid];
+    if (!s) return;
+
+    const fbBtn = document.getElementById('waModeFeedbackBtn');
+    const invBtn = document.getElementById('waModeInviteBtn');
+    const heading = document.getElementById('waModalHeading');
+
+    if (fbBtn && invBtn) {
+      fbBtn.className = mode === 'feedback' ? 'btn btn-primary' : 'btn btn-outline';
+      invBtn.className = mode === 'invite' ? 'btn btn-secondary' : 'btn btn-outline';
+    }
+    if (heading) {
+      heading.textContent = mode === 'invite'
+        ? '🔗 Send Website Invitation & Login ID (Editable)'
+        : '💬 Send Individual WhatsApp Feedback (Editable)';
+    }
+
+    const textarea = document.getElementById('waMessageText');
+    if (textarea) {
+      textarea.value = mode === 'invite' ? buildInviteMessage(s) : buildFeedbackMessage(s);
+    }
+  };
+
+  window.refreshWaInviteIfActive = function() {
+    const urlVal = document.getElementById('waSiteUrlInput')?.value.trim() || '';
+    saveTeacherSiteUrl(urlVal);
+    const quickInp = document.getElementById('erQuickSiteUrl');
+    if (quickInp) quickInp.value = urlVal;
+    if (waActiveUid) switchWaEditorMode(waActiveMode);
+  };
+
+  window.closeWaEditorModal = function() {
+    document.getElementById('waEditorModal').classList.add('hidden');
+  };
+
+  window.copyWaEditorMessage = function() {
+    const txt = document.getElementById('waMessageText')?.value || '';
+    if (!txt.trim()) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => showToast('📋 Message copied to clipboard!'));
+    } else {
+      const ta = document.getElementById('waMessageText');
+      ta.select();
+      document.execCommand('copy');
+      showToast('📋 Message copied!');
+    }
+  };
+
+  window.sendEditedWaMessage = function() {
+    const msg = (document.getElementById('waMessageText')?.value || '').trim();
+    if (!msg) { showToast('Please enter a message before sending.'); return; }
+    let phone = (document.getElementById('waPhoneInput')?.value || '').replace(/\D/g, '');
+    if (phone.length === 10) phone = '91' + phone;
+    const base = phone ? `https://wa.me/${phone}?text=` : 'https://wa.me/?text=';
+    window.open(base + encodeURIComponent(msg), '_blank');
+  };
+
+  // Hook into existing renderTeacherReports so the radar stays synced with class filter & fresh data
+  const _prevRenderTeacherReports = window.renderTeacherReports;
+  window.renderTeacherReports = function() {
+    if (typeof _prevRenderTeacherReports === 'function') {
+      _prevRenderTeacherReports.apply(this, arguments);
+    }
+    renderEnhancedTeacherRadar();
+  };
+})();
+</script>
 </body>
 </html>
