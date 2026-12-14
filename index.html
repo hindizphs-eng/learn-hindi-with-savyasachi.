@@ -14046,6 +14046,19 @@ ${stu.attempts === 0 ? `🔑 Login UID: ${stu.student_uid} | Password: ${stu.pas
       document.getElementById('stuSubTabsBar').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }
+  // Show bottom bar ONLY when the Student dashboard is visible
+  function syncBottomNavVisibility() {
+    const nav = document.getElementById('studentBottomNav');
+    const stuTabs = document.getElementById('stuSubTabsBar');
+    if (!nav || !stuTabs) return;
+
+    const isStudentVisible = stuTabs.offsetParent !== null;
+    nav.style.display = isStudentVisible ? 'grid' : 'none';
+    document.body.style.paddingBottom = isStudentVisible ? '76px' : '0px';
+  }
+
+  syncBottomNavVisibility();
+  setInterval(syncBottomNavVisibility, 300);
 </script>
 </body>
 </html>
