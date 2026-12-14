@@ -11771,6 +11771,30 @@ ${siteUrl}
   font-size: 0.82rem;
   font-weight: 700;
 }
+/* Step 5: Clean Single-Row Scrollable Pills on Mobile */
+@media (max-width: 768px) {
+  #stuSubTabsBar {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    gap: 8px;
+    padding: 6px 2px 10px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #stuSubTabsBar::-webkit-scrollbar {
+    display: none;
+  }
+
+  #stuSubTabsBar .sub-tab {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    font-size: 0.78rem !important;
+    padding: 7px 12px !important;
+    border-radius: 999px !important;
+  }
+}
 </style>
 
 <!-- WhatsApp Desk Modal -->
@@ -14243,6 +14267,28 @@ ${stu.attempts === 0 ? `🔑 Login UID: ${stu.student_uid} | Password: ${stu.pas
   }
 
   renderDailyMission();
+  // Keep the bottom bar highlight synced when any sub-tab pill is tapped
+  document.querySelectorAll('#stuSubTabsBar .sub-tab').forEach(pill => {
+    pill.addEventListener('click', () => {
+      const tabId = pill.getAttribute('data-tab');
+      const reverseMap = {
+        'stu-duolingo': 'learn',
+        'stu-pschool': 'learn',
+        'stu-lessons': 'learn',
+        'stu-quizzes': 'learn',
+        'stu-arcade': 'games',
+        'stu-lightning': 'fun',
+        'stu-progress': 'progress'
+      };
+      const navCategory = reverseMap[tabId] || 'learn';
+      const navOrder = ['learn', 'games', 'fun', 'progress'];
+      const idx = navOrder.indexOf(navCategory);
+
+      document.querySelectorAll('.mobile-nav-btn').forEach((b, i) => {
+        b.classList.toggle('active', i === idx);
+      });
+    });
+  });
 </script>
 </body>
 </html>
