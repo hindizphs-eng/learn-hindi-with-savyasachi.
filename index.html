@@ -14023,5 +14023,29 @@ ${stu.attempts === 0 ? `🔑 Login UID: ${stu.student_uid} | Password: ${stu.pas
     <span>Progress</span>
   </button>
 </nav>
+<script>
+  function selectBottomTab(btn, category) {
+    // 1. Highlight the tapped bottom button
+    document.querySelectorAll('.mobile-nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+
+    // 2. Map each bottom button to your existing student tabs
+    const tabMap = {
+      learn: 'stu-duolingo',     // 🦉 Lingo Path
+      games: 'stu-arcade',       // 🎮 12 Hindi Games
+      fun: 'stu-lightning',      // ⚡ Lightning Challenge (you can change to 'stu-lessons' if you prefer)
+      progress: 'stu-progress'   // 📊 My Performance
+    };
+
+    const targetTabId = tabMap[category];
+    const matchingSubTab = document.querySelector(`#stuSubTabsBar .sub-tab[data-tab="${targetTabId}"]`);
+
+    // 3. Switch the tab using your existing function and scroll to it
+    if (matchingSubTab && typeof switchStuTab === 'function') {
+      switchStuTab(targetTabId, matchingSubTab);
+      document.getElementById('stuSubTabsBar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+</script>
 </body>
 </html>
