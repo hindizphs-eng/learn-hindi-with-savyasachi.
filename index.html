@@ -2644,672 +2644,6 @@ body {
       'Other interactive activity': () => {
         document.getElementById('lTitle').value = 'कस्टम संवादात्मक गतिविधि';
         document.getElementById('lHtml').value = '<!DOCTYPE html><html lang="hi"><meta charset="utf-8"><body style="font-family:sans-serif;padding:20px;text-align:center;"><h2>नमस्ते!</h2><p>यह एक कस्टम संवादात्मक गतिविधि है।</p>
-<!-- ==================== 8-STEP GUIDED HINDI LEARNING STUDIO ==================== -->
-<style>
-  .step8-stepper {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
-    gap: 8px;
-    margin-bottom: 16px;
-  }
-  .step8-pill {
-    border: 2px solid #cbd5e1;
-    background: #fff;
-    border-radius: 12px;
-    padding: 9px 8px;
-    text-align: center;
-    cursor: pointer;
-    font-size: 0.8rem;
-    font-weight: 700;
-    color: #334155;
-    transition: all 0.15s ease;
-  }
-  .step8-pill:hover { border-color: #4f46e5; background: #eef2ff; }
-  .step8-pill.active {
-    background: linear-gradient(135deg, #4f46e5, #059669);
-    color: #fff;
-    border-color: transparent;
-    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
-  }
-  .step8-pill.done { border-color: #10b981; background: #ecfdf5; color: #065f46; }
-  .step8-pill.active.done { color: #fff; }
-  .dev-key {
-    padding: 8px 11px;
-    margin: 3px;
-    border: 1px solid #cbd5e1;
-    border-radius: 8px;
-    background: #fff;
-    font-size: 1.1rem;
-    font-weight: 700;
-    cursor: pointer;
-    font-family: 'Noto Sans Devanagari', sans-serif;
-  }
-  .dev-key:hover { background: #ecfdf5; border-color: #059669; }
-</style>
-
-<script>
-(function initEightStepGuidedStudio() {
-  const GUIDED_CONCEPTS = [
-    {
-      id: 'c_matra_i',
-      titleHi: 'इ (ि) और ई (ी) की मात्रा',
-      titleEn: 'Short "i" (ि) & Long "ee" (ी) Matras',
-      learn: {
-        en: 'In Hindi, "ि" (Chhoti i) attaches to the LEFT of a consonant with a quick sound (कि = ki). "ी" (Badi ee) attaches to the RIGHT with a longer sound (की = kee).',
-        te: 'హిందీలో "ि" (గుడి) హల్లుకు ఎడమవైపు చేరి తక్కువ సమయంలో పలకబడుతుంది (कि = కి). "ी" (గుడి దీర్ఘం) కుడివైపు చేరి దీర్ఘంగా పలకబడుతుంది (की = కీ).',
-        formula: 'क + ि = कि (किताब)  |  क + ी = की (कील)'
-      },
-      listenItems: [
-        { hi: 'किताब', tr: 'Kitaab (Book / పుస్తకం)' },
-        { hi: 'चिड़िया', tr: 'Chidiya (Bird / పక్షి)' },
-        { hi: 'मछली', tr: 'Machhli (Fish / చేప)' },
-        { hi: 'हाथी', tr: 'Haathi (Elephant / ఏనుగు)' }
-      ],
-      understand: [
-        { pic: '📖', hi: 'किताब', en: 'Book', te: 'పుస్తకం', sentence: 'यह मेरी हिंदी की किताब है।', sentMeaning: 'This is my Hindi book. / ఇది నా హిందీ పుస్తకం.' },
-        { pic: '🐦', hi: 'चिड़िया', en: 'Bird', te: 'పక్షి', sentence: 'पेड़ पर एक छोटी चिड़िया बैठी है।', sentMeaning: 'A small bird is sitting on the tree. / చెట్టుపై ఒక చిన్న పక్షి కూర్చుంది.' },
-        { pic: '🐟', hi: 'मछली', en: 'Fish', te: 'చేప', sentence: 'मछली जल में तैरती है।', sentMeaning: 'Fish swims in water. / చేప నీటిలో ఈదుతుంది.' },
-        { pic: '🐘', hi: 'हाथी', en: 'Elephant', te: 'ఏనుగు', sentence: 'हाथी एक बड़ा जानवर है।', sentMeaning: 'Elephant is a big animal. / ఏనుగు ఒక పెద్ద జంతువు.' }
-      ],
-      practise: {
-        mcq: { q: 'किस शब्द में छोटी "ि" की मात्रा लगी है?', opts: ['किताब', 'हाथी', 'मछली', 'नदी'], ans: 'किताब' },
-        match: [
-          { left: 'किताब', right: 'పుస్తకం (Book)' },
-          { left: 'मछली', right: 'చేప (Fish)' },
-          { left: 'चिड़िया', right: 'పక్షి (Bird)' }
-        ],
-        missingMatra: { stem: 'क _ ताब (Book)', choices: ['ि', 'ी', 'ु', 'े'], ans: 'ि', full: 'किताब' },
-        wordBuild: { hint: 'Build "Fish" (मछली):', tiles: ['ली', 'म', 'छ'], ans: 'मछली' },
-        sentenceForm: { hint: 'Form: "मछली जल में तैरती है।"', tiles: ['में', 'मछली', 'है।', 'जल', 'तैरती'], ans: 'मछली जल में तैरती है।' }
-      },
-      speakSentences: [
-        { hi: 'यह मेरी किताब है।', te: 'ఇది నా పుస్తకం.' },
-        { hi: 'मछली जल में तैरती है।', te: 'చేప నీటిలో ఈదుతుంది.' }
-      ],
-      write: {
-        typeTarget: 'किताब',
-        typeHint: 'Type the Hindi word for "Book" (పుస్తకం):',
-        completePrompt: 'पेड़ पर एक छोटी ___ बैठी है। (Bird)',
-        completeAns: 'चिड़िया',
-        dictationWord: 'मछली'
-      },
-      test: [
-        { q: 'क + ि जोड़ने पर कौन-सा अक्षर बनता है?', opts: ['कि', 'की', 'कु', 'के'], ans: 'कि' },
-        { q: '"मछली" का सही अर्थ क्या है?', opts: ['Fish (చేప)', 'Bird (పక్షి)', 'Book (పుస్తకం)', 'Elephant (ఏనుగు)'], ans: 'Fish (చేప)' },
-        { q: 'सही वर्तनी (Correct spelling) चुनें:', opts: ['चिड़िया', 'चीड़िया', 'चिड़ीया', 'चड़िया'], ans: 'चिड़िया' },
-        { q: '"हाथी" शब्द में कौन-सी मात्रा है?', opts: ['ी (बड़ी ई)', 'ि (छोटी इ)', 'ु (छोटा उ)', 'ो (ओ)'], ans: 'ी (बड़ी ई)' },
-        { q: 'वाक्य पूरा करें: मछली ___ में तैरती है।', opts: ['जल', 'आकाश', 'पेड़', 'किताब'], ans: 'जल' }
-      ]
-    },
-    {
-      id: 'c_ling_vachan',
-      titleHi: 'लिंग और वचन (Gender & Number)',
-      titleEn: 'Masculine/Feminine & Singular/Plural',
-      learn: {
-        en: 'Hindi nouns change ending by Gender (लिंग: लड़का → लड़की) and Number (वचन: लड़का → लड़के, पुस्तक → पुस्तकें).',
-        te: 'హిందీలో నామవాచకాలు లింగం (పుంలింగం → స్త్రీలింగం: लड़का → लड़की) మరియు వచనం (ఏకవచనం → బహువచనం: पुस्तक → पुस्तकें) ఆధారంగా మారుతాయి.',
-        formula: 'लड़का (Boy) → लड़की (Girl)  |  पुस्तक (Book) → पुस्तकें (Books)'
-      },
-      listenItems: [
-        { hi: 'लड़का पढ़ता है।', tr: 'Ladka padhta hai (The boy reads)' },
-        { hi: 'लड़की पढ़ती है।', tr: 'Ladki padhti hai (The girl reads)' },
-        { hi: 'मेज़ पर पुस्तकें हैं।', tr: 'Mez par pustakein hain (Books are on the table)' }
-      ],
-      understand: [
-        { pic: '👦', hi: 'लड़का', en: 'Boy (Masculine)', te: 'బాలుడు (పుంలింగం)', sentence: 'लड़का स्कूल जाता है।', sentMeaning: 'The boy goes to school.' },
-        { pic: '👧', hi: 'लड़की', en: 'Girl (Feminine)', te: 'బాలిక (స్త్రీలింగం)', sentence: 'लड़की स्कूल जाती है।', sentMeaning: 'The girl goes to school.' },
-        { pic: '📚', hi: 'पुस्तकें', en: 'Books (Plural)', te: 'పుస్తకాలు (బహువచనం)', sentence: 'बच्चे पुस्तकें पढ़ते हैं।', sentMeaning: 'Children read books.' }
-      ],
-      practise: {
-        mcq: { q: '"अध्यापक" का स्त्रीलिंग रूप क्या है?', opts: ['अध्यापिका', 'अध्यापकी', 'अध्यापकें', 'अध्यापिकाएँ'], ans: 'अध्यापिका' },
-        match: [
-          { left: 'लड़का', right: 'लड़की (स्त्रीलिंग)' },
-          { left: 'पुस्तक', right: 'पुस्तकें (बहुवचन)' },
-          { left: 'नदी', right: 'नदियाँ (बहुवचन)' }
-        ],
-        missingMatra: { stem: 'लड़क _ (Girl)', choices: ['ी', 'ि', 'ा', 'े'], ans: 'ी', full: 'लड़की' },
-        wordBuild: { hint: 'Build plural "Books" (पुस्तकें):', tiles: ['कें', 'पु', 'स्त'], ans: 'पुस्तकें' },
-        sentenceForm: { hint: 'Form: "लड़की स्कूल जाती है।"', tiles: ['जाती', 'लड़की', 'है।', 'स्कूल'], ans: 'लड़की स्कूल जाती है।' }
-      },
-      speakSentences: [
-        { hi: 'लड़का स्कूल जाता है।', te: 'బాలుడు పాఠశాలకు వెళ్తాడు.' },
-        { hi: 'लड़की स्कूल जाती है।', te: 'బాలిక పాఠశాలకు వెళ్తుంది.' }
-      ],
-      write: {
-        typeTarget: 'लड़की',
-        typeHint: 'Type the feminine form of लड़का:',
-        completePrompt: 'मेज़ पर तीन ___ रखी हैं। (Books)',
-        completeAns: 'पुस्तकें',
-        dictationWord: 'अध्यापिका'
-      },
-      test: [
-        { q: '"कवि" का सही स्त्रीलिंग रूप चुनें:', opts: ['कवयित्री', 'कवियत्री', 'कविता', 'कवियों'], ans: 'कवयित्री' },
-        { q: '"नदी" का बहुवचन रूप क्या है?', opts: ['नदियाँ', 'नदीयाँ', 'नदिएँ', 'नदियों'], ans: 'नदियाँ' },
-        { q: 'सही क्रिया चुनें: लड़की पत्र ___ है।', opts: ['लिखती', 'लिखता', 'लिखते', 'लिखना'], ans: 'लिखती' },
-        { q: '"पुस्तक" का बहुवचन है:', opts: ['पुस्तकें', 'पुस्तकियाँ', 'पुस्तकों', 'पुस्तका'], ans: 'पुस्तकें' },
-        { q: '"अध्यापक" का स्त्रीलिंग रूप क्या है?', opts: ['अध्यापिका', 'अध्यापकी', 'अध्यापिकाएँ', 'अध्यापकों'], ans: 'अध्यापिका' }
-      ]
-    },
-    {
-      id: 'c_kaal',
-      titleHi: 'काल (Tense — भूत, वर्तमान, भविष्यत)',
-      titleEn: 'Past, Present & Future Tense in Hindi',
-      learn: {
-        en: 'Hindi verbs show time through endings: Past (भूतकाल: था/थी/थे), Present (वर्तमान काल: है/हैं), and Future (भविष्यत काल: गा/गी/गे).',
-        te: 'హిందీలో క్రియ చివర వచ్చే పదాల ద్వారా కాలం తెలుస్తుంది: భూతకాలం (था/थी/थे), వర్తమాన కాలం (है/हैं), భవిష్యత్ కాలం (गा/गी/गे).',
-        formula: 'पढ़ता था (Past)  |  पढ़ता है (Present)  |  पढ़ेगा (Future)'
-      },
-      listenItems: [
-        { hi: 'रमेश ने कल पत्र लिखा था।', tr: 'Ramesh wrote a letter yesterday (भूतकाल)' },
-        { hi: 'बच्चे मैदान में खेल रहे हैं।', tr: 'Children are playing in the ground (वर्तमान काल)' },
-        { hi: 'हम कल हैदराबाद जाएंगे।', tr: 'We will go to Hyderabad tomorrow (भविष्यत काल)' }
-      ],
-      understand: [
-        { pic: '⏪', hi: 'भूतकाल (Past)', en: 'Completed Action', te: 'జరిగిపోయిన కాలం', sentence: 'कल बहुत तेज़ बारिश हुई थी।', sentMeaning: 'It rained heavily yesterday.' },
-        { pic: '▶️', hi: 'वर्तमान काल (Present)', en: 'Happening Now', te: 'ప్రస్తుత కాలం', sentence: 'सूरज पूरब से निकलता है।', sentMeaning: 'The sun rises in the east.' },
-        { pic: '⏩', hi: 'भविष्यत काल (Future)', en: 'Will Happen', te: 'భవిష్యత్ కాలం', sentence: 'मैं कल नया पाठ सीखूँगा।', sentMeaning: 'I will learn a new lesson tomorrow.' }
-      ],
-      practise: {
-        mcq: { q: '"वह कल गाँव जाएगा।" — यह वाक्य किस काल में है?', opts: ['भविष्यत काल', 'भूतकाल', 'वर्तमान काल', 'अज्ञात काल'], ans: 'भविष्यत काल' },
-        match: [
-          { left: 'पढ़ता है', right: 'वर्तमान काल (Present)' },
-          { left: 'पढ़ा था', right: 'भूतकाल (Past)' },
-          { left: 'पढ़ेगा', right: 'भविष्यत काल (Future)' }
-        ],
-        missingMatra: { stem: 'जाएग _ (Future - masc.)', choices: ['ा', 'ी', 'े', 'ो'], ans: 'ा', full: 'जाएगा' },
-        wordBuild: { hint: 'Build "Future" (भविष्य):', tiles: ['ष्य', 'भ', 'वि'], ans: 'भविष्य' },
-        sentenceForm: { hint: 'Form: "हम कल हैदराबाद जाएंगे।"', tiles: ['हैदराबाद', 'हम', 'जाएंगे।', 'कल'], ans: 'हम कल हैदराबाद जाएंगे।' }
-      },
-      speakSentences: [
-        { hi: 'बच्चे मैदान में खेल रहे हैं।', te: 'పిల్లలు మైదానంలో ఆడుకుంటున్నారు.' },
-        { hi: 'हम कल हैदराबाद जाएंगे।', te: 'మేము రేపు హైదరాబాద్ వెళ్తాము.' }
-      ],
-      write: {
-        typeTarget: 'वर्तमान',
-        typeHint: 'Type the Hindi word for "Present" (वर्तमान):',
-        completePrompt: 'वह कल गाँव ___। (will go)',
-        completeAns: 'जाएगा',
-        dictationWord: 'भविष्य'
-      },
-      test: [
-        { q: '"रमेश ने पत्र लिखा।" किस काल का वाक्य है?', opts: ['भूतकाल', 'वर्तमान काल', 'भविष्यत काल', 'कोई नहीं'], ans: 'भूतकाल' },
-        { q: 'वर्तमान काल की पहचान किस शब्द से होती है?', opts: ['है / हैं', 'था / थी', 'गा / गी', 'कल'], ans: 'है / हैं' },
-        { q: 'भविष्यत काल का वाक्य चुनें:', opts: ['सीता कल गीत गाएगी।', 'सीता गीत गाती है।', 'सीता ने गीत गाया।', 'सीता गीत गा रही थी।'], ans: 'सीता कल गीत गाएगी।' },
-        { q: '"सूरज पूरब से निकलता है।" — काल बताएं:', opts: ['वर्तमान काल', 'भूतकाल', 'भविष्यत काल', 'संदिग्ध काल'], ans: 'वर्तमान काल' },
-        { q: 'वाक्य पूरा करें: कल हम स्कूल ___ थे।', opts: ['गए', 'जाएंगे', 'जाते', 'जाता'], ans: 'गए' }
-      ]
-    }
-  ];
-
-  const STEPS_META = [
-    { num: 1, hi: 'सीखें', en: 'Learn' },
-    { num: 2, hi: 'सुनें', en: 'Listen' },
-    { num: 3, hi: 'समझें', en: 'Understand' },
-    { num: 4, hi: 'अभ्यास करें', en: 'Practise' },
-    { num: 5, hi: 'बोलें', en: 'Speak' },
-    { num: 6, hi: 'लिखें', en: 'Write' },
-    { num: 7, hi: 'जाँचें', en: 'Test' },
-    { num: 8, hi: 'दोहराएँ', en: 'Revise' }
-  ];
-
-  let s8State = {
-    conceptIdx: 0,
-    step: 1,
-    completedSteps: {},
-    matchLeft: null,
-    matchedPairs: {},
-    wbTiles: [],
-    sfTiles: [],
-    activeWriteInputId: 's8TypeInp',
-    testAns: {},
-    testSubmitted: false,
-    reviseIdx: 0,
-    reviseFlipped: false
-  };
-
-  function mountEightStepContainer() {
-    const stuView = document.getElementById('studentView');
-    const progDiv = document.getElementById('stu-progress');
-    if (!stuView || !progDiv || document.getElementById('stu-8step')) return;
-
-    const panel = document.createElement('div');
-    panel.id = 'stu-8step';
-    panel.className = 'hidden';
-    panel.innerHTML = `<div class="card" id="stu8StepRoot"></div>`;
-    stuView.insertBefore(panel, progDiv);
-
-    const origSwitch = window.switchStuTab;
-    window.switchStuTab = function(tabId, btn) {
-      const el8 = document.getElementById('stu-8step');
-      if (el8) el8.classList.add('hidden');
-      if (typeof origSwitch === 'function') origSwitch(tabId, btn);
-      if (tabId === 'stu-8step') {
-        if (el8) el8.classList.remove('hidden');
-        renderEightStepStudio();
-      }
-    };
-  }
-
-  function markStepDone(stepNum) {
-    const c = GUIDED_CONCEPTS[s8State.conceptIdx];
-    s8State.completedSteps[`${c.id}_${stepNum}`] = true;
-  }
-
-  window.s8SelectConcept = function(idx) {
-    s8State.conceptIdx = Number(idx);
-    s8State.step = 1;
-    s8State.matchLeft = null;
-    s8State.matchedPairs = {};
-    s8State.wbTiles = [];
-    s8State.sfTiles = [];
-    s8State.testAns = {};
-    s8State.testSubmitted = false;
-    renderEightStepStudio();
-  };
-
-  window.s8GoStep = function(stepNum) {
-    s8State.step = stepNum;
-    renderEightStepStudio();
-  };
-
-  window.s8NextStep = function() {
-    markStepDone(s8State.step);
-    if (typeof loadStuProgressState === 'function' && typeof saveStuProgressState === 'function') {
-      const st = loadStuProgressState();
-      st.xp = (st.xp || 0) + 10;
-      saveStuProgressState(st);
-    }
-    if (typeof showXpFloat === 'function') showXpFloat('+10 XP ✨');
-    if (s8State.step < 8) {
-      s8State.step++;
-      renderEightStepStudio();
-    } else {
-      if (typeof triggerCelebrationConfetti === 'function') triggerCelebrationConfetti();
-      if (typeof showToast === 'function') showToast('🎉 All 8 Steps Completed! +10 XP');
-    }
-  };
-
-  function renderDevanagariPad(targetInputId) {
-    const keys = ['अ','आ','इ','ई','उ','ऊ','ए','ऐ','ओ','औ','क','ख','ग','च','ज','ट','ड','ण','त','द','न','प','ब','भ','म','य','र','ल','व','श','स','ह','ा','ि','ी','ु','ू','े','ै','ो','ौ','ं','्','।'];
-    return `
-      <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:8px; margin:8px 0;">
-        <div style="font-size:0.75rem; color:#475569; margin-bottom:4px; font-weight:600;">⌨️ Hindi Keypad (Tap letters/matras to type):</div>
-        <div>
-          ${keys.map(k => `<button type="button" class="dev-key" onclick="s8InsertKey('${targetInputId}', '${k}')">${k}</button>`).join('')}
-          <button type="button" class="dev-key" style="background:#fee2e2;" onclick="s8Backspace('${targetInputId}')">⌫</button>
-        </div>
-      </div>
-    `;
-  }
-
-  window.s8InsertKey = function(inpId, ch) {
-    const el = document.getElementById(inpId);
-    if (!el) return;
-    el.value += ch;
-    el.focus();
-  };
-  window.s8Backspace = function(inpId) {
-    const el = document.getElementById(inpId);
-    if (!el) return;
-    el.value = Array.from(el.value).slice(0, -1).join('');
-    el.focus();
-  };
-
-  window.renderEightStepStudio = function() {
-    const root = document.getElementById('stu8StepRoot');
-    if (!root) return;
-    const c = GUIDED_CONCEPTS[s8State.conceptIdx];
-    const step = s8State.step;
-
-    const headerHtml = `
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
-        <div>
-          <span class="badge badge-blue">🧭 8-Step Guided Mastery Loop</span>
-          <h3 class="hindi" style="margin-top:4px;">${esc(c.titleHi)} <span style="font-size:0.88rem; color:var(--muted); font-weight:500;">(${esc(c.titleEn)})</span></h3>
-        </div>
-        <select onchange="s8SelectConcept(this.value)" style="margin:0; width:auto; font-weight:600;">
-          ${GUIDED_CONCEPTS.map((item, i) => `<option value="${i}" ${i === s8State.conceptIdx ? 'selected' : ''}>Concept ${i + 1}: ${esc(item.titleHi)}</option>`).join('')}
-        </select>
-      </div>
-      <div class="step8-stepper">
-        ${STEPS_META.map(sm => {
-          const isDone = s8State.completedSteps[`${c.id}_${sm.num}`];
-          return `<div class="step8-pill ${sm.num === step ? 'active' : ''} ${isDone ? 'done' : ''}" onclick="s8GoStep(${sm.num})">
-            <div>${sm.num}. <span class="hindi">${sm.hi}</span></div>
-            <div style="font-size:0.72rem; opacity:0.88;">${sm.en} ${isDone ? '✓' : ''}</div>
-          </div>`;
-        }).join('')}
-      </div>
-    `;
-
-    let bodyHtml = '';
-
-    // 1. LEARN – सीखें
-    if (step === 1) {
-      bodyHtml = `
-        <div style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:14px; padding:16px;">
-          <h4 style="color:#065f46; margin-bottom:8px;">1. Learn – <span class="hindi">सीखें</span> (Concept Introduction)</h4>
-          <p style="margin-bottom:8px;"><strong>🇬🇧 English:</strong> ${esc(c.learn.en)}</p>
-          <p style="margin-bottom:10px;"><strong>🇮🇳 తెలుగు:</strong> ${esc(c.learn.te)}</p>
-          <div class="hindi" style="background:#fff; border:1px dashed #059669; border-radius:10px; padding:10px 14px; font-size:1.15rem; font-weight:700; color:#065f46;">
-            ✨ ${esc(c.learn.formula)}
-          </div>
-        </div>
-        <div style="margin-top:14px; text-align:right;">
-          <button type="button" class="btn btn-primary" onclick="s8NextStep()">Next: 2. Listen – सुनें ▶</button>
-        </div>
-      `;
-    }
-
-    // 2. LISTEN – सुनें
-    if (step === 2) {
-      bodyHtml = `
-        <h4 style="margin-bottom:8px;">2. Listen – <span class="hindi">सुनें</span> (Normal & Slow Pronunciation)</h4>
-        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">Tap 🔊 Normal or 🐢 Slow to hear clear Hindi pronunciation.</p>
-        <div class="grid-2">
-          ${c.listenItems.map(it => `
-            <div style="border:1.5px solid #cbd5e1; border-radius:12px; padding:12px; background:#f8fafc;">
-              <div class="hindi" style="font-size:1.35rem; font-weight:800; color:#0f172a;">${esc(it.hi)}</div>
-              <div style="font-size:0.82rem; color:#475569; margin-bottom:8px;">${esc(it.tr)}</div>
-              <button type="button" class="btn btn-primary" style="padding:6px 12px;" data-t="${esc(it.hi)}" onclick="speakHindi(this.dataset.t, 0.92)">🔊 Normal</button>
-              <button type="button" class="btn btn-outline" style="padding:6px 12px;" data-t="${esc(it.hi)}" onclick="speakHindi(this.dataset.t, 0.62)">🐢 Slow</button>
-            </div>
-          `).join('')}
-        </div>
-        <div style="margin-top:14px; text-align:right;">
-          <button type="button" class="btn btn-primary" onclick="s8NextStep()">Next: 3. Understand – समझें ▶</button>
-        </div>
-      `;
-    }
-
-    // 3. UNDERSTAND – समझें
-    if (step === 3) {
-      bodyHtml = `
-        <h4 style="margin-bottom:8px;">3. Understand – <span class="hindi">समझें</span> (Pictures, Meanings & Sentence Usage)</h4>
-        <div class="grid-2">
-          ${c.understand.map(u => `
-            <div style="border:1.5px solid #fde68a; background:#fffbeb; border-radius:14px; padding:14px;">
-              <div style="display:flex; align-items:center; gap:12px; margin-bottom:8px;">
-                <span style="font-size:2.6rem;">${u.pic}</span>
-                <div>
-                  <div class="hindi" style="font-size:1.3rem; font-weight:800; color:#92400e;">${esc(u.hi)}</div>
-                  <div style="font-size:0.82rem; font-weight:600; color:#78350f;">${esc(u.en)} • ${esc(u.te)}</div>
-                </div>
-              </div>
-              <div style="background:#fff; border-radius:10px; padding:9px 11px; border:1px solid #fcd34d;">
-                <div class="hindi" style="font-weight:700; color:#0f172a;">"${esc(u.sentence)}"</div>
-                <div style="font-size:0.8rem; color:#475569; margin:3px 0 6px;">${esc(u.sentMeaning)}</div>
-                <button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:0.78rem;" data-t="${esc(u.sentence)}" onclick="speakHindi(this.dataset.t, 0.88)">🔊 Hear Sentence</button>
-              </div>
-            </div>
-          `).join('')}
-        </div>
-        <div style="margin-top:14px; text-align:right;">
-          <button type="button" class="btn btn-primary" onclick="s8NextStep()">Next: 4. Practise – अभ्यास करें ▶</button>
-        </div>
-      `;
-    }
-
-    // 4. PRACTISE – अभ्यास करें (MCQs, Matching, Missing Matras, Word Building, Sentence Formation)
-    if (step === 4) {
-      const pr = c.practise;
-      const wbTray = s8State.wbTiles.length ? s8State.wbTiles.join('') : 'Tap syllables below...';
-      const sfTray = s8State.sfTiles.length ? s8State.sfTiles.join(' ') : 'Tap words below in order...';
-      bodyHtml = `
-        <h4 style="margin-bottom:10px;">4. Practise – <span class="hindi">अभ्यास करें</span> (5 Interactive Skill Drills)</h4>
-
-        <div class="review-q-card">
-          <strong>A. MCQ:</strong> <span class="hindi">${esc(pr.mcq.q)}</span>
-          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
-            ${pr.mcq.opts.map(o => `<button type="button" class="btn btn-outline hindi" onclick="s8CheckMcq(this, '${esc(o)}', '${esc(pr.mcq.ans)}')">${esc(o)}</button>`).join('')}
-          </div>
-          <div id="s8McqFb" style="margin-top:6px; font-weight:700; font-size:0.86rem;"></div>
-        </div>
-
-        <div class="review-q-card">
-          <strong>B. Matching (जोड़ी मिलाएं):</strong>
-          <div class="grid-2" style="margin-top:8px;">
-            <div>
-              ${pr.match.map((m, i) => `<button type="button" class="quiz-option hindi" style="padding:8px 12px; ${s8State.matchedPairs[i] ? 'background:#dcfce7;border-color:#16a34a;' : s8State.matchLeft === i ? 'border-color:#4f46e5;background:#eef2ff;' : ''}" onclick="s8PickMatchLeft(${i})">${esc(m.left)} ${s8State.matchedPairs[i] ? '✅' : ''}</button>`).join('')}
-            </div>
-            <div>
-              ${pr.match.map((m, i) => `<button type="button" class="quiz-option hindi" style="padding:8px 12px; ${s8State.matchedPairs[i] ? 'background:#dcfce7;border-color:#16a34a;' : ''}" onclick="s8PickMatchRight(${i})">${esc(m.right)}</button>`).join('')}
-            </div>
-          </div>
-        </div>
-
-        <div class="review-q-card">
-          <strong>C. Missing Matra (सही मात्रा चुनें):</strong> <span class="hindi" style="font-size:1.15rem; font-weight:700;">${esc(pr.missingMatra.stem)}</span>
-          <div style="margin-top:8px;">
-            ${pr.missingMatra.choices.map(ch => `<button type="button" class="dev-key" onclick="s8CheckMatra('${esc(ch)}', '${esc(pr.missingMatra.ans)}', '${esc(pr.missingMatra.full)}')">${esc(ch)}</button>`).join('')}
-          </div>
-          <div id="s8MatraFb" style="margin-top:6px; font-weight:700; font-size:0.86rem;"></div>
-        </div>
-
-        <div class="review-q-card">
-          <strong>D. Word Building (अक्षर जोड़कर शब्द बनाएं):</strong> ${esc(pr.wordBuild.hint)}
-          <div class="tile-tray hindi" style="margin-top:8px; font-size:1.2rem; font-weight:700;">${esc(wbTray)}</div>
-          <div>
-            ${pr.wordBuild.tiles.map(t => `<button type="button" class="tile-chip hindi" onclick="s8State.wbTiles.push('${esc(t)}'); renderEightStepStudio();">${esc(t)}</button>`).join('')}
-            <button type="button" class="btn btn-outline" onclick="s8State.wbTiles=[]; renderEightStepStudio();">Reset</button>
-            <button type="button" class="btn btn-primary" onclick="s8CheckTiles('${esc(pr.wordBuild.ans)}', true)">Check Word</button>
-          </div>
-        </div>
-
-        <div class="review-q-card">
-          <strong>E. Sentence Formation (वाक्य निर्माण):</strong> <span class="hindi">${esc(pr.sentenceForm.hint)}</span>
-          <div class="tile-tray hindi" style="margin-top:8px; font-size:1.1rem; font-weight:700;">${esc(sfTray)}</div>
-          <div>
-            ${pr.sentenceForm.tiles.map(t => `<button type="button" class="tile-chip hindi" onclick="s8State.sfTiles.push('${esc(t)}'); renderEightStepStudio();">${esc(t)}</button>`).join('')}
-            <button type="button" class="btn btn-outline" onclick="s8State.sfTiles=[]; renderEightStepStudio();">Reset</button>
-            <button type="button" class="btn btn-primary" onclick="s8CheckTiles('${esc(pr.sentenceForm.ans)}', false)">Check Sentence</button>
-          </div>
-        </div>
-
-        <div style="margin-top:14px; text-align:right;">
-          <button type="button" class="btn btn-primary" onclick="s8NextStep()">Next: 5. Speak – बोलें ▶</button>
-        </div>
-      `;
-    }
-
-    // 5. SPEAK – बोलें
-    if (step === 5) {
-      bodyHtml = `
-        <h4 style="margin-bottom:8px;">5. Speak – <span class="hindi">बोलें</span> (Read Aloud & Pronunciation Check)</h4>
-        ${c.speakSentences.map((s, idx) => `
-          <div class="review-q-card">
-            <div class="hindi" style="font-size:1.25rem; font-weight:700;">${esc(s.hi)}</div>
-            <div style="font-size:0.84rem; color:#475569; margin-bottom:8px;">${esc(s.te)}</div>
-            <button type="button" class="btn btn-primary" data-t="${esc(s.hi)}" onclick="speakHindi(this.dataset.t, 0.88)">🔊 Listen First</button>
-            <button type="button" class="btn btn-secondary" data-t="${esc(s.hi)}" onclick="checkPronunciationWithMic(this.dataset.t, 's8Pron_${idx}', this, '8-Step Speak')">🎙️ Read Aloud & Check</button>
-            <div id="s8Pron_${idx}" class="pronounce-box hidden"></div>
-          </div>
-        `).join('')}
-        <div style="margin-top:14px; text-align:right;">
-          <button type="button" class="btn btn-primary" onclick="s8NextStep()">Next: 6. Write – लिखें ▶</button>
-        </div>
-      `;
-    }
-
-    // 6. WRITE – लिखें
-    if (step === 6) {
-      const w = c.write;
-      bodyHtml = `
-        <h4 style="margin-bottom:10px;">6. Write – <span class="hindi">लिखें</span> (Type Words, Complete Sentences & Dictation)</h4>
-        ${renderDevanagariPad(s8State.activeWriteInputId)}
-
-        <div class="review-q-card">
-          <label>A. Type Hindi Word — ${esc(w.typeHint)}</label>
-          <div style="display:flex; gap:8px;">
-            <input id="s8TypeInp" class="hindi" onfocus="s8State.activeWriteInputId='s8TypeInp';" placeholder="Type in Hindi..." style="margin:0;" />
-            <button type="button" class="btn btn-primary" onclick="s8CheckWrite('s8TypeInp', '${esc(w.typeTarget)}', 's8WriteFb1')">Check</button>
-          </div>
-          <div id="s8WriteFb1" style="margin-top:6px; font-weight:700;"></div>
-        </div>
-
-        <div class="review-q-card">
-          <label>B. Complete the Sentence — <span class="hindi">${esc(w.completePrompt)}</span></label>
-          <div style="display:flex; gap:8px;">
-            <input id="s8CompInp" class="hindi" onfocus="s8State.activeWriteInputId='s8CompInp';" placeholder="Type missing word..." style="margin:0;" />
-            <button type="button" class="btn btn-primary" onclick="s8CheckWrite('s8CompInp', '${esc(w.completeAns)}', 's8WriteFb2')">Check</button>
-          </div>
-          <div id="s8WriteFb2" style="margin-top:6px; font-weight:700;"></div>
-        </div>
-
-        <div class="review-q-card">
-          <label>C. Dictation (श्रुतलेख) — Listen carefully and type the word you hear:</label>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-            <button type="button" class="btn btn-secondary" onclick="speakHindi('${esc(w.dictationWord)}', 0.85)">🔊 Play Dictation Word</button>
-            <button type="button" class="btn btn-outline" onclick="speakHindi('${esc(w.dictationWord)}', 0.6)">🐢 Play Slowly</button>
-          </div>
-          <div style="display:flex; gap:8px;">
-            <input id="s8DictInp" class="hindi" onfocus="s8State.activeWriteInputId='s8DictInp';" placeholder="Type dictated word..." style="margin:0;" />
-            <button type="button" class="btn btn-primary" onclick="s8CheckWrite('s8DictInp', '${esc(w.dictationWord)}', 's8WriteFb3')">Check</button>
-          </div>
-          <div id="s8WriteFb3" style="margin-top:6px; font-weight:700;"></div>
-        </div>
-
-        <div style="margin-top:14px; text-align:right;">
-          <button type="button" class="btn btn-primary" onclick="s8NextStep()">Next: 7. Test – जाँचें ▶</button>
-        </div>
-      `;
-    }
-
-    // 7. TEST – जाँचें
-    if (step === 7) {
-      let score = 0;
-      c.test.forEach((q, qi) => { if (s8State.testAns[qi] === q.ans) score++; });
-      bodyHtml = `
-        <h4 style="margin-bottom:10px;">7. Test – <span class="hindi">जाँचें</span> (5-Question Concept Check)</h4>
-        ${c.test.map((q, qi) => `
-          <div class="review-q-card ${s8State.testSubmitted ? (s8State.testAns[qi] === q.ans ? 'ok' : 'bad') : ''}">
-            <p class="hindi" style="font-weight:700; margin-bottom:8px;">${qi + 1}. ${esc(q.q)}</p>
-            ${q.opts.map(opt => `
-              <button type="button" class="quiz-option hindi ${s8State.testAns[qi] === opt ? 'selected' : ''}" onclick="if(!${s8State.testSubmitted}){ s8State.testAns[${qi}]='${esc(opt)}'; renderEightStepStudio(); }">
-                ${esc(opt)} ${s8State.testSubmitted && opt === q.ans ? '✅' : ''}
-              </button>
-            `).join('')}
-          </div>
-        `).join('')}
-        ${!s8State.testSubmitted
-          ? `<button type="button" class="btn btn-primary" style="width:100%;" onclick="s8SubmitConceptTest()">Submit Concept Test</button>`
-          : `<div class="feedback-bar ok">🎉 Test Score: ${score} / ${c.test.length} (${Math.round((score / c.test.length) * 100)}%)</div>
-             <div style="margin-top:12px; text-align:right;"><button type="button" class="btn btn-primary" onclick="s8NextStep()">Next: 8. Revise – दोहराएँ ▶</button></div>`}
-      `;
-    }
-
-    // 8. REVISE – दोहराएँ
-    if (step === 8) {
-      let mistakes = [];
-      try { mistakes = JSON.parse(localStorage.getItem('lhws_mistakes_' + (currentUser ? currentUser.student_uid : 'guest')) || '[]'); } catch (e) {}
-      const prevCards = GUIDED_CONCEPTS.flatMap(gc => gc.understand.map(u => ({ front: u.hi, back: `${u.en} (${u.te}) — ${u.sentence}` })));
-      const card = prevCards[s8State.reviseIdx % prevCards.length];
-
-      bodyHtml = `
-        <h4 style="margin-bottom:8px;">8. Revise – <span class="hindi">दोहराएँ</span> (Revisit Mistakes & Learned Concepts)</h4>
-        <div style="background:#eef2ff; border:1.5px solid #c7d2fe; border-radius:14px; padding:18px; text-align:center; margin-bottom:14px;">
-          <div style="font-size:0.78rem; font-weight:700; color:#4338ca; margin-bottom:6px;">🔄 Concept Flashcard (${(s8State.reviseIdx % prevCards.length) + 1} / ${prevCards.length})</div>
-          <div class="hindi" style="font-size:1.7rem; font-weight:800; color:#1e1b4b; margin:8px 0;">
-            ${s8State.reviseFlipped ? esc(card.back) : esc(card.front)}
-          </div>
-          <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:10px;">
-            <button type="button" class="btn btn-outline" onclick="speakHindi('${esc(card.front)}', 0.88)">🔊 Listen</button>
-            <button type="button" class="btn btn-secondary" onclick="s8State.reviseFlipped = !s8State.reviseFlipped; renderEightStepStudio();">🔄 Flip Card</button>
-            <button type="button" class="btn btn-primary" onclick="s8State.reviseIdx++; s8State.reviseFlipped=false; renderEightStepStudio();">Next Card ▶</button>
-          </div>
-        </div>
-
-        <div class="review-q-card">
-          <strong>🧠 Saved Mistakes to Revisit (${mistakes.length}):</strong>
-          ${mistakes.length
-            ? mistakes.slice(0, 5).map(m => `<div style="margin-top:6px; padding:8px; background:#fff; border-radius:8px; border:1px solid #fecaca;"><span class="hindi"><strong>Q:</strong> ${esc(m.prompt)}</span><br><span style="color:#15803d; font-weight:700;">✅ Answer: ${esc(m.answer)}</span></div>`).join('')
-            : `<p style="font-size:0.85rem; color:#15803d; margin-top:6px;">🌟 Zero pending mistakes! You are up to date.</p>`}
-        </div>
-
-        <div style="margin-top:14px; text-align:right;">
-          <button type="button" class="btn btn-gold" onclick="s8NextStep()">🏆 Complete 8-Step Loop (+10 XP)</button>
-        </div>
-      `;
-    }
-
-    root.innerHTML = headerHtml + bodyHtml;
-  };
-
-  window.s8CheckMcq = function(btn, picked, ans) {
-    const ok = picked === ans;
-    const fb = document.getElementById('s8McqFb');
-    fb.style.color = ok ? '#15803d' : '#b45309';
-    fb.textContent = ok ? '✅ सही उत्तर! (+5 XP)' : `❌ सही उत्तर है: ${ans}`;
-    if (ok) speakHindi(ans, 0.9);
-  };
-
-  window.s8PickMatchLeft = function(i) { s8State.matchLeft = i; renderEightStepStudio(); };
-  window.s8PickMatchRight = function(i) {
-    if (s8State.matchLeft === null) { if (typeof showToast === 'function') showToast('Tap a Hindi word on the left first.'); return; }
-    if (s8State.matchLeft === i) {
-      s8State.matchedPairs[i] = true;
-      s8State.matchLeft = null;
-      speakHindi(GUIDED_CONCEPTS[s8State.conceptIdx].practise.match[i].left, 0.9);
-    } else {
-      if (typeof showToast === 'function') showToast('Try again — not a matching pair.');
-    }
-    renderEightStepStudio();
-  };
-
-  window.s8CheckMatra = function(picked, ans, fullWord) {
-    const ok = picked === ans;
-    const fb = document.getElementById('s8MatraFb');
-    fb.style.color = ok ? '#15803d' : '#b45309';
-    fb.textContent = ok ? `✅ शाबाश! पूरा शब्द: ${fullWord}` : `❌ सही मात्रा है "${ans}" → ${fullWord}`;
-    speakHindi(fullWord, 0.88);
-  };
-
-  window.s8CheckTiles = function(target, isWord) {
-    const built = isWord ? s8State.wbTiles.join('') : s8State.sfTiles.join(' ');
-    if (built === target) {
-      if (typeof showToast === 'function') showToast('✅ बिल्कुल सही! ' + target);
-      speakHindi(target, 0.9);
-    } else {
-      if (typeof showToast === 'function') showToast('❌ क्रम फिर से जाँचें (Check order again).');
-    }
-  };
-
-  window.s8CheckWrite = function(inpId, target, fbId) {
-    const val = (document.getElementById(inpId)?.value || '').trim();
-    const fb = document.getElementById(fbId);
-    const ok = val === target;
-    fb.style.color = ok ? '#15803d' : '#b45309';
-    fb.textContent = ok ? `✅ बहुत सुंदर! सही लिखा: ${target}` : `❌ सही वर्तनी (Correct): ${target}`;
-    speakHindi(target, 0.88);
-  };
-
-  window.s8SubmitConceptTest = async function() {
-    const c = GUIDED_CONCEPTS[s8State.conceptIdx];
-    let score = 0;
-    c.test.forEach((q, qi) => {
-      if (s8State.testAns[qi] === q.ans) score++;
-      else {
-        try {
-          const key = 'lhws_mistakes_' + (currentUser ? currentUser.student_uid : 'guest');
-          const list = JSON.parse(localStorage.getItem(key) || '[]');
-          if (!list.some(m => m.prompt === q.q)) {
-            list.unshift({ id: 's8_' + Date.now() + qi, prompt: q.q, answer: q.ans, options: q.opts });
-            localStorage.setItem(key, JSON.stringify(list.slice(0, 30)));
-          }
-        } catch (e) {}
-      }
-    });
-    s8State.testSubmitted = true;
-    renderEightStepStudio();
-    if (typeof logPracticeToSupabase === 'function') {
-      await logPracticeToSupabase('8-Step Concept Test', c.titleHi, score, c.test.length);
-    }
-  };
-
-  mountEightStepContainer();
-})();
-</script>
-</body>
 </html>';
       }
     };
@@ -14959,5 +14293,672 @@ ${stu.attempts === 0 ? `🔑 Login UID: ${stu.student_uid} | Password: ${stu.pas
     });
   });
 </script>
+
+<!-- ==================== 8-STEP GUIDED HINDI LEARNING STUDIO ==================== -->
+<style>
+  .step8-stepper {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .step8-pill {
+    border: 2px solid #cbd5e1;
+    background: #fff;
+    border-radius: 12px;
+    padding: 9px 8px;
+    text-align: center;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #334155;
+    transition: all 0.15s ease;
+  }
+  .step8-pill:hover { border-color: #4f46e5; background: #eef2ff; }
+  .step8-pill.active {
+    background: linear-gradient(135deg, #4f46e5, #059669);
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.25);
+  }
+  .step8-pill.done { border-color: #10b981; background: #ecfdf5; color: #065f46; }
+  .step8-pill.active.done { color: #fff; }
+  .dev-key {
+    padding: 8px 11px;
+    margin: 3px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: #fff;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Noto Sans Devanagari', sans-serif;
+  }
+  .dev-key:hover { background: #ecfdf5; border-color: #059669; }
+</style>
+
+<script>
+(function initEightStepGuidedStudio() {
+  const GUIDED_CONCEPTS = [
+    {
+      id: 'c_matra_i',
+      titleHi: 'इ (ि) और ई (ी) की मात्रा',
+      titleEn: 'Short "i" (ि) & Long "ee" (ी) Matras',
+      learn: {
+        en: 'In Hindi, "ि" (Chhoti i) attaches to the LEFT of a consonant with a quick sound (कि = ki). "ी" (Badi ee) attaches to the RIGHT with a longer sound (की = kee).',
+        te: 'హిందీలో "ि" (గుడి) హల్లుకు ఎడమవైపు చేరి తక్కువ సమయంలో పలకబడుతుంది (कि = కి). "ी" (గుడి దీర్ఘం) కుడివైపు చేరి దీర్ఘంగా పలకబడుతుంది (की = కీ).',
+        formula: 'क + ि = कि (किताब)  |  क + ी = की (कील)'
+      },
+      listenItems: [
+        { hi: 'किताब', tr: 'Kitaab (Book / పుస్తకం)' },
+        { hi: 'चिड़िया', tr: 'Chidiya (Bird / పక్షి)' },
+        { hi: 'मछली', tr: 'Machhli (Fish / చేప)' },
+        { hi: 'हाथी', tr: 'Haathi (Elephant / ఏనుగు)' }
+      ],
+      understand: [
+        { pic: '📖', hi: 'किताब', en: 'Book', te: 'పుస్తకం', sentence: 'यह मेरी हिंदी की किताब है।', sentMeaning: 'This is my Hindi book. / ఇది నా హిందీ పుస్తకం.' },
+        { pic: '🐦', hi: 'चिड़िया', en: 'Bird', te: 'పక్షి', sentence: 'पेड़ पर एक छोटी चिड़िया बैठी है।', sentMeaning: 'A small bird is sitting on the tree. / చెట్టుపై ఒక చిన్న పక్షి కూర్చుంది.' },
+        { pic: '🐟', hi: 'मछली', en: 'Fish', te: 'చేప', sentence: 'मछली जल में तैरती है।', sentMeaning: 'Fish swims in water. / చేప నీటిలో ఈదుతుంది.' },
+        { pic: '🐘', hi: 'हाथी', en: 'Elephant', te: 'ఏనుగు', sentence: 'हाथी एक बड़ा जानवर है।', sentMeaning: 'Elephant is a big animal. / ఏనుగు ఒక పెద్ద జంతువు.' }
+      ],
+      practise: {
+        mcq: { q: 'किस शब्द में छोटी "ि" की मात्रा लगी है?', opts: ['किताब', 'हाथी', 'मछली', 'नदी'], ans: 'किताब' },
+        match: [
+          { left: 'किताब', right: 'పుస్తకం (Book)' },
+          { left: 'मछली', right: 'చేప (Fish)' },
+          { left: 'चिड़िया', right: 'పక్షి (Bird)' }
+        ],
+        missingMatra: { stem: 'क _ ताब (Book)', choices: ['ि', 'ी', 'ु', 'े'], ans: 'ि', full: 'किताब' },
+        wordBuild: { hint: 'Build "Fish" (मछली):', tiles: ['ली', 'म', 'छ'], ans: 'मछली' },
+        sentenceForm: { hint: 'Form: "मछली जल में तैरती है।"', tiles: ['में', 'मछली', 'है।', 'जल', 'तैरती'], ans: 'मछली जल में तैरती है।' }
+      },
+      speakSentences: [
+        { hi: 'यह मेरी किताब है।', te: 'ఇది నా పుస్తకం.' },
+        { hi: 'मछली जल में तैरती है।', te: 'చేప నీటిలో ఈదుతుంది.' }
+      ],
+      write: {
+        typeTarget: 'किताब',
+        typeHint: 'Type the Hindi word for "Book" (పుస్తకం):',
+        completePrompt: 'पेड़ पर एक छोटी ___ बैठी है। (Bird)',
+        completeAns: 'चिड़िया',
+        dictationWord: 'मछली'
+      },
+      test: [
+        { q: 'क + ि जोड़ने पर कौन-सा अक्षर बनता है?', opts: ['कि', 'की', 'कु', 'के'], ans: 'कि' },
+        { q: '"मछली" का सही अर्थ क्या है?', opts: ['Fish (చేప)', 'Bird (పక్షి)', 'Book (పుస్తకం)', 'Elephant (ఏనుగు)'], ans: 'Fish (చేప)' },
+        { q: 'सही वर्तनी (Correct spelling) चुनें:', opts: ['चिड़िया', 'चीड़िया', 'चिड़ीया', 'चड़िया'], ans: 'चिड़िया' },
+        { q: '"हाथी" शब्द में कौन-सी मात्रा है?', opts: ['ी (बड़ी ई)', 'ि (छोटी इ)', 'ु (छोटा उ)', 'ो (ओ)'], ans: 'ी (बड़ी ई)' },
+        { q: 'वाक्य पूरा करें: मछली ___ में तैरती है।', opts: ['जल', 'आकाश', 'पेड़', 'किताब'], ans: 'जल' }
+      ]
+    },
+    {
+      id: 'c_ling_vachan',
+      titleHi: 'लिंग और वचन (Gender & Number)',
+      titleEn: 'Masculine/Feminine & Singular/Plural',
+      learn: {
+        en: 'Hindi nouns change ending by Gender (लिंग: लड़का → लड़की) and Number (वचन: लड़का → लड़के, पुस्तक → पुस्तकें).',
+        te: 'హిందీలో నామవాచకాలు లింగం (పుంలింగం → స్త్రీలింగం: लड़का → लड़की) మరియు వచనం (ఏకవచనం → బహువచనం: पुस्तक → पुस्तकें) ఆధారంగా మారుతాయి.',
+        formula: 'लड़का (Boy) → लड़की (Girl)  |  पुस्तक (Book) → पुस्तकें (Books)'
+      },
+      listenItems: [
+        { hi: 'लड़का पढ़ता है।', tr: 'Ladka padhta hai (The boy reads)' },
+        { hi: 'लड़की पढ़ती है।', tr: 'Ladki padhti hai (The girl reads)' },
+        { hi: 'मेज़ पर पुस्तकें हैं।', tr: 'Mez par pustakein hain (Books are on the table)' }
+      ],
+      understand: [
+        { pic: '👦', hi: 'लड़का', en: 'Boy (Masculine)', te: 'బాలుడు (పుంలింగం)', sentence: 'लड़का स्कूल जाता है।', sentMeaning: 'The boy goes to school.' },
+        { pic: '👧', hi: 'लड़की', en: 'Girl (Feminine)', te: 'బాలిక (స్త్రీలింగం)', sentence: 'लड़की स्कूल जाती है।', sentMeaning: 'The girl goes to school.' },
+        { pic: '📚', hi: 'पुस्तकें', en: 'Books (Plural)', te: 'పుస్తకాలు (బహువచనం)', sentence: 'बच्चे पुस्तकें पढ़ते हैं।', sentMeaning: 'Children read books.' }
+      ],
+      practise: {
+        mcq: { q: '"अध्यापक" का स्त्रीलिंग रूप क्या है?', opts: ['अध्यापिका', 'अध्यापकी', 'अध्यापकें', 'अध्यापिकाएँ'], ans: 'अध्यापिका' },
+        match: [
+          { left: 'लड़का', right: 'लड़की (स्त्रीलिंग)' },
+          { left: 'पुस्तक', right: 'पुस्तकें (बहुवचन)' },
+          { left: 'नदी', right: 'नदियाँ (बहुवचन)' }
+        ],
+        missingMatra: { stem: 'लड़क _ (Girl)', choices: ['ी', 'ि', 'ा', 'े'], ans: 'ी', full: 'लड़की' },
+        wordBuild: { hint: 'Build plural "Books" (पुस्तकें):', tiles: ['कें', 'पु', 'स्त'], ans: 'पुस्तकें' },
+        sentenceForm: { hint: 'Form: "लड़की स्कूल जाती है।"', tiles: ['जाती', 'लड़की', 'है।', 'स्कूल'], ans: 'लड़की स्कूल जाती है।' }
+      },
+      speakSentences: [
+        { hi: 'लड़का स्कूल जाता है।', te: 'బాలుడు పాఠశాలకు వెళ్తాడు.' },
+        { hi: 'लड़की स्कूल जाती है।', te: 'బాలిక పాఠశాలకు వెళ్తుంది.' }
+      ],
+      write: {
+        typeTarget: 'लड़की',
+        typeHint: 'Type the feminine form of लड़का:',
+        completePrompt: 'मेज़ पर तीन ___ रखी हैं। (Books)',
+        completeAns: 'पुस्तकें',
+        dictationWord: 'अध्यापिका'
+      },
+      test: [
+        { q: '"कवि" का सही स्त्रीलिंग रूप चुनें:', opts: ['कवयित्री', 'कवियत्री', 'कविता', 'कवियों'], ans: 'कवयित्री' },
+        { q: '"नदी" का बहुवचन रूप क्या है?', opts: ['नदियाँ', 'नदीयाँ', 'नदिएँ', 'नदियों'], ans: 'नदियाँ' },
+        { q: 'सही क्रिया चुनें: लड़की पत्र ___ है।', opts: ['लिखती', 'लिखता', 'लिखते', 'लिखना'], ans: 'लिखती' },
+        { q: '"पुस्तक" का बहुवचन है:', opts: ['पुस्तकें', 'पुस्तकियाँ', 'पुस्तकों', 'पुस्तका'], ans: 'पुस्तकें' },
+        { q: '"अध्यापक" का स्त्रीलिंग रूप क्या है?', opts: ['अध्यापिका', 'अध्यापकी', 'अध्यापिकाएँ', 'अध्यापकों'], ans: 'अध्यापिका' }
+      ]
+    },
+    {
+      id: 'c_kaal',
+      titleHi: 'काल (Tense — भूत, वर्तमान, भविष्यत)',
+      titleEn: 'Past, Present & Future Tense in Hindi',
+      learn: {
+        en: 'Hindi verbs show time through endings: Past (भूतकाल: था/थी/थे), Present (वर्तमान काल: है/हैं), and Future (भविष्यत काल: गा/गी/गे).',
+        te: 'హిందీలో క్రియ చివర వచ్చే పదాల ద్వారా కాలం తెలుస్తుంది: భూతకాలం (था/थी/थे), వర్తమాన కాలం (है/हैं), భవిష్యత్ కాలం (गा/गी/गे).',
+        formula: 'पढ़ता था (Past)  |  पढ़ता है (Present)  |  पढ़ेगा (Future)'
+      },
+      listenItems: [
+        { hi: 'रमेश ने कल पत्र लिखा था।', tr: 'Ramesh wrote a letter yesterday (भूतकाल)' },
+        { hi: 'बच्चे मैदान में खेल रहे हैं।', tr: 'Children are playing in the ground (वर्तमान काल)' },
+        { hi: 'हम कल हैदराबाद जाएंगे।', tr: 'We will go to Hyderabad tomorrow (भविष्यत काल)' }
+      ],
+      understand: [
+        { pic: '⏪', hi: 'भूतकाल (Past)', en: 'Completed Action', te: 'జరిగిపోయిన కాలం', sentence: 'कल बहुत तेज़ बारिश हुई थी।', sentMeaning: 'It rained heavily yesterday.' },
+        { pic: '▶️', hi: 'वर्तमान काल (Present)', en: 'Happening Now', te: 'ప్రస్తుత కాలం', sentence: 'सूरज पूरब से निकलता है।', sentMeaning: 'The sun rises in the east.' },
+        { pic: '⏩', hi: 'भविष्यत काल (Future)', en: 'Will Happen', te: 'భవిష్యత్ కాలం', sentence: 'मैं कल नया पाठ सीखूँगा।', sentMeaning: 'I will learn a new lesson tomorrow.' }
+      ],
+      practise: {
+        mcq: { q: '"वह कल गाँव जाएगा।" — यह वाक्य किस काल में है?', opts: ['भविष्यत काल', 'भूतकाल', 'वर्तमान काल', 'अज्ञात काल'], ans: 'भविष्यत काल' },
+        match: [
+          { left: 'पढ़ता है', right: 'वर्तमान काल (Present)' },
+          { left: 'पढ़ा था', right: 'भूतकाल (Past)' },
+          { left: 'पढ़ेगा', right: 'भविष्यत काल (Future)' }
+        ],
+        missingMatra: { stem: 'जाएग _ (Future - masc.)', choices: ['ा', 'ी', 'े', 'ो'], ans: 'ा', full: 'जाएगा' },
+        wordBuild: { hint: 'Build "Future" (भविष्य):', tiles: ['ष्य', 'भ', 'वि'], ans: 'भविष्य' },
+        sentenceForm: { hint: 'Form: "हम कल हैदराबाद जाएंगे।"', tiles: ['हैदराबाद', 'हम', 'जाएंगे।', 'कल'], ans: 'हम कल हैदराबाद जाएंगे।' }
+      },
+      speakSentences: [
+        { hi: 'बच्चे मैदान में खेल रहे हैं।', te: 'పిల్లలు మైదానంలో ఆడుకుంటున్నారు.' },
+        { hi: 'हम कल हैदराबाद जाएंगे।', te: 'మేము రేపు హైదరాబాద్ వెళ్తాము.' }
+      ],
+      write: {
+        typeTarget: 'वर्तमान',
+        typeHint: 'Type the Hindi word for "Present" (वर्तमान):',
+        completePrompt: 'वह कल गाँव ___। (will go)',
+        completeAns: 'जाएगा',
+        dictationWord: 'भविष्य'
+      },
+      test: [
+        { q: '"रमेश ने पत्र लिखा।" किस काल का वाक्य है?', opts: ['भूतकाल', 'वर्तमान काल', 'भविष्यत काल', 'कोई नहीं'], ans: 'भूतकाल' },
+        { q: 'वर्तमान काल की पहचान किस शब्द से होती है?', opts: ['है / हैं', 'था / थी', 'गा / गी', 'कल'], ans: 'है / हैं' },
+        { q: 'भविष्यत काल का वाक्य चुनें:', opts: ['सीता कल गीत गाएगी।', 'सीता गीत गाती है।', 'सीता ने गीत गाया।', 'सीता गीत गा रही थी।'], ans: 'सीता कल गीत गाएगी।' },
+        { q: '"सूरज पूरब से निकलता है।" — काल बताएं:', opts: ['वर्तमान काल', 'भूतकाल', 'भविष्यत काल', 'संदिग्ध काल'], ans: 'वर्तमान काल' },
+        { q: 'वाक्य पूरा करें: कल हम स्कूल ___ थे।', opts: ['गए', 'जाएंगे', 'जाते', 'जाता'], ans: 'गए' }
+      ]
+    }
+  ];
+
+  const STEPS_META = [
+    { num: 1, hi: 'सीखें', en: 'Learn' },
+    { num: 2, hi: 'सुनें', en: 'Listen' },
+    { num: 3, hi: 'समझें', en: 'Understand' },
+    { num: 4, hi: 'अभ्यास करें', en: 'Practise' },
+    { num: 5, hi: 'बोलें', en: 'Speak' },
+    { num: 6, hi: 'लिखें', en: 'Write' },
+    { num: 7, hi: 'जाँचें', en: 'Test' },
+    { num: 8, hi: 'दोहराएँ', en: 'Revise' }
+  ];
+
+  let s8State = {
+    conceptIdx: 0,
+    step: 1,
+    completedSteps: {},
+    matchLeft: null,
+    matchedPairs: {},
+    wbTiles: [],
+    sfTiles: [],
+    activeWriteInputId: 's8TypeInp',
+    testAns: {},
+    testSubmitted: false,
+    reviseIdx: 0,
+    reviseFlipped: false
+  };
+
+  function mountEightStepContainer() {
+    const stuView = document.getElementById('studentView');
+    const progDiv = document.getElementById('stu-progress');
+    if (!stuView || !progDiv || document.getElementById('stu-8step')) return;
+
+    const panel = document.createElement('div');
+    panel.id = 'stu-8step';
+    panel.className = 'hidden';
+    panel.innerHTML = `<div class="card" id="stu8StepRoot"></div>`;
+    stuView.insertBefore(panel, progDiv);
+
+    const origSwitch = window.switchStuTab;
+    window.switchStuTab = function(tabId, btn) {
+      const el8 = document.getElementById('stu-8step');
+      if (el8) el8.classList.add('hidden');
+      if (typeof origSwitch === 'function') origSwitch(tabId, btn);
+      if (tabId === 'stu-8step') {
+        if (el8) el8.classList.remove('hidden');
+        renderEightStepStudio();
+      }
+    };
+  }
+
+  function markStepDone(stepNum) {
+    const c = GUIDED_CONCEPTS[s8State.conceptIdx];
+    s8State.completedSteps[`${c.id}_${stepNum}`] = true;
+  }
+
+  window.s8SelectConcept = function(idx) {
+    s8State.conceptIdx = Number(idx);
+    s8State.step = 1;
+    s8State.matchLeft = null;
+    s8State.matchedPairs = {};
+    s8State.wbTiles = [];
+    s8State.sfTiles = [];
+    s8State.testAns = {};
+    s8State.testSubmitted = false;
+    renderEightStepStudio();
+  };
+
+  window.s8GoStep = function(stepNum) {
+    s8State.step = stepNum;
+    renderEightStepStudio();
+  };
+
+  window.s8NextStep = function() {
+    markStepDone(s8State.step);
+    if (typeof loadStuProgressState === 'function' && typeof saveStuProgressState === 'function') {
+      const st = loadStuProgressState();
+      st.xp = (st.xp || 0) + 10;
+      saveStuProgressState(st);
+    }
+    if (typeof showXpFloat === 'function') showXpFloat('+10 XP ✨');
+    if (s8State.step < 8) {
+      s8State.step++;
+      renderEightStepStudio();
+    } else {
+      if (typeof triggerCelebrationConfetti === 'function') triggerCelebrationConfetti();
+      if (typeof showToast === 'function') showToast('🎉 All 8 Steps Completed! +10 XP');
+    }
+  };
+
+  function renderDevanagariPad(targetInputId) {
+    const keys = ['अ','आ','इ','ई','उ','ऊ','ए','ऐ','ओ','औ','क','ख','ग','च','ज','ट','ड','ण','त','द','न','प','ब','भ','म','य','र','ल','व','श','स','ह','ा','ि','ी','ु','ू','े','ै','ो','ौ','ं','्','।'];
+    return `
+      <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; padding:8px; margin:8px 0;">
+        <div style="font-size:0.75rem; color:#475569; margin-bottom:4px; font-weight:600;">⌨️ Hindi Keypad (Tap letters/matras to type):</div>
+        <div>
+          ${keys.map(k => `<button type="button" class="dev-key" onclick="s8InsertKey('${targetInputId}', '${k}')">${k}</button>`).join('')}
+          <button type="button" class="dev-key" style="background:#fee2e2;" onclick="s8Backspace('${targetInputId}')">⌫</button>
+        </div>
+      </div>
+    `;
+  }
+
+  window.s8InsertKey = function(inpId, ch) {
+    const el = document.getElementById(inpId);
+    if (!el) return;
+    el.value += ch;
+    el.focus();
+  };
+  window.s8Backspace = function(inpId) {
+    const el = document.getElementById(inpId);
+    if (!el) return;
+    el.value = Array.from(el.value).slice(0, -1).join('');
+    el.focus();
+  };
+
+  window.renderEightStepStudio = function() {
+    const root = document.getElementById('stu8StepRoot');
+    if (!root) return;
+    const c = GUIDED_CONCEPTS[s8State.conceptIdx];
+    const step = s8State.step;
+
+    const headerHtml = `
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+        <div>
+          <span class="badge badge-blue">🧭 8-Step Guided Mastery Loop</span>
+          <h3 class="hindi" style="margin-top:4px;">${esc(c.titleHi)} <span style="font-size:0.88rem; color:var(--muted); font-weight:500;">(${esc(c.titleEn)})</span></h3>
+        </div>
+        <select onchange="s8SelectConcept(this.value)" style="margin:0; width:auto; font-weight:600;">
+          ${GUIDED_CONCEPTS.map((item, i) => `<option value="${i}" ${i === s8State.conceptIdx ? 'selected' : ''}>Concept ${i + 1}: ${esc(item.titleHi)}</option>`).join('')}
+        </select>
+      </div>
+      <div class="step8-stepper">
+        ${STEPS_META.map(sm => {
+          const isDone = s8State.completedSteps[`${c.id}_${sm.num}`];
+          return `<div class="step8-pill ${sm.num === step ? 'active' : ''} ${isDone ? 'done' : ''}" onclick="s8GoStep(${sm.num})">
+            <div>${sm.num}. <span class="hindi">${sm.hi}</span></div>
+            <div style="font-size:0.72rem; opacity:0.88;">${sm.en} ${isDone ? '✓' : ''}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    `;
+
+    let bodyHtml = '';
+
+    // 1. LEARN – सीखें
+    if (step === 1) {
+      bodyHtml = `
+        <div style="background:#f0fdf4; border:1.5px solid #86efac; border-radius:14px; padding:16px;">
+          <h4 style="color:#065f46; margin-bottom:8px;">1. Learn – <span class="hindi">सीखें</span> (Concept Introduction)</h4>
+          <p style="margin-bottom:8px;"><strong>🇬🇧 English:</strong> ${esc(c.learn.en)}</p>
+          <p style="margin-bottom:10px;"><strong>🇮🇳 తెలుగు:</strong> ${esc(c.learn.te)}</p>
+          <div class="hindi" style="background:#fff; border:1px dashed #059669; border-radius:10px; padding:10px 14px; font-size:1.15rem; font-weight:700; color:#065f46;">
+            ✨ ${esc(c.learn.formula)}
+          </div>
+        </div>
+        <div style="margin-top:14px; text-align:right;">
+          <button type="button" class="btn btn-primary" onclick="s8NextStep()">Next: 2. Listen – सुनें ▶</button>
+        </div>
+      `;
+    }
+
+    // 2. LISTEN – सुनें
+    if (step === 2) {
+      bodyHtml = `
+        <h4 style="margin-bottom:8px;">2. Listen – <span class="hindi">सुनें</span> (Normal & Slow Pronunciation)</h4>
+        <p style="font-size:0.84rem; color:var(--muted); margin-bottom:12px;">Tap 🔊 Normal or 🐢 Slow to hear clear Hindi pronunciation.</p>
+        <div class="grid-2">
+          ${c.listenItems.map(it => `
+            <div style="border:1.5px solid #cbd5e1; border-radius:12px; padding:12px; background:#f8fafc;">
+              <div class="hindi" style="font-size:1.35rem; font-weight:800; color:#0f172a;">${esc(it.hi)}</div>
+              <div style="font-size:0.82rem; color:#475569; margin-bottom:8px;">${esc(it.tr)}</div>
+              <button type="button" class="btn btn-primary" style="padding:6px 12px;" data-t="${esc(it.hi)}" onclick="speakHindi(this.dataset.t, 0.92)">🔊 Normal</button>
+              <button type="button" class="btn btn-outline" style="padding:6px 12px;" data-t="${esc(it.hi)}" onclick="speakHindi(this.dataset.t, 0.62)">🐢 Slow</button>
+            </div>
+          `).join('')}
+        </div>
+        <div style="margin-top:14px; text-align:right;">
+          <button type="button" class="btn btn-primary" onclick="s8NextStep()">Next: 3. Understand – समझें ▶</button>
+        </div>
+      `;
+    }
+
+    // 3. UNDERSTAND – समझें
+    if (step === 3) {
+      bodyHtml = `
+        <h4 style="margin-bottom:8px;">3. Understand – <span class="hindi">समझें</span> (Pictures, Meanings & Sentence Usage)</h4>
+        <div class="grid-2">
+          ${c.understand.map(u => `
+            <div style="border:1.5px solid #fde68a; background:#fffbeb; border-radius:14px; padding:14px;">
+              <div style="display:flex; align-items:center; gap:12px; margin-bottom:8px;">
+                <span style="font-size:2.6rem;">${u.pic}</span>
+                <div>
+                  <div class="hindi" style="font-size:1.3rem; font-weight:800; color:#92400e;">${esc(u.hi)}</div>
+                  <div style="font-size:0.82rem; font-weight:600; color:#78350f;">${esc(u.en)} • ${esc(u.te)}</div>
+                </div>
+              </div>
+              <div style="background:#fff; border-radius:10px; padding:9px 11px; border:1px solid #fcd34d;">
+                <div class="hindi" style="font-weight:700; color:#0f172a;">"${esc(u.sentence)}"</div>
+                <div style="font-size:0.8rem; color:#475569; margin:3px 0 6px;">${esc(u.sentMeaning)}</div>
+                <button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:0.78rem;" data-t="${esc(u.sentence)}" onclick="speakHindi(this.dataset.t, 0.88)">🔊 Hear Sentence</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+        <div style="margin-top:14px; text-align:right;">
+          <button type="button" class="btn btn-primary" onclick="s8NextStep()">Next: 4. Practise – अभ्यास करें ▶</button>
+        </div>
+      `;
+    }
+
+    // 4. PRACTISE – अभ्यास करें (MCQs, Matching, Missing Matras, Word Building, Sentence Formation)
+    if (step === 4) {
+      const pr = c.practise;
+      const wbTray = s8State.wbTiles.length ? s8State.wbTiles.join('') : 'Tap syllables below...';
+      const sfTray = s8State.sfTiles.length ? s8State.sfTiles.join(' ') : 'Tap words below in order...';
+      bodyHtml = `
+        <h4 style="margin-bottom:10px;">4. Practise – <span class="hindi">अभ्यास करें</span> (5 Interactive Skill Drills)</h4>
+
+        <div class="review-q-card">
+          <strong>A. MCQ:</strong> <span class="hindi">${esc(pr.mcq.q)}</span>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
+            ${pr.mcq.opts.map(o => `<button type="button" class="btn btn-outline hindi" onclick="s8CheckMcq(this, '${esc(o)}', '${esc(pr.mcq.ans)}')">${esc(o)}</button>`).join('')}
+          </div>
+          <div id="s8McqFb" style="margin-top:6px; font-weight:700; font-size:0.86rem;"></div>
+        </div>
+
+        <div class="review-q-card">
+          <strong>B. Matching (जोड़ी मिलाएं):</strong>
+          <div class="grid-2" style="margin-top:8px;">
+            <div>
+              ${pr.match.map((m, i) => `<button type="button" class="quiz-option hindi" style="padding:8px 12px; ${s8State.matchedPairs[i] ? 'background:#dcfce7;border-color:#16a34a;' : s8State.matchLeft === i ? 'border-color:#4f46e5;background:#eef2ff;' : ''}" onclick="s8PickMatchLeft(${i})">${esc(m.left)} ${s8State.matchedPairs[i] ? '✅' : ''}</button>`).join('')}
+            </div>
+            <div>
+              ${pr.match.map((m, i) => `<button type="button" class="quiz-option hindi" style="padding:8px 12px; ${s8State.matchedPairs[i] ? 'background:#dcfce7;border-color:#16a34a;' : ''}" onclick="s8PickMatchRight(${i})">${esc(m.right)}</button>`).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="review-q-card">
+          <strong>C. Missing Matra (सही मात्रा चुनें):</strong> <span class="hindi" style="font-size:1.15rem; font-weight:700;">${esc(pr.missingMatra.stem)}</span>
+          <div style="margin-top:8px;">
+            ${pr.missingMatra.choices.map(ch => `<button type="button" class="dev-key" onclick="s8CheckMatra('${esc(ch)}', '${esc(pr.missingMatra.ans)}', '${esc(pr.missingMatra.full)}')">${esc(ch)}</button>`).join('')}
+          </div>
+          <div id="s8MatraFb" style="margin-top:6px; font-weight:700; font-size:0.86rem;"></div>
+        </div>
+
+        <div class="review-q-card">
+          <strong>D. Word Building (अक्षर जोड़कर शब्द बनाएं):</strong> ${esc(pr.wordBuild.hint)}
+          <div class="tile-tray hindi" style="margin-top:8px; font-size:1.2rem; font-weight:700;">${esc(wbTray)}</div>
+          <div>
+            ${pr.wordBuild.tiles.map(t => `<button type="button" class="tile-chip hindi" onclick="s8State.wbTiles.push('${esc(t)}'); renderEightStepStudio();">${esc(t)}</button>`).join('')}
+            <button type="button" class="btn btn-outline" onclick="s8State.wbTiles=[]; renderEightStepStudio();">Reset</button>
+            <button type="button" class="btn btn-primary" onclick="s8CheckTiles('${esc(pr.wordBuild.ans)}', true)">Check Word</button>
+          </div>
+        </div>
+
+        <div class="review-q-card">
+          <strong>E. Sentence Formation (वाक्य निर्माण):</strong> <span class="hindi">${esc(pr.sentenceForm.hint)}</span>
+          <div class="tile-tray hindi" style="margin-top:8px; font-size:1.1rem; font-weight:700;">${esc(sfTray)}</div>
+          <div>
+            ${pr.sentenceForm.tiles.map(t => `<button type="button" class="tile-chip hindi" onclick="s8State.sfTiles.push('${esc(t)}'); renderEightStepStudio();">${esc(t)}</button>`).join('')}
+            <button type="button" class="btn btn-outline" onclick="s8State.sfTiles=[]; renderEightStepStudio();">Reset</button>
+            <button type="button" class="btn btn-primary" onclick="s8CheckTiles('${esc(pr.sentenceForm.ans)}', false)">Check Sentence</button>
+          </div>
+        </div>
+
+        <div style="margin-top:14px; text-align:right;">
+          <button type="button" class="btn btn-primary" onclick="s8NextStep()">Next: 5. Speak – बोलें ▶</button>
+        </div>
+      `;
+    }
+
+    // 5. SPEAK – बोलें
+    if (step === 5) {
+      bodyHtml = `
+        <h4 style="margin-bottom:8px;">5. Speak – <span class="hindi">बोलें</span> (Read Aloud & Pronunciation Check)</h4>
+        ${c.speakSentences.map((s, idx) => `
+          <div class="review-q-card">
+            <div class="hindi" style="font-size:1.25rem; font-weight:700;">${esc(s.hi)}</div>
+            <div style="font-size:0.84rem; color:#475569; margin-bottom:8px;">${esc(s.te)}</div>
+            <button type="button" class="btn btn-primary" data-t="${esc(s.hi)}" onclick="speakHindi(this.dataset.t, 0.88)">🔊 Listen First</button>
+            <button type="button" class="btn btn-secondary" data-t="${esc(s.hi)}" onclick="checkPronunciationWithMic(this.dataset.t, 's8Pron_${idx}', this, '8-Step Speak')">🎙️ Read Aloud & Check</button>
+            <div id="s8Pron_${idx}" class="pronounce-box hidden"></div>
+          </div>
+        `).join('')}
+        <div style="margin-top:14px; text-align:right;">
+          <button type="button" class="btn btn-primary" onclick="s8NextStep()">Next: 6. Write – लिखें ▶</button>
+        </div>
+      `;
+    }
+
+    // 6. WRITE – लिखें
+    if (step === 6) {
+      const w = c.write;
+      bodyHtml = `
+        <h4 style="margin-bottom:10px;">6. Write – <span class="hindi">लिखें</span> (Type Words, Complete Sentences & Dictation)</h4>
+        ${renderDevanagariPad(s8State.activeWriteInputId)}
+
+        <div class="review-q-card">
+          <label>A. Type Hindi Word — ${esc(w.typeHint)}</label>
+          <div style="display:flex; gap:8px;">
+            <input id="s8TypeInp" class="hindi" onfocus="s8State.activeWriteInputId='s8TypeInp';" placeholder="Type in Hindi..." style="margin:0;" />
+            <button type="button" class="btn btn-primary" onclick="s8CheckWrite('s8TypeInp', '${esc(w.typeTarget)}', 's8WriteFb1')">Check</button>
+          </div>
+          <div id="s8WriteFb1" style="margin-top:6px; font-weight:700;"></div>
+        </div>
+
+        <div class="review-q-card">
+          <label>B. Complete the Sentence — <span class="hindi">${esc(w.completePrompt)}</span></label>
+          <div style="display:flex; gap:8px;">
+            <input id="s8CompInp" class="hindi" onfocus="s8State.activeWriteInputId='s8CompInp';" placeholder="Type missing word..." style="margin:0;" />
+            <button type="button" class="btn btn-primary" onclick="s8CheckWrite('s8CompInp', '${esc(w.completeAns)}', 's8WriteFb2')">Check</button>
+          </div>
+          <div id="s8WriteFb2" style="margin-top:6px; font-weight:700;"></div>
+        </div>
+
+        <div class="review-q-card">
+          <label>C. Dictation (श्रुतलेख) — Listen carefully and type the word you hear:</label>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            <button type="button" class="btn btn-secondary" onclick="speakHindi('${esc(w.dictationWord)}', 0.85)">🔊 Play Dictation Word</button>
+            <button type="button" class="btn btn-outline" onclick="speakHindi('${esc(w.dictationWord)}', 0.6)">🐢 Play Slowly</button>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <input id="s8DictInp" class="hindi" onfocus="s8State.activeWriteInputId='s8DictInp';" placeholder="Type dictated word..." style="margin:0;" />
+            <button type="button" class="btn btn-primary" onclick="s8CheckWrite('s8DictInp', '${esc(w.dictationWord)}', 's8WriteFb3')">Check</button>
+          </div>
+          <div id="s8WriteFb3" style="margin-top:6px; font-weight:700;"></div>
+        </div>
+
+        <div style="margin-top:14px; text-align:right;">
+          <button type="button" class="btn btn-primary" onclick="s8NextStep()">Next: 7. Test – जाँचें ▶</button>
+        </div>
+      `;
+    }
+
+    // 7. TEST – जाँचें
+    if (step === 7) {
+      let score = 0;
+      c.test.forEach((q, qi) => { if (s8State.testAns[qi] === q.ans) score++; });
+      bodyHtml = `
+        <h4 style="margin-bottom:10px;">7. Test – <span class="hindi">जाँचें</span> (5-Question Concept Check)</h4>
+        ${c.test.map((q, qi) => `
+          <div class="review-q-card ${s8State.testSubmitted ? (s8State.testAns[qi] === q.ans ? 'ok' : 'bad') : ''}">
+            <p class="hindi" style="font-weight:700; margin-bottom:8px;">${qi + 1}. ${esc(q.q)}</p>
+            ${q.opts.map(opt => `
+              <button type="button" class="quiz-option hindi ${s8State.testAns[qi] === opt ? 'selected' : ''}" onclick="if(!${s8State.testSubmitted}){ s8State.testAns[${qi}]='${esc(opt)}'; renderEightStepStudio(); }">
+                ${esc(opt)} ${s8State.testSubmitted && opt === q.ans ? '✅' : ''}
+              </button>
+            `).join('')}
+          </div>
+        `).join('')}
+        ${!s8State.testSubmitted
+          ? `<button type="button" class="btn btn-primary" style="width:100%;" onclick="s8SubmitConceptTest()">Submit Concept Test</button>`
+          : `<div class="feedback-bar ok">🎉 Test Score: ${score} / ${c.test.length} (${Math.round((score / c.test.length) * 100)}%)</div>
+             <div style="margin-top:12px; text-align:right;"><button type="button" class="btn btn-primary" onclick="s8NextStep()">Next: 8. Revise – दोहराएँ ▶</button></div>`}
+      `;
+    }
+
+    // 8. REVISE – दोहराएँ
+    if (step === 8) {
+      let mistakes = [];
+      try { mistakes = JSON.parse(localStorage.getItem('lhws_mistakes_' + (currentUser ? currentUser.student_uid : 'guest')) || '[]'); } catch (e) {}
+      const prevCards = GUIDED_CONCEPTS.flatMap(gc => gc.understand.map(u => ({ front: u.hi, back: `${u.en} (${u.te}) — ${u.sentence}` })));
+      const card = prevCards[s8State.reviseIdx % prevCards.length];
+
+      bodyHtml = `
+        <h4 style="margin-bottom:8px;">8. Revise – <span class="hindi">दोहराएँ</span> (Revisit Mistakes & Learned Concepts)</h4>
+        <div style="background:#eef2ff; border:1.5px solid #c7d2fe; border-radius:14px; padding:18px; text-align:center; margin-bottom:14px;">
+          <div style="font-size:0.78rem; font-weight:700; color:#4338ca; margin-bottom:6px;">🔄 Concept Flashcard (${(s8State.reviseIdx % prevCards.length) + 1} / ${prevCards.length})</div>
+          <div class="hindi" style="font-size:1.7rem; font-weight:800; color:#1e1b4b; margin:8px 0;">
+            ${s8State.reviseFlipped ? esc(card.back) : esc(card.front)}
+          </div>
+          <div style="display:flex; justify-content:center; gap:8px; flex-wrap:wrap; margin-top:10px;">
+            <button type="button" class="btn btn-outline" onclick="speakHindi('${esc(card.front)}', 0.88)">🔊 Listen</button>
+            <button type="button" class="btn btn-secondary" onclick="s8State.reviseFlipped = !s8State.reviseFlipped; renderEightStepStudio();">🔄 Flip Card</button>
+            <button type="button" class="btn btn-primary" onclick="s8State.reviseIdx++; s8State.reviseFlipped=false; renderEightStepStudio();">Next Card ▶</button>
+          </div>
+        </div>
+
+        <div class="review-q-card">
+          <strong>🧠 Saved Mistakes to Revisit (${mistakes.length}):</strong>
+          ${mistakes.length
+            ? mistakes.slice(0, 5).map(m => `<div style="margin-top:6px; padding:8px; background:#fff; border-radius:8px; border:1px solid #fecaca;"><span class="hindi"><strong>Q:</strong> ${esc(m.prompt)}</span><br><span style="color:#15803d; font-weight:700;">✅ Answer: ${esc(m.answer)}</span></div>`).join('')
+            : `<p style="font-size:0.85rem; color:#15803d; margin-top:6px;">🌟 Zero pending mistakes! You are up to date.</p>`}
+        </div>
+
+        <div style="margin-top:14px; text-align:right;">
+          <button type="button" class="btn btn-gold" onclick="s8NextStep()">🏆 Complete 8-Step Loop (+10 XP)</button>
+        </div>
+      `;
+    }
+
+    root.innerHTML = headerHtml + bodyHtml;
+  };
+
+  window.s8CheckMcq = function(btn, picked, ans) {
+    const ok = picked === ans;
+    const fb = document.getElementById('s8McqFb');
+    fb.style.color = ok ? '#15803d' : '#b45309';
+    fb.textContent = ok ? '✅ सही उत्तर! (+5 XP)' : `❌ सही उत्तर है: ${ans}`;
+    if (ok) speakHindi(ans, 0.9);
+  };
+
+  window.s8PickMatchLeft = function(i) { s8State.matchLeft = i; renderEightStepStudio(); };
+  window.s8PickMatchRight = function(i) {
+    if (s8State.matchLeft === null) { if (typeof showToast === 'function') showToast('Tap a Hindi word on the left first.'); return; }
+    if (s8State.matchLeft === i) {
+      s8State.matchedPairs[i] = true;
+      s8State.matchLeft = null;
+      speakHindi(GUIDED_CONCEPTS[s8State.conceptIdx].practise.match[i].left, 0.9);
+    } else {
+      if (typeof showToast === 'function') showToast('Try again — not a matching pair.');
+    }
+    renderEightStepStudio();
+  };
+
+  window.s8CheckMatra = function(picked, ans, fullWord) {
+    const ok = picked === ans;
+    const fb = document.getElementById('s8MatraFb');
+    fb.style.color = ok ? '#15803d' : '#b45309';
+    fb.textContent = ok ? `✅ शाबाश! पूरा शब्द: ${fullWord}` : `❌ सही मात्रा है "${ans}" → ${fullWord}`;
+    speakHindi(fullWord, 0.88);
+  };
+
+  window.s8CheckTiles = function(target, isWord) {
+    const built = isWord ? s8State.wbTiles.join('') : s8State.sfTiles.join(' ');
+    if (built === target) {
+      if (typeof showToast === 'function') showToast('✅ बिल्कुल सही! ' + target);
+      speakHindi(target, 0.9);
+    } else {
+      if (typeof showToast === 'function') showToast('❌ क्रम फिर से जाँचें (Check order again).');
+    }
+  };
+
+  window.s8CheckWrite = function(inpId, target, fbId) {
+    const val = (document.getElementById(inpId)?.value || '').trim();
+    const fb = document.getElementById(fbId);
+    const ok = val === target;
+    fb.style.color = ok ? '#15803d' : '#b45309';
+    fb.textContent = ok ? `✅ बहुत सुंदर! सही लिखा: ${target}` : `❌ सही वर्तनी (Correct): ${target}`;
+    speakHindi(target, 0.88);
+  };
+
+  window.s8SubmitConceptTest = async function() {
+    const c = GUIDED_CONCEPTS[s8State.conceptIdx];
+    let score = 0;
+    c.test.forEach((q, qi) => {
+      if (s8State.testAns[qi] === q.ans) score++;
+      else {
+        try {
+          const key = 'lhws_mistakes_' + (currentUser ? currentUser.student_uid : 'guest');
+          const list = JSON.parse(localStorage.getItem(key) || '[]');
+          if (!list.some(m => m.prompt === q.q)) {
+            list.unshift({ id: 's8_' + Date.now() + qi, prompt: q.q, answer: q.ans, options: q.opts });
+            localStorage.setItem(key, JSON.stringify(list.slice(0, 30)));
+          }
+        } catch (e) {}
+      }
+    });
+    s8State.testSubmitted = true;
+    renderEightStepStudio();
+    if (typeof logPracticeToSupabase === 'function') {
+      await logPracticeToSupabase('8-Step Concept Test', c.titleHi, score, c.test.length);
+    }
+  };
+
+  mountEightStepContainer();
+})();
+</script>
 </body>
+
 </html>
