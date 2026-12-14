@@ -871,7 +871,7 @@ body {
   <div class="dm-tasks">
     <div class="dm-task" id="dm-task-learn" onclick="runMissionTask('learn', 'stu-duolingo')">
       <div class="dm-task-info">
-        <strong>1. Lingo Path Lesson (2 min)</strong>
+        <strong>1. भाषा सफ़र  Lesson (2 min)</strong>
         <span>1 छोटा पाठ पूरा करें</span>
       </div>
       <span class="dm-btn" id="dm-status-learn">Start</span>
@@ -898,8 +898,8 @@ body {
     <div class="sub-tabs" id="stuSubTabsBar">
       <button class="sub-tab" data-tab="stu-arcade" style="border:1.5px solid #059669; background:#ecfdf5; color:#065f46;" onclick="switchStuTab('stu-arcade', this)">🎮 12 Hindi Games (700+ Qs)</button>
       <button class="sub-tab" data-tab="stu-lessons" onclick="switchStuTab('stu-lessons', this)">🗣️ Study Material &amp; Activities</button>
-      <button class="sub-tab active" data-tab="stu-duolingo" onclick="switchStuTab('stu-duolingo', this)">🦉 Lingo Path</button>
-      <button class="sub-tab" data-tab="stu-pschool" onclick="switchStuTab('stu-pschool', this)">🎯 School Drills</button>
+      <button class="sub-tab active" data-tab="stu-duolingo" onclick="switchStuTab('stu-duolingo', this)">🦉 भाषा सफ़र </button>
+      <button class="sub-tab" data-tab="stu-pschool" onclick="switchStuTab('stu-pschool', this)">🎯 कौशल अभ्यास</button>
       <button class="sub-tab" data-tab="stu-lightning" onclick="switchStuTab('stu-lightning', this)">⚡ Lightning Challenge</button>
       <button class="sub-tab" data-tab="stu-quizzes" onclick="switchStuTab('stu-quizzes', this)">📝 Class Tests</button>
       <button class="sub-tab" data-tab="stu-progress" onclick="switchStuTab('stu-progress', this)">📊 My Performance</button>
@@ -964,7 +964,7 @@ body {
 
     <div id="stu-pschool" class="hidden">
       <div class="card">
-        <h3 style="margin-bottom:6px;">🎯 PSchool-Style Interactive Skill Drills</h3>
+        <h3 style="margin-bottom:6px;">🎯 कौशल अभ्यास-Style Interactive Skill Drills</h3>
         <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">Tap any Hindi skill area below for audio, picture, word-tile, and grammar drills with Telugu support.</p>
         <div class="grid-3" id="pschoolCategoryGrid"></div>
         <div id="pschoolRunner" class="hidden" style="margin-top:18px; padding-top:16px; border-top:2px solid var(--border);"></div>
@@ -1331,7 +1331,7 @@ body {
       <button class="sub-tab" onclick="switchOwnTab('own-queries', this)">🙋 Teacher Queries <span id="ownPendingQueryBadge" class="count-pill hidden">0</span></button>
       <button class="sub-tab" onclick="switchOwnTab('own-content', this)">📚 Student Study Material</button>
       <button class="sub-tab" onclick="switchOwnTab('own-quizzes', this)">❓ Create Quizzes</button>
-      <button class="sub-tab" onclick="switchOwnTab('own-activities', this)">🎮 Path & PSchool Content</button>
+      <button class="sub-tab" onclick="switchOwnTab('own-activities', this)">🎮 Path & कौशल अभ्यास Content</button>
       <button class="sub-tab" onclick="switchOwnTab('own-notebooklm', this)">📓 NotebookLM Studio</button>
       <button class="sub-tab" data-tab="own-arcade" style="border:1.5px solid #059669; background:#ecfdf5; color:#065f46;" onclick="switchOwnTab('own-arcade', this)">🎮 12 Hindi Games Preview</button>
     </div>
@@ -2045,17 +2045,17 @@ body {
 
     <div id="own-activities" class="hidden">
       <div class="card" style="border-left: 5px solid var(--secondary);">
-        <h3 style="margin-bottom:6px;">➕ Create New Duolingo Unit or PSchool Skill Category</h3>
+        <h3 style="margin-bottom:6px;">➕ Create New भाषा सफ़र Unit or कौशल अभ्यास Skill Category</h3>
         <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">
-          Add your own custom Unit to the Duolingo Path (e.g., <em>Unit 9: कारक & विशेषण</em>) or a new Skill Category to PSchool Drills (e.g., <em>शब्द खोज / वर्ग पहेली</em>).
+          Add your own custom Unit to the भाषा सफ़र (e.g., <em>Unit 9: कारक & विशेषण</em>) or a new Skill Category to Pकौशल अभ्यास (e.g., <em>शब्द खोज / वर्ग पहेली</em>).
         </p>
 
         <div class="grid-3">
           <div>
             <label>Create Type</label>
             <select id="newGroupType" onchange="toggleNewGroupFields()">
-              <option value="duolingo_unit">🦉 New Duolingo Path Unit</option>
-              <option value="pschool_cat">🎯 New PSchool Skill Category</option>
+              <option value="duolingo_unit">🦉 New भाषा सफ़र Unit</option>
+              <option value="pschool_cat">🎯 New कौशल अभ्यास Skill Category</option>
             </select>
           </div>
           <div>
@@ -2070,11 +2070,11 @@ body {
 
         <div class="grid-2" id="newGroupBadgeWrap">
           <div>
-            <label>Category Badge Label (for PSchool Card)</label>
+            <label>Category Badge Label (for कौशल अभ्यास Card)</label>
             <input id="newGroupBadge" placeholder="e.g. Word Puzzle / Grammar" />
           </div>
           <div>
-            <label>Unlock Mode (for Duolingo Unit)</label>
+            <label>Unlock Mode (for भाषा सफ़र Unit)</label>
             <select id="newGroupUnlock">
               <option value="unlocked">Unlocked Immediately for Students</option>
               <option value="sequential">Locked Until Previous Unit Passed (70%+)</option>
@@ -2088,21 +2088,21 @@ body {
       </div>
 
       <div class="card">
-        <h3 style="margin-bottom:6px;">🎮 Upload Content to Duolingo Path or PSchool Drills</h3>
+        <h3 style="margin-bottom:6px;">🎮 Upload Content to भाषा सफ़र or Pकौशल अभ्यास</h3>
         <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">
-          Add interactive HTML games/flashcards, PDF/Drive files, Hindi reading/pronunciation cards, or practice questions directly into any Duolingo Unit or PSchool Skill Category.
+          Add interactive HTML games/flashcards, PDF/Drive files, Hindi reading/pronunciation cards, or practice questions directly into any भाषा सफ़र Unit or कौशल अभ्यास Skill Category.
         </p>
 
         <div class="grid-3">
           <div>
             <label>Where to Publish</label>
             <select id="actTargetSection" onchange="updateActivityTargetOptions()">
-              <option value="duolingo">🦉 Duolingo Learning Path</option>
-              <option value="pschool">🎯 PSchool Skill Drills</option>
+              <option value="duolingo">🚀 भाषा सफ़र Learning Path</option>
+              <option value="pschool">🎯 कौशल अभ्यास Skill Drills</option>
             </select>
           </div>
           <div>
-            <label id="actTargetSlotLabel">Select Duolingo Unit</label>
+            <label id="actTargetSlotLabel">Select भाषा सफ़र Unit</label>
             <select id="actTargetSlot"></select>
           </div>
           <div>
@@ -2170,13 +2170,13 @@ body {
 
         <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px;">
           <button type="button" class="btn btn-outline" onclick="previewDraftActivity()">👁️ Preview Before Publishing</button>
-          <button type="button" class="btn btn-primary" onclick="publishCustomHtmlActivity()">🚀 Publish to Path / PSchool</button>
+          <button type="button" class="btn btn-primary" onclick="publishCustomHtmlActivity()">🚀 Publish to Path / कौशल अभ्यास</button>
         </div>
       </div>
 
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-          <h3>Uploaded Path & PSchool Content (<span id="ownActCount">0</span>)</h3>
+          <h3>Uploaded Path & कौशल अभ्यास Content (<span id="ownActCount">0</span>)</h3>
           <span class="badge badge-blue">Click Preview on any item to test it</span>
         </div>
         <div class="table-wrap">
@@ -3521,8 +3521,8 @@ ${scriptBody}
     const st = loadStuProgressState();
     const d = st.daily;
     const tasks = [
-      { title: '1. Complete 1 Duolingo Unit (+30 XP)', done: Boolean(d.duoDone), actionLabel: 'Go to Path ▶', tab: 'stu-duolingo' },
-      { title: '2. Finish 1 PSchool Skill Drill (+25 XP)', done: Boolean(d.pschoolDone), actionLabel: 'Practice Drill ▶', tab: 'stu-pschool' },
+      { title: '1. Complete 1 भाषा सफ़र Unit (+30 XP)', done: Boolean(d.duoDone), actionLabel: 'Go to Path ▶', tab: 'stu-duolingo' },
+      { title: '2. Finish 1 कौशल अभ्यास Skill Drill (+25 XP)', done: Boolean(d.pschoolDone), actionLabel: 'Practice Drill ▶', tab: 'stu-pschool' },
       { title: '3. Pass 1 Reading & Speaking Pronunciation Check (+25 XP)', done: Boolean(d.speakingDone), actionLabel: 'Practice Speaking ▶', tab: 'stu-lessons' }
     ];
     const doneCount = tasks.filter(t => t.done).length;
@@ -3843,7 +3843,7 @@ ${scriptBody}
 
     if (!qs.length) {
       if (customActs.length) launchCustomHtmlActivity(customActs[0].id, false);
-      else showToast('No activities added to this unit yet. Owner can upload content in Path & PSchool Content!');
+      else showToast('No activities added to this unit yet. Owner can upload content in Path & कौशल अभ्यास Content!');
       return;
     }
     activeDuoSession = { unitId, qs, index: 0, correct: 0, selected: '', tiles: [], checked: false, isOk: false };
@@ -3882,7 +3882,7 @@ ${scriptBody}
       }
       saveStuProgressState(st);
       renderDuoUnits();
-      logPracticeToSupabase('Duolingo Unit', s.unitId.toUpperCase(), s.correct, s.qs.length);
+      logPracticeToSupabase('भाषा सफ़र Unit', s.unitId.toUpperCase(), s.correct, s.qs.length);
       speakHindi('बहुत बढ़िया! आपने यह इकाई पूरी कर ली है।');
 
       box.innerHTML = `
@@ -4001,7 +4001,7 @@ ${scriptBody}
     const items = [...builtIn, ...customMcqs];
 
     if (!items.length && !customActs.length) {
-      showToast('No drills added to this skill category yet. Owner can upload content in Path & PSchool Content!');
+      showToast('No drills added to this skill category yet. Owner can upload content in Path & कौशल अभ्यास Content!');
       return;
     }
     activePschool = { cat, items, idx: 0, score: 0, selected: '', tiles: [], answered: false, isOk: false };
@@ -4042,7 +4042,7 @@ ${scriptBody}
       st.xp += p.score * 10;
       if (!st.daily.pschoolDone) { st.daily.pschoolDone = true; st.xp += 25; }
       saveStuProgressState(st);
-      logPracticeToSupabase('PSchool Drill', p.cat, p.score, p.items.length);
+      logPracticeToSupabase('कौशल अभ्यास Drill', p.cat, p.score, p.items.length);
       speakHindi('शाबाश! आपने यह अभ्यास पूरा कर लिया है।');
       box.innerHTML = `
         <h3>🎯 ${esc(p.cat)} Drill Complete!</h3>
@@ -4315,7 +4315,7 @@ ${scriptBody}
     if (act.section === 'duolingo' && !st.daily.duoDone) { st.daily.duoDone = true; st.xp += 30; }
     else if (act.section === 'pschool' && !st.daily.pschoolDone) { st.daily.pschoolDone = true; st.xp += 25; }
     saveStuProgressState(st);
-    const label = act.section === 'duolingo' ? 'Duolingo HTML Activity' : 'PSchool HTML Drill';
+    const label = act.section === 'duolingo' ? 'भाषा सफ़र HTML Activity' : 'कौशल अभ्यास HTML Drill';
     await logPracticeToSupabase(label, act.title, 10, 10);
     document.getElementById('viewerModal').classList.add('hidden');
     showToast(`🎉 Activity Completed! +${xpGain} XP earned!`);
@@ -5654,7 +5654,7 @@ ${scriptBody}
     const lbl = document.getElementById('newGroupTitleLabel');
     const inp = document.getElementById('newGroupTitle');
     if (type === 'duolingo_unit') { lbl.textContent = 'Unit Title (Hindi / English)'; inp.placeholder = 'e.g. कारक एवं विशेषण'; }
-    else { lbl.textContent = 'PSchool Skill Category Name'; inp.placeholder = 'e.g. शब्द खोज (Word Search)'; }
+    else { lbl.textContent = 'कौशल अभ्यास Skill Category Name'; inp.placeholder = 'e.g. शब्द खोज (Word Search)'; }
   }
 
   async function createCustomGroup() {
@@ -5684,7 +5684,7 @@ ${scriptBody}
     await fetchCustomGroups();
     updateActivityTargetOptions();
     renderCustomGroupsManager();
-    showToast(error ? 'Saved locally!' : (type === 'duolingo_unit' ? '🦉 New Duolingo Unit added!' : '🎯 New PSchool Skill Category added!'));
+    showToast(error ? 'Saved locally!' : (type === 'duolingo_unit' ? '🦉 New भाषा सफ़र Unit added!' : '🎯 New कौशल अभ्यास Skill Category added!'));
   }
 
   async function deleteCustomGroup(type, id, dbId) {
@@ -5715,10 +5715,10 @@ ${scriptBody}
     const label = document.getElementById('actTargetSlotLabel');
     const select = document.getElementById('actTargetSlot');
     if (sec === 'duolingo') {
-      label.textContent = 'Select Duolingo Unit';
+      label.textContent = 'Select भाषा सफ़र Unit';
       select.innerHTML = getAllDuoUnits().map((u, i) => `<option value="${esc(u.id)}">Unit ${i + 1}: ${esc(u.title)}${u.isCustom ? ' ★' : ''}</option>`).join('');
     } else {
-      label.textContent = 'Select PSchool Skill Category';
+      label.textContent = 'Select कौशल अभ्यास Skill Category';
       select.innerHTML = getAllPschoolCategories().map(c => `<option value="${esc(c.id)}">${esc(c.label)}${c.isCustom ? ' ★' : ''}</option>`).join('');
     }
   }
@@ -5799,7 +5799,7 @@ ${scriptBody}
     ['actTitle', 'actDescTe', 'actHtmlCode', 'actFileUrl', 'actHindiText', 'actMcqPrompt', 'actMcqOpt1', 'actMcqOpt2', 'actMcqOpt3', 'actMcqOpt4'].forEach(id => {
       const el = document.getElementById(id); if (el) el.value = '';
     });
-    showToast(error ? 'Saved locally!' : '🎉 Published to ' + (draft.section === 'duolingo' ? 'Duolingo Path!' : 'PSchool Drills!'));
+    showToast(error ? 'Saved locally!' : '🎉 Published to ' + (draft.section === 'duolingo' ? 'भाषा सफ़र!' : 'Pकौशल अभ्यास!'));
     loadOwnerHtmlActivities();
   }
 
@@ -5811,7 +5811,7 @@ ${scriptBody}
     const unitMap = Object.fromEntries(getAllDuoUnits().map((u, i) => [u.id, `Unit ${i + 1}: ${u.title}`]));
     document.getElementById('ownActivitiesBody').innerHTML = list.length
       ? list.map(a => {
-          const secLabel = a.section === 'duolingo' ? '🦉 Duolingo Path' : '🎯 PSchool Drills';
+          const secLabel = a.section === 'duolingo' ? '🚀 भाषा सफ़र' : '🎯 Pकौशल अभ्यास';
           const slotLabel = a.section === 'duolingo' ? (unitMap[a.slot_id] || a.slot_id) : a.slot_id;
           return `<tr>
             <td>${secLabel}</td>
@@ -5826,7 +5826,7 @@ ${scriptBody}
             </td>
           </tr>`;
         }).join('')
-      : `<tr><td colspan="7">No content added to Duolingo Path or PSchool Drills yet.</td></tr>`;
+      : `<tr><td colspan="7">No content added to भाषा सफ़र or Pकौशल अभ्यास yet.</td></tr>`;
   }
 
   async function deleteCustomHtmlActivity(actId, dbId) {
@@ -7083,7 +7083,7 @@ Certificate ID: ${d.certId}`;
     }
   };
 
-  // Hook into Duo & PSchool checks to automatically capture mistakes
+  // Hook into Duo & कौशल अभ्यास checks to automatically capture mistakes
   const _origCheckDuoAnswer = window.checkDuoAnswer;
   window.checkDuoAnswer = function() {
     const beforeChecked = activeDuoSession && activeDuoSession.checked;
@@ -7321,7 +7321,7 @@ Certificate ID: ${d.certId}`;
   };
 
   window.sendRemedialWhatsApp = function(name, cls, avg) {
-    const msg = `नमस्ते! Learn Hindi with Savyasachi Update:\n${name} (${cls}) currently has an average score of ${avg}%.\nPlease encourage 10 minutes of daily practice in Lingo Path & PSchool Drills so we can boost their Hindi confidence! 🙏`;
+    const msg = `नमस्ते! Learn Hindi with Savyasachi Update:\n${name} (${cls}) currently has an average score of ${avg}%.\nPlease encourage 10 minutes of daily practice in भाषा सफ़र  & Pकौशल अभ्यास so we can boost their Hindi confidence! 🙏`;
     window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
   };
 
@@ -10895,7 +10895,7 @@ Certificate ID: ${d.certId}`;
       localStorage.setItem(CUSTOM_ACT_LOCAL_KEY, JSON.stringify(localList));
     } catch {}
     editingActMeta = null;
-    showToast('✅ Path / PSchool activity updated!');
+    showToast('✅ Path / कौशल अभ्यास activity updated!');
     loadOwnerHtmlActivities();
   };
 })();
@@ -11365,7 +11365,7 @@ Certificate ID: ${d.certId}`;
         ? list.map(s => {
             const scoreLabel = s.attemptsCount === 0 ? 'No Attempts' : `${s.avg}% (${s.attemptsCount})`;
             const weakText = s.attemptsCount === 0
-              ? '📌 Invite to begin Lingo Path Unit 1 & School Drills'
+              ? '📌 Invite to begin भाषा सफ़र  Unit 1 & कौशल अभ्यास'
               : s.improvementAreas.length
                 ? `📌 Focus on: ${s.improvementAreas.map(a => `${a.label} (${a.avg}%)`).join(', ')}`
                 : `🌟 Consistent across all ${s.attemptsCount} activities (Best: ${s.best}%)`;
@@ -11420,7 +11420,7 @@ This is a Hindi learning update from ${teacherName} (${schoolName}).
 📊 Status: 🟡 Not Started (0 activities attempted so far)
 
 📌 Areas to Begin:
-• Start with Lingo Path – Unit 1 (Greetings & Basics)
+• Start with भाषा सफ़र  – Unit 1 (Greetings & Basics)
 • Try 1 School Drill daily for 10 minutes
 
 🌐 Practice Link: ${siteUrl}
@@ -11486,7 +11486,7 @@ ${siteUrl}
 ✅ How to Start:
 1. Open the website link above.
 2. Select "Student" and enter your Login ID & Password.
-3. Complete your daily Lingo Path, School Drills, and Class Tests!
+3. Complete your daily भाषा सफ़र , कौशल अभ्यास, and Class Tests!
 
 – ${teacherName}`;
   }
@@ -14193,7 +14193,7 @@ ${stu.attempts === 0 ? `🔑 Login UID: ${stu.student_uid} | Password: ${stu.pas
 
     // 2. Map each bottom button to your existing student tabs
     const tabMap = {
-      learn: 'stu-duolingo',     // 🦉 Lingo Path
+      learn: 'stu-duolingo',     // 🦉 भाषा सफ़र 
       games: 'stu-arcade',       // 🎮 12 Hindi Games
       fun: 'stu-lightning',      // ⚡ Lightning Challenge (you can change to 'stu-lessons' if you prefer)
       progress: 'stu-progress'   // 📊 My Performance
