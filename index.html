@@ -11633,6 +11633,109 @@ ${siteUrl}
     margin-bottom: 12px;
     flex-wrap: wrap;
   }
+  /* Today's 5-Minute Mission Card */
+.daily-mission-card {
+  background: linear-gradient(135deg, #059669, #065f46);
+  color: #ffffff;
+  border-radius: 16px;
+  padding: 14px 16px;
+  margin: 14px 0;
+  box-shadow: 0 6px 16px rgba(5, 150, 105, 0.22);
+}
+
+.dm-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.dm-header h3 {
+  font-size: 0.98rem;
+  margin: 0;
+}
+
+.dm-badge {
+  background: rgba(255, 255, 255, 0.2);
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.dm-progress-bg {
+  background: rgba(255, 255, 255, 0.25);
+  height: 7px;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.dm-progress-fill {
+  background: #fde047;
+  height: 100%;
+  width: 0%;
+  transition: width 0.3s ease;
+}
+
+.dm-tasks {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dm-task {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 12px;
+  padding: 9px 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+}
+
+.dm-task.done {
+  background: rgba(255, 255, 255, 0.26);
+  border-color: #fde047;
+}
+
+.dm-task-info strong {
+  display: block;
+  font-size: 0.86rem;
+}
+
+.dm-task-info span {
+  font-size: 0.74rem;
+  opacity: 0.9;
+}
+
+.dm-btn {
+  background: #ffffff;
+  color: #065f46;
+  font-weight: 700;
+  font-size: 0.76rem;
+  padding: 5px 10px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+.dm-task.done .dm-btn {
+  background: #fde047;
+  color: #422006;
+}
+
+.dm-complete-msg {
+  display: none;
+  margin-top: 10px;
+  background: #fef9c3;
+  color: #713f12;
+  padding: 8px 10px;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
 </style>
 
 <!-- WhatsApp Desk Modal -->
