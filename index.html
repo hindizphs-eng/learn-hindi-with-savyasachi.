@@ -859,7 +859,42 @@ body {
         </div>
       </div>
     </div>
-
+<!-- Today's 5-Minute Mission Card -->
+<div class="daily-mission-card" id="dailyMissionCard">
+  <div class="dm-header">
+    <h3>🎯 Today's 5-Minute Mission</h3>
+    <span class="dm-badge" id="dmCountBadge">0 / 3 Done</span>
+  </div>
+  <div class="dm-progress-bg">
+    <div class="dm-progress-fill" id="dmProgressFill"></div>
+  </div>
+  <div class="dm-tasks">
+    <div class="dm-task" id="dm-task-learn" onclick="runMissionTask('learn', 'stu-duolingo')">
+      <div class="dm-task-info">
+        <strong>1. Lingo Path Lesson (2 min)</strong>
+        <span>1 छोटा पाठ पूरा करें</span>
+      </div>
+      <span class="dm-btn" id="dm-status-learn">Start</span>
+    </div>
+    <div class="dm-task" id="dm-task-game" onclick="runMissionTask('game', 'stu-arcade')">
+      <div class="dm-task-info">
+        <strong>2. Play 1 Hindi Game (2 min)</strong>
+        <span>12 Hindi Games में से कोई 1 खेलें</span>
+      </div>
+      <span class="dm-btn" id="dm-status-game">Play</span>
+    </div>
+    <div class="dm-task" id="dm-task-fun" onclick="runMissionTask('fun', 'stu-lightning')">
+      <div class="dm-task-info">
+        <strong>3. Lightning Challenge (1 min)</strong>
+        <span>तेज़ गति से उत्तर दें</span>
+      </div>
+      <span class="dm-btn" id="dm-status-fun">Go</span>
+    </div>
+  </div>
+  <div class="dm-complete-msg" id="dmCompleteMsg">
+    🎉 शाबाश! Today's 5-Minute Mission Complete!
+  </div>
+</div>
     <div class="sub-tabs" id="stuSubTabsBar">
       <button class="sub-tab" data-tab="stu-arcade" style="border:1.5px solid #059669; background:#ecfdf5; color:#065f46;" onclick="switchStuTab('stu-arcade', this)">🎮 12 Hindi Games (700+ Qs)</button>
       <button class="sub-tab" data-tab="stu-lessons" onclick="switchStuTab('stu-lessons', this)">🗣️ Study Material &amp; Activities</button>
@@ -14162,6 +14197,52 @@ ${stu.attempts === 0 ? `🔑 Login UID: ${stu.student_uid} | Password: ${stu.pas
 
   syncBottomNavVisibility();
   setInterval(syncBottomNavVisibility, 300);
+  // Today's 5-Minute Mission Logic
+  const dmTodayKey = 'lhws_mission_' + new Date().toISOString().slice(0, 10);
+  let dmState = JSON.parse(localStorage.getItem(dmTodayKey)) || {
+    learn: false,
+    game: false,
+    fun: false
+  };
+
+  function runMissionTask(taskKey, targetTabId) {
+    if (!dmState[taskKey]) {
+      dmState[taskKey] = true;
+      localStorage.setItem(dmTodayKey, JSON.stringify(dmState));
+      renderDailyMission();
+    }
+
+    const matchingSubTab = document.querySelector(`#stuSubTabsBar .sub-tab[data-tab="${targetTabId}"]`);
+    if (matchingSubTab && typeof switchStuTab === 'function') {
+      switchStuTab(targetTabId, matchingSubTab);
+      document.getElementById('stuSubTabsBar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function renderDailyMission() {
+    const keys = ['learn', 'game', 'fun'];
+    let doneCount = 0;
+
+    keys.forEach(k => {
+      const row = document.getElementById('dm-task-' + k);
+      const btn = document.getElementById('dm-status-' + k);
+      if (row && btn && dmState[k]) {
+        doneCount++;
+        row.classList.add('done');
+        btn.textContent = '✓ Done';
+      }
+    });
+
+    const fill = document.getElementById('dmProgressFill');
+    const badge = document.getElementById('dmCountBadge');
+    const msg = document.getElementById('dmCompleteMsg');
+
+    if (fill) fill.style.width = Math.round((doneCount / 3) * 100) + '%';
+    if (badge) badge.textContent = `${doneCount} / 3 Done`;
+    if (msg) msg.style.display = doneCount === 3 ? 'block' : 'none';
+  }
+
+  renderDailyMission();
 </script>
 </body>
 </html>
