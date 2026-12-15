@@ -1,12 +1,14 @@
-/* ===== दैनिक हिंदी मिशन (Daily Hindi Mission) Engine - Phase 4 ===== */
+/* ===== दैनिक हिंदी मिशन (Daily Hindi Mission) Engine - Mobile & Desktop ===== */
 (function () {
   const state = {
     loading: false,
     data: null,
+    subTab: 'missions',
     calendarDays: [],
     currentTargetDate: null,
     isRecoveryView: false,
     activeMission: null,
+    isRemedialRun: false,
     selectedValue: '',
     extra: null,
     timerId: null,
@@ -37,6 +39,21 @@
     return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
   }
 
+  function isElementVisible(el) {
+    if (!el) return false;
+    if (el.classList && el.classList.contains('hidden')) return false;
+    const style = window.getComputedStyle ? window.getComputedStyle(el) : null;
+    if (style && (style.display === 'none' || style.visibility === 'hidden')) return false;
+    return true;
+  }
+
+  function findStudentTabContainer(stuView) {
+    if (!stuView) return null;
+    const direct = document.getElementById('stuSubTabsBar');
+    if (direct) return direct;
+    return stuView.querySelector('#stuSubTabsBar, .sub-tabs, [role="tablist"]');
+  }
+
   function hideAllStudentPanelsExcept(keepId) {
     const stuView = document.getElementById('studentView');
     if (!stuView) return;
@@ -48,46 +65,72 @@
     ]);
     stuView.querySelectorAll('[id^="stu-"]').forEach(function (el) {
       if (keepIds.has(el.id)) return;
-      if (el.id === keepId) el.classList.remove('hidden');
-      else el.classList.add('hidden');
+      if (el.id === keepId) {
+        el.classList.remove('hidden');
+        el.style.display = 'block';
+      } else {
+        el.classList.add('hidden');
+        el.style.display = '';
+      }
     });
   }
 
   function openDhmTab(btn) {
     clearMissionTimer();
-    const bar = document.getElementById('stuSubTabsBar');
+    const stuView = document.getElementById('studentView');
+    const bar = findStudentTabContainer(stuView);
     if (bar) {
-      bar.querySelectorAll('.sub-tab').forEach(function (b) { b.classList.remove('active'); });
+      bar.querySelectorAll('.sub-tab, button').forEach(function (b) {
+        if (b.classList) b.classList.remove('active');
+      });
     }
-    if (btn) btn.classList.add('active');
+    if (btn && btn.classList) btn.classList.add('active');
     hideAllStudentPanelsExcept('stu-dhm');
+    const panel = document.getElementById('stu-dhm');
+    if (panel && panel.scrollIntoView) {
+      panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
     loadMissionForDate(null, false);
   }
 
   function ensureStudentTabInjected() {
     const stuView = document.getElementById('studentView');
-    const bar = document.getElementById('stuSubTabsBar');
-    if (!stuView || !bar || stuView.classList.contains('hidden')) return;
+    if (!stuView || !isElementVisible(stuView)) return;
+
+    let bar = findStudentTabContainer(stuView);
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'stuSubTabsBar';
+      bar.className = 'sub-tabs';
+      stuView.insertBefore(bar, stuView.firstChild);
+    }
 
     if (!bar.dataset.dhmListenerAttached) {
       bar.addEventListener('click', function (e) {
-        const clickedTab = e.target.closest('.sub-tab');
+        const clickedTab = e.target.closest('.sub-tab, button');
         if (clickedTab && clickedTab.getAttribute('data-tab') !== 'stu-dhm') {
           clearMissionTimer();
           const dhmPanel = document.getElementById('stu-dhm');
-          if (dhmPanel) dhmPanel.classList.add('hidden');
+          if (dhmPanel) {
+            dhmPanel.classList.add('hidden');
+            dhmPanel.style.display = '';
+          }
         }
       });
       bar.dataset.dhmListenerAttached = 'true';
     }
 
-    if (!bar.querySelector('[data-tab="stu-dhm"]')) {
-      const btn = document.createElement('button');
+    let btn = bar.querySelector('[data-tab="stu-dhm"]');
+    if (!btn) {
+      btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'sub-tab dhm-tab-btn';
       btn.setAttribute('data-tab', 'stu-dhm');
       btn.textContent = '🌟 दैनिक हिंदी मिशन (365-Day)';
-      btn.onclick = function () { openDhmTab(btn); };
+      btn.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        openDhmTab(btn);
+      });
       bar.insertBefore(btn, bar.firstChild);
     }
 
@@ -107,14 +150,13 @@
 
   function startAutoWatcher() {
     ensureStudentTabInjected();
-    const stuView = document.getElementById('studentView');
-    if (stuView && window.MutationObserver) {
+    if (window.MutationObserver) {
       const obs = new MutationObserver(function () {
         ensureStudentTabInjected();
       });
-      obs.observe(stuView, { attributes: true, attributeFilter: ['class'], childList: true, subtree: true });
+      obs.observe(document.body, { attributes: true, attributeFilter: ['class', 'style'], childList: true, subtree: true });
     }
-    setInterval(ensureStudentTabInjected, 1200);
+    setInterval(ensureStudentTabInjected, 500);
   }
 
   async function loadCalendarStrip() {
@@ -139,6 +181,7 @@
 
     state.loading = true;
     state.activeMission = null;
+    state.isRemedialRun = false;
     state.currentTargetDate = targetDate || null;
     state.isRecoveryView = Boolean(isRecovery);
     clearMissionTimer();
@@ -183,23 +226,28 @@
   }
 
   function recoverDate(dateStr) {
+    state.subTab = 'missions';
     return loadMissionForDate(dateStr, true);
   }
 
   function backToTodayMission() {
+    state.subTab = 'missions';
     return loadMissionForDate(null, false);
+  }
+
+  function switchSubView(tabName) {
+    state.subTab = tabName;
+    renderOverview();
+    if (tabName === 'coach' && window.DHM_DASH) {
+      window.DHM_DASH.loadStudentInsightsPanel(document.getElementById('dhmCoachMount'));
+    }
   }
 
   function renderCalendarHtml() {
     if (!state.calendarDays || !state.calendarDays.length) return '';
     const icons = {
-      completed: '✅',
-      recovered: '🔄',
-      missed: '⏳',
-      holiday: '🎉',
-      sunday: '☀️',
-      exam: '📝',
-      active: '🎯'
+      completed: '✅', recovered: '🔄', missed: '⏳',
+      holiday: '🎉', sunday: '☀️', exam: '📝', active: '🎯'
     };
     const cells = state.calendarDays.map(function (day) {
       const clickable = day.kind === 'missed';
@@ -226,7 +274,7 @@
 
     if (d.is_recovery_mode) {
       return '<div class="dhm-recovery-banner" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">' +
-        '<div><strong>🔄 छूटे हुए दिन की रिकवरी (Missed-Day Recovery): ' + dhmEsc(d.mission_date) + '</strong>' +
+        '<div><strong>🔄 छूटे हुए दिन की रिकवरी: ' + dhmEsc(d.mission_date) + '</strong>' +
         '<div style="font-size:0.84rem; color:#78350f;">इसे पूरा करने से आज या आने वाले दिनों के मिशन प्रभावित नहीं होंगे।</div></div>' +
         '<button type="button" class="btn btn-primary" onclick="DHM.backToTodayMission()">📅 आज के मिशन पर लौटें</button>' +
       '</div>';
@@ -239,7 +287,6 @@
 
     return '<div class="dhm-recovery-banner">' +
       '<strong>⏳ पिछले छूटे हुए मिशन पूरा करें (Missed-Day Recovery):</strong>' +
-      '<p style="font-size:0.84rem; color:#78350f; margin-top:4px;">आप बिना किसी पुराने प्रश्न के दोहराव के पिछले छूटे हुए दिन भी पूरे कर सकते हैं:</p>' +
       '<div class="dhm-recovery-chips">' + chips + '</div>' +
     '</div>';
   }
@@ -264,15 +311,28 @@
           '<span class="dhm-stat-pill">⚡ मिशन XP: ' + (prof.total_xp || 0) + '</span>' +
           '<span class="dhm-stat-pill">⭐ सितारे: ' + (prof.total_stars || 0) + '</span>' +
           '<span class="dhm-stat-pill">🔥 स्ट्रीक: ' + (prof.current_streak || 0) + ' दिन</span>' +
+          (d.target_difficulty ? '<span class="dhm-stat-pill">🎚️ स्तर: ' + d.target_difficulty + '/5</span>' : '') +
         '</div>' +
+      '</div>' +
+      '<div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">' +
+        '<button type="button" class="btn ' + (state.subTab === 'missions' ? 'btn-primary' : 'btn-outline') + '" style="min-height:46px;" onclick="DHM.switchSubView(\'missions\')">🎯 आज के 5 मिशन (Daily Missions)</button>' +
+        '<button type="button" class="btn ' + (state.subTab === 'coach' ? 'btn-primary' : 'btn-outline') + '" style="min-height:46px;" onclick="DHM.switchSubView(\'coach\')">🧠 कमज़ोर विषय, विशेष अभ्यास व रिपोर्ट</button>' +
       '</div>';
+
+    if (state.subTab === 'coach') {
+      root.innerHTML = headerHero + '<div id="dhmCoachMount"></div>';
+      if (window.DHM_DASH) {
+        window.DHM_DASH.loadStudentInsightsPanel(document.getElementById('dhmCoachMount'));
+      }
+      return;
+    }
 
     if (d.locked_until_publish) {
       root.innerHTML = headerHero + renderMissedRecoveryBanner(d) + renderCalendarHtml() +
         '<div class="card" style="text-align:center; padding:26px;">' +
           '<div style="font-size:2.4rem; margin-bottom:8px;">⏰</div>' +
           '<h3>आज का नया मिशन सुबह ' + dhmEsc(d.publish_time_ist) + ' (IST) पर खुलेगा!</h3>' +
-          '<p style="color:#475569; margin:8px 0 14px;">तब तक आप ऊपर दिए गए किसी छूटे हुए दिन की रिकवरी कर सकते हैं या 12 Hindi Games खेल सकते हैं।</p>' +
+          '<p style="color:#475569; margin:8px 0 14px;">तब तक आप छूटे हुए दिन की रिकवरी या कमज़ोर विषय का अभ्यास कर सकते हैं।</p>' +
           '<button type="button" class="btn btn-primary" onclick="DHM.loadToday()">🔄 अभी जाँचें (Refresh)</button>' +
         '</div>';
       return;
@@ -282,7 +342,7 @@
       root.innerHTML = headerHero + renderMissedRecoveryBanner(d) + renderCalendarHtml() +
         '<div class="card" style="text-align:center; padding:24px;">' +
           '<h3>☀️ आज रविवार विश्राम दिवस है (Sunday Break)</h3>' +
-          '<p style="color:#475569; margin:8px 0 14px;">आपकी स्ट्रीक सुरक्षित है! चाहें तो आज भी अभ्यास कर सकते हैं या छूटे हुए दिन पूरे कर सकते हैं।</p>' +
+          '<p style="color:#475569; margin:8px 0 14px;">आपकी स्ट्रीक सुरक्षित है! चाहें तो आज भी अभ्यास कर सकते हैं।</p>' +
           '<button type="button" class="btn btn-primary" onclick="DHM.recoverDate(\'' + dhmEsc(d.mission_date) + '\')">🎯 फिर भी आज का अभ्यास खोलें</button>' +
         '</div>';
       return;
@@ -292,7 +352,7 @@
       root.innerHTML = headerHero + renderMissedRecoveryBanner(d) + renderCalendarHtml() +
         '<div class="card" style="text-align:center; padding:24px;">' +
           '<h3>🎉 आज घोषित अवकाश है (Holiday)</h3>' +
-          '<p style="color:#475569; margin-top:8px;">आपकी स्ट्रीक सुरक्षित है! आप चाहें तो 12 Hindi Games या भाषा सफ़र का आनंद ले सकते हैं।</p>' +
+          '<p style="color:#475569; margin-top:8px;">आपकी स्ट्रीक सुरक्षित है! आप चाहें तो 12 Hindi Games या कमज़ोर विषय का अभ्यास कर सकते हैं।</p>' +
         '</div>';
       return;
     }
@@ -340,17 +400,14 @@
       '<div class="dhm-mission-grid">' + cardsHtml + '</div>';
   }
 
-  function startMission(allocationId) {
-    if (!state.data || !state.data.missions) return;
-    const m = state.data.missions.find(function (x) { return x.allocation_id === allocationId; });
-    if (!m) return;
-
+  function launchActivityObject(m, isRemedial) {
     clearMissionTimer();
     state.activeMission = m;
+    state.isRemedialRun = Boolean(isRemedial);
     state.selectedValue = '';
     state.isSubmitting = false;
     state.lastResult = null;
-    state.secondsLeft = Number(state.data.duration_sec) || 300;
+    state.secondsLeft = (state.data && Number(state.data.duration_sec)) || 300;
     state.startedAt = Date.now();
     state.extra = window.DHM_ACTIVITIES ? window.DHM_ACTIVITIES.initActivityState(m) : { mode: 'choice' };
 
@@ -372,6 +429,25 @@
         if (typeof showToast === 'function') showToast('⏱️ 5 मिनट पूरे हुए! कृपया अपना उत्तर जमा करें।');
       }
     }, 1000);
+  }
+
+  function startMission(allocationId) {
+    if (!state.data || !state.data.missions) return;
+    const m = state.data.missions.find(function (x) { return x.allocation_id === allocationId; });
+    if (m) launchActivityObject(m, false);
+  }
+
+  function startRemedial(remObj) {
+    if (!remObj) return;
+    launchActivityObject({
+      remedial_id: remObj.remedial_id,
+      slot_number: '★',
+      activity_type: remObj.activity_type,
+      skill_domain: remObj.skill_domain,
+      title_hi: remObj.title_hi,
+      instruction_te: remObj.instruction_te || remObj.note_te,
+      payload: remObj.payload
+    }, true);
   }
 
   function renderRunner() {
@@ -405,7 +481,9 @@
 
     let actionsHtml = '';
     if (state.lastResult) {
-      actionsHtml = '<button type="button" class="btn btn-primary" onclick="DHM.loadToday()">अगला मिशन देखें (Next Mission) ▶</button>';
+      actionsHtml = state.isRemedialRun
+        ? '<button type="button" class="btn btn-primary" onclick="DHM.switchSubView(\'coach\')">← कोच रिपोर्ट पर लौटें</button>'
+        : '<button type="button" class="btn btn-primary" onclick="DHM.loadToday()">अगला मिशन देखें (Next Mission) ▶</button>';
     } else if (mode === 'tiles') {
       actionsHtml =
         '<button type="button" class="btn btn-primary" ' + (locked ? 'disabled' : '') + ' onclick="DHM.submitAnswer()">✅ जाँचें (Check)</button>' +
@@ -424,10 +502,12 @@
         '<button type="button" class="btn btn-outline" ' + (locked ? 'disabled' : '') + ' onclick="DHM.backToOverview()">← वापस जाएं (Back)</button>';
     }
 
+    const slotTag = state.isRemedialRun ? '🎯 विशेष सुधार अभ्यास' : 'मिशन ' + m.slot_number + ' / 5';
+
     root.innerHTML =
       '<div class="dhm-runner">' +
         '<div class="dhm-timer-bar">' +
-          '<div><span class="dhm-slot-badge">मिशन ' + m.slot_number + ' / 5</span> <strong style="margin-left:8px; font-size:0.9rem;">' + dhmEsc(label) + '</strong></div>' +
+          '<div><span class="dhm-slot-badge">' + slotTag + '</span> <strong style="margin-left:8px; font-size:0.9rem;">' + dhmEsc(label) + '</strong></div>' +
           '<div id="dhmTimerClock" class="dhm-timer-clock ' + (state.secondsLeft <= 30 ? 'warn' : '') + '">⏱️ ' + formatClock(state.secondsLeft) + '</div>' +
         '</div>' +
         '<div class="dhm-prompt-box">' +
@@ -472,19 +552,31 @@
     renderRunner();
 
     const elapsedSec = Math.round((Date.now() - state.startedAt) / 1000);
-    const idempotencyKey = 'dhm_' + m.allocation_id + '_' + currentUser.student_uid;
 
     try {
-      const { data, error } = await sb.rpc('dhm_submit_activity_attempt', {
-        p_student_uid: currentUser.student_uid,
-        p_password: currentUser.password,
-        p_allocation_id: m.allocation_id,
-        p_idempotency_key: idempotencyKey,
-        p_submitted_answer: subPayload,
-        p_time_spent_sec: elapsedSec
-      });
+      let rpcRes;
+      if (state.isRemedialRun) {
+        rpcRes = await sb.rpc('dhm_submit_remedial_attempt', {
+          p_student_uid: currentUser.student_uid,
+          p_password: currentUser.password,
+          p_remedial_id: m.remedial_id,
+          p_submitted_answer: subPayload,
+          p_time_spent_sec: elapsedSec
+        });
+      } else {
+        const idempotencyKey = 'dhm_' + m.allocation_id + '_' + currentUser.student_uid;
+        rpcRes = await sb.rpc('dhm_submit_activity_attempt', {
+          p_student_uid: currentUser.student_uid,
+          p_password: currentUser.password,
+          p_allocation_id: m.allocation_id,
+          p_idempotency_key: idempotencyKey,
+          p_submitted_answer: subPayload,
+          p_time_spent_sec: elapsedSec
+        });
+      }
 
-      if (error) throw error;
+      if (rpcRes.error) throw rpcRes.error;
+      const data = rpcRes.data;
       if (!data || !data.ok) throw new Error((data && data.error) || 'Submission failed');
 
       clearMissionTimer();
@@ -527,7 +619,9 @@
     loadToday: loadToday,
     recoverDate: recoverDate,
     backToTodayMission: backToTodayMission,
+    switchSubView: switchSubView,
     startMission: startMission,
+    startRemedial: startRemedial,
     pickAndSubmit: pickAndSubmit,
     actAction: actAction,
     submitAnswer: submitAnswer,
