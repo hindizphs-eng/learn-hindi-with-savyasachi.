@@ -1,20 +1,11 @@
-/* ===== दैनिक हिंदी मिशन (Daily Hindi Mission) Engine - Self-Healing ===== */
+/* ===== दैनिक हिंदी मिशन (Daily Hindi Mission) Engine - Phase 3 ===== */
 (function () {
-  const TYPE_LABELS = {
-    vocab_challenge: '📖 शब्द ज्ञान (Vocabulary)',
-    matra_mission: '✍️ मात्रा व वर्तनी (Matra Mission)',
-    sentence_builder: '🧩 वाक्य निर्माण (Sentence Builder)',
-    fill_blanks: '📝 रिक्त स्थान (Fill in the Blanks)',
-    translation_bridge: '🌉 तेलुगु-हिंदी अनुवाद (Translation)'
-  };
-
   const state = {
     loading: false,
     data: null,
     activeMission: null,
     selectedValue: '',
-    tileBank: [],
-    placedIndices: [],
+    extra: null,
     timerId: null,
     secondsLeft: 300,
     startedAt: 0,
@@ -46,20 +37,16 @@
   function hideAllStudentPanelsExcept(keepId) {
     const stuView = document.getElementById('studentView');
     if (!stuView) return;
+    const keepIds = new Set([
+      'stuSubTabsBar', 'stuWelcome', 'stuMeta', 'stuLevelBadge', 'stuQuickAvgBadge',
+      'stuLiveComboPill', 'stuAvatarBtn', 'stuAvatarPickerBar', 'stuStatXp',
+      'stuStatStreak', 'stuStatHearts', 'stuLevelNextLabel', 'stuXpBarText',
+      'stuXpProgressFill', 'stuAchievementsRow', 'stuQuoteHi', 'stuQuoteEn', 'stuSpeedBar'
+    ]);
     stuView.querySelectorAll('[id^="stu-"]').forEach(function (el) {
-      if (el.id === 'stuSubTabsBar' || el.id === 'stuWelcome' || el.id === 'stuMeta' ||
-          el.id === 'stuLevelBadge' || el.id === 'stuQuickAvgBadge' || el.id === 'stuLiveComboPill' ||
-          el.id === 'stuAvatarBtn' || el.id === 'stuAvatarPickerBar' || el.id === 'stuStatXp' ||
-          el.id === 'stuStatStreak' || el.id === 'stuStatHearts' || el.id === 'stuLevelNextLabel' ||
-          el.id === 'stuXpBarText' || el.id === 'stuXpProgressFill' || el.id === 'stuAchievementsRow' ||
-          el.id === 'stuQuoteHi' || el.id === 'stuQuoteEn' || el.id === 'stuSpeedBar') {
-        return;
-      }
-      if (el.id === keepId) {
-        el.classList.remove('hidden');
-      } else {
-        el.classList.add('hidden');
-      }
+      if (keepIds.has(el.id)) return;
+      if (el.id === keepId) el.classList.remove('hidden');
+      else el.classList.add('hidden');
     });
   }
 
@@ -79,7 +66,6 @@
     const bar = document.getElementById('stuSubTabsBar');
     if (!stuView || !bar || stuView.classList.contains('hidden')) return;
 
-    // Bind listener so clicking any other tab hides stu-dhm cleanly
     if (!bar.dataset.dhmListenerAttached) {
       bar.addEventListener('click', function (e) {
         const clickedTab = e.target.closest('.sub-tab');
@@ -92,19 +78,16 @@
       bar.dataset.dhmListenerAttached = 'true';
     }
 
-    // Inject the golden tab button if missing
     if (!bar.querySelector('[data-tab="stu-dhm"]')) {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'sub-tab';
+      btn.className = 'sub-tab dhm-tab-btn';
       btn.setAttribute('data-tab', 'stu-dhm');
-      btn.style.cssText = 'border:2px solid #d97706; background:linear-gradient(135deg,#fffbeb,#fef3c7); color:#92400e; font-weight:800;';
       btn.textContent = '🌟 दैनिक हिंदी मिशन (365-Day)';
       btn.onclick = function () { openDhmTab(btn); };
       bar.insertBefore(btn, bar.firstChild);
     }
 
-    // Inject the view container if missing
     if (!document.getElementById('stu-dhm')) {
       const div = document.createElement('div');
       div.id = 'stu-dhm';
@@ -192,22 +175,22 @@
     const cardsHtml = missions.length
       ? missions.map(function (m) {
           const isDone = m.status === 'completed';
-          const label = TYPE_LABELS[m.activity_type] || m.activity_type;
+          const label = window.DHM_ACTIVITIES ? window.DHM_ACTIVITIES.getLabel(m.activity_type) : m.activity_type;
           return (
             '<div class="dhm-card ' + (isDone ? 'completed' : '') + '">' +
               '<div>' +
-                '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">' +
+                '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">' +
                   '<span class="dhm-slot-badge">मिशन ' + m.slot_number + ' / 5</span>' +
-                  '<span style="font-size:0.78rem; color:#475569; font-weight:600;">⏱️ 5 min</span>' +
+                  '<span style="font-size:0.8rem; color:#475569; font-weight:600;">⏱️ 5 min</span>' +
                 '</div>' +
-                '<div style="font-size:0.8rem; color:#047857; font-weight:700; margin-bottom:4px;">' + dhmEsc(label) + '</div>' +
-                '<h4 class="hindi" style="font-size:1.08rem; color:#0f172a;">' + dhmEsc(m.title_hi) + '</h4>' +
-                '<p style="font-size:0.82rem; color:#64748b; margin-top:4px;">' + dhmEsc(m.instruction_te) + '</p>' +
+                '<div style="font-size:0.82rem; color:#047857; font-weight:700; margin-bottom:6px;">' + dhmEsc(label) + '</div>' +
+                '<h4 class="hindi" style="font-size:1.12rem; color:#0f172a;">' + dhmEsc(m.title_hi) + '</h4>' +
+                '<p style="font-size:0.84rem; color:#64748b; margin-top:6px;">' + dhmEsc(m.instruction_te) + '</p>' +
               '</div>' +
               '<div>' +
                 (isDone
-                  ? '<span class="badge" style="width:100%; text-align:center; padding:8px;">✅ पूरा हुआ (Completed)</span>'
-                  : '<button type="button" class="btn btn-primary" style="width:100%; min-height:44px;" onclick="DHM.startMission(\'' + dhmEsc(m.allocation_id) + '\')">▶️ शुरू करें (Start)</button>') +
+                  ? '<span class="badge" style="width:100%; text-align:center; padding:10px; font-size:0.86rem;">✅ पूरा हुआ (Completed)</span>'
+                  : '<button type="button" class="btn btn-primary" style="width:100%; min-height:48px; font-size:0.95rem;" onclick="DHM.startMission(\'' + dhmEsc(m.allocation_id) + '\')">▶️ शुरू करें (Start)</button>') +
               '</div>' +
             '</div>'
           );
@@ -220,9 +203,9 @@
           '<div>' +
             '<span class="badge badge-amber">📅 ' + dhmEsc(d.mission_date) + ' • कक्षा ' + dhmEsc(d.class_level) + '</span>' +
             '<h3 class="hindi">🌟 दैनिक हिंदी मिशन (Daily Hindi Mission)</h3>' +
-            '<p style="font-size:0.86rem; opacity:0.95;">प्रतिदिन 5 अनोखी गतिविधियाँ (लगभग 25 मिनट) • 365 दिन बिना दोहराव!</p>' +
+            '<p style="font-size:0.88rem; opacity:0.95;">प्रतिदिन 5 अनोखी गतिविधियाँ (लगभग 25 मिनट) • 365 दिन बिना दोहराव!</p>' +
           '</div>' +
-          '<div style="font-size:1.25rem; font-weight:800; background:rgba(255,255,255,0.18); padding:10px 16px; border-radius:14px;">' +
+          '<div style="font-size:1.25rem; font-weight:800; background:rgba(255,255,255,0.18); padding:10px 18px; border-radius:14px;">' +
             doneCount + ' / ' + missions.length + ' पूर्ण' +
           '</div>' +
         '</div>' +
@@ -243,19 +226,17 @@
     clearMissionTimer();
     state.activeMission = m;
     state.selectedValue = '';
-    state.placedIndices = [];
     state.isSubmitting = false;
     state.lastResult = null;
     state.secondsLeft = Number(state.data.duration_sec) || 300;
     state.startedAt = Date.now();
-
-    if (m.activity_type === 'sentence_builder' && m.payload && Array.isArray(m.payload.tiles)) {
-      state.tileBank = m.payload.tiles.map(function (t, i) { return { text: t, used: false, idx: i }; });
-    } else {
-      state.tileBank = [];
-    }
+    state.extra = window.DHM_ACTIVITIES ? window.DHM_ACTIVITIES.initActivityState(m) : { mode: 'choice' };
 
     renderRunner();
+
+    if (m.payload && m.payload.auto_speak && m.payload.speak && typeof speakHindi === 'function') {
+      setTimeout(function () { speakHindi(m.payload.speak, 0.88); }, 250);
+    }
 
     state.timerId = setInterval(function () {
       state.secondsLeft--;
@@ -277,104 +258,96 @@
     if (!root || !m) return;
 
     const p = m.payload || {};
-    const label = TYPE_LABELS[m.activity_type] || m.activity_type;
-    let bodyHtml = '';
+    const label = window.DHM_ACTIVITIES ? window.DHM_ACTIVITIES.getLabel(m.activity_type) : m.activity_type;
+    const mode = state.extra ? state.extra.mode : 'choice';
+    const locked = Boolean(state.lastResult || state.isSubmitting);
 
-    if (m.activity_type === 'sentence_builder') {
-      const trayHtml = state.placedIndices.length
-        ? state.placedIndices.map(function (bankIdx, pos) {
-            return '<button type="button" class="dhm-tile in-tray" ' + (state.lastResult ? 'disabled' : '') +
-              ' onclick="DHM.removeTile(' + pos + ')">' + dhmEsc(state.tileBank[bankIdx].text) + ' ✕</button>';
-          }).join('')
-        : '<span style="color:#64748b; font-size:0.88rem;">नीचे दिए शब्दों पर एक-एक करके टैप करें (Tap words below in order)...</span>';
-
-      const bankHtml = state.tileBank.map(function (tile, idx) {
-        return '<button type="button" class="dhm-tile" ' + ((tile.used || state.lastResult) ? 'disabled' : '') +
-          ' onclick="DHM.addTile(' + idx + ')">' + dhmEsc(tile.text) + '</button>';
-      }).join('');
-
-      bodyHtml = '<div class="dhm-tile-tray">' + trayHtml + '</div><div style="display:flex; flex-wrap:wrap; gap:8px;">' + bankHtml + '</div>';
-    } else {
-      const opts = Array.isArray(p.options) ? p.options : [];
-      bodyHtml = opts.map(function (opt) {
-        const isSel = state.selectedValue === opt;
-        return '<button type="button" class="dhm-opt-btn ' + (isSel ? 'selected' : '') + '" ' +
-          (state.lastResult ? 'disabled' : '') +
-          ' data-val="' + dhmEsc(opt) + '" onclick="DHM.pickOption(this.dataset.val)">' + dhmEsc(opt) + '</button>';
-      }).join('');
-    }
+    const visualOrPassage = window.DHM_ACTIVITIES ? window.DHM_ACTIVITIES.renderPassageOrVisual(p) : '';
+    const bodyHtml = window.DHM_ACTIVITIES ? window.DHM_ACTIVITIES.renderBody(m, state, locked) : '';
 
     let fbHtml = '';
     if (state.lastResult) {
       const r = state.lastResult;
       fbHtml =
         '<div class="dhm-feedback ' + (r.is_correct ? 'ok' : 'err') + '">' +
-          '<div style="font-weight:800; font-size:1.02rem; margin-bottom:4px;">' +
+          '<div style="font-weight:800; font-size:1.05rem; margin-bottom:6px;">' +
             (r.is_correct
-              ? '🎉 शाबाश! बिल्कुल सही उत्तर! (+' + r.xp_awarded + ' XP • ' + r.stars_awarded + ' ⭐)'
-              : '💡 अच्छा प्रयास! सही उत्तर है: "' + dhmEsc(r.correct_answer) + '" (+' + r.xp_awarded + ' XP प्रयास पुरस्कार)') +
+              ? '🎉 शाबाश! बिल्कुल सही उत्तर! (' + r.score + '/' + r.total + ' • +' + r.xp_awarded + ' XP • ' + r.stars_awarded + ' ⭐)'
+              : '💡 अच्छा प्रयास! स्कोर: ' + r.score + '/' + r.total +
+                (r.correct_answer ? ' • सही उत्तर: "' + dhmEsc(r.correct_answer) + '"' : '') +
+                ' (+' + r.xp_awarded + ' XP)') +
           '</div>' +
-          (r.explanation_te ? '<div style="margin-top:4px;">📘 ' + dhmEsc(r.explanation_te) + '</div>' : '') +
+          (r.explanation_te ? '<div style="margin-top:6px;">📘 ' + dhmEsc(r.explanation_te) + '</div>' : '') +
         '</div>';
+    }
+
+    let actionsHtml = '';
+    if (state.lastResult) {
+      actionsHtml = '<button type="button" class="btn btn-primary" onclick="DHM.loadToday()">अगला मिशन देखें (Next Mission) ▶</button>';
+    } else if (mode === 'tiles') {
+      actionsHtml =
+        '<button type="button" class="btn btn-primary" ' + (locked ? 'disabled' : '') + ' onclick="DHM.submitAnswer()">✅ जाँचें (Check)</button>' +
+        '<button type="button" class="btn btn-outline" ' + (locked ? 'disabled' : '') + ' onclick="DHM.actAction(\'clearTiles\')">🔄 साफ़ करें (Clear)</button>' +
+        '<button type="button" class="btn btn-outline" ' + (locked ? 'disabled' : '') + ' onclick="DHM.backToOverview()">← वापस जाएं</button>';
+    } else if (mode === 'matching') {
+      actionsHtml =
+        '<button type="button" class="btn btn-outline" ' + (locked ? 'disabled' : '') + ' onclick="DHM.actAction(\'resetMatch\')">🔄 जोड़ी फिर से मिलाएं</button>' +
+        '<button type="button" class="btn btn-outline" ' + (locked ? 'disabled' : '') + ' onclick="DHM.backToOverview()">← वापस जाएं</button>';
+    } else if (mode === 'classify' || mode === 'speaking' || mode === 'writing') {
+      actionsHtml =
+        '<button type="button" class="btn btn-primary" ' + (locked ? 'disabled' : '') + ' onclick="DHM.submitAnswer()">✅ उत्तर जमा करें (Submit)</button>' +
+        '<button type="button" class="btn btn-outline" ' + (locked ? 'disabled' : '') + ' onclick="DHM.backToOverview()">← वापस जाएं</button>';
+    } else {
+      actionsHtml =
+        '<button type="button" class="btn btn-outline" ' + (locked ? 'disabled' : '') + ' onclick="DHM.backToOverview()">← वापस जाएं (Back)</button>';
     }
 
     root.innerHTML =
       '<div class="dhm-runner">' +
         '<div class="dhm-timer-bar">' +
-          '<div><span class="dhm-slot-badge">मिशन ' + m.slot_number + ' / 5</span> <strong style="margin-left:6px; font-size:0.88rem;">' + dhmEsc(label) + '</strong></div>' +
+          '<div><span class="dhm-slot-badge">मिशन ' + m.slot_number + ' / 5</span> <strong style="margin-left:8px; font-size:0.9rem;">' + dhmEsc(label) + '</strong></div>' +
           '<div id="dhmTimerClock" class="dhm-timer-clock ' + (state.secondsLeft <= 30 ? 'warn' : '') + '">⏱️ ' + formatClock(state.secondsLeft) + '</div>' +
         '</div>' +
         '<div class="dhm-prompt-box">' +
+          visualOrPassage +
           '<div class="dhm-prompt-hi">' + dhmEsc(p.prompt_hi || m.title_hi) + '</div>' +
           (p.hint_te ? '<div class="dhm-hint-te">💡 తెలుగు సూచన: ' + dhmEsc(p.hint_te) + '</div>' : '') +
-          (p.speak ? '<button type="button" class="btn btn-outline" style="margin-top:10px; padding:6px 12px;" data-speak="' + dhmEsc(p.speak) + '" onclick="speakHindi(this.dataset.speak)">🔊 सुनें (Listen Hindi)</button>' : '') +
+          (p.speak ? '<div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">' +
+            '<button type="button" class="btn btn-outline" style="padding:8px 14px;" data-speak="' + dhmEsc(p.speak) + '" onclick="speakHindi(this.dataset.speak, 0.9)">🔊 सुनें (Listen)</button>' +
+            '<button type="button" class="btn btn-outline" style="padding:8px 14px;" data-speak="' + dhmEsc(p.speak) + '" onclick="speakHindi(this.dataset.speak, 0.65)">🐢 धीरे सुनें (Slow)</button>' +
+          '</div>' : '') +
         '</div>' +
-        '<div>' + bodyHtml + '</div>' +
+        bodyHtml +
         fbHtml +
-        '<div class="dhm-actions">' +
-          (!state.lastResult
-            ? '<button type="button" id="dhmSubmitBtn" class="btn btn-primary" style="min-height:46px;" onclick="DHM.submitAnswer()">✅ उत्तर जमा करें (Submit)</button>' +
-              '<button type="button" class="btn btn-outline" onclick="DHM.backToOverview()">← वापस जाएं</button>'
-            : '<button type="button" class="btn btn-primary" style="min-height:46px;" onclick="DHM.loadToday()">अगला मिशन देखें ▶</button>') +
-        '</div>' +
+        '<div class="dhm-actions">' + actionsHtml + '</div>' +
       '</div>';
   }
 
-  function pickOption(val) {
-    if (state.lastResult) return;
+  function pickAndSubmit(val) {
+    if (state.lastResult || state.isSubmitting) return;
     state.selectedValue = val;
-    renderRunner();
+    submitAnswer();
   }
 
-  function addTile(idx) {
-    if (state.lastResult || !state.tileBank[idx] || state.tileBank[idx].used) return;
-    state.tileBank[idx].used = true;
-    state.placedIndices.push(idx);
-    renderRunner();
-  }
-
-  function removeTile(pos) {
-    if (state.lastResult) return;
-    const bankIdx = state.placedIndices.splice(pos, 1)[0];
-    if (state.tileBank[bankIdx]) state.tileBank[bankIdx].used = false;
-    renderRunner();
+  function actAction(action, arg1, arg2) {
+    if (state.lastResult || state.isSubmitting || !window.DHM_ACTIVITIES) return;
+    window.DHM_ACTIVITIES.handleAction(state, action, arg1, arg2, renderRunner, submitAnswer);
   }
 
   async function submitAnswer() {
-    if (state.isSubmitting || !state.activeMission) return;
+    if (state.isSubmitting || state.lastResult || !state.activeMission) return;
     const m = state.activeMission;
-    const answerVal = m.activity_type === 'sentence_builder'
-      ? state.placedIndices.map(function (i) { return state.tileBank[i].text; }).join(' ').trim()
-      : String(state.selectedValue || '').trim();
+    const subPayload = window.DHM_ACTIVITIES
+      ? window.DHM_ACTIVITIES.buildSubmissionPayload(m, state)
+      : (state.selectedValue ? { value: state.selectedValue } : null);
 
-    if (!answerVal) {
-      if (typeof showToast === 'function') showToast('कृपया पहले अपना उत्तर चुनें।');
+    if (!subPayload) {
+      if (typeof showToast === 'function') showToast('कृपया पहले सभी भाग पूरे करें।');
       return;
     }
 
     state.isSubmitting = true;
-    const btn = document.getElementById('dhmSubmitBtn');
-    if (btn) { btn.disabled = true; btn.textContent = '⏳ जाँच हो रही है...'; }
+    renderRunner();
 
     const elapsedSec = Math.round((Date.now() - state.startedAt) / 1000);
     const idempotencyKey = 'dhm_' + m.allocation_id + '_' + currentUser.student_uid;
@@ -385,7 +358,7 @@
         p_password: currentUser.password,
         p_allocation_id: m.allocation_id,
         p_idempotency_key: idempotencyKey,
-        p_submitted_answer: { value: answerVal },
+        p_submitted_answer: subPayload,
         p_time_spent_sec: elapsedSec
       });
 
@@ -405,7 +378,7 @@
       if (data.is_correct) {
         if (typeof playSfx === 'function') playSfx('fanfare');
         if (typeof triggerCelebrationConfetti === 'function') triggerCelebrationConfetti();
-        if (typeof speakHindi === 'function') speakHindi('शाबाश! बिल्कुल सही उत्तर!');
+        if (typeof speakHindi === 'function') speakHindi('शाबाश! बहुत बढ़िया!');
       } else {
         if (typeof playSfx === 'function') playSfx('wrong');
       }
@@ -413,10 +386,12 @@
       renderRunner();
     } catch (err) {
       if (typeof showToast === 'function') showToast('⚠️ सबमिट नहीं हो सका: ' + (err.message || 'Retry'));
-      if (btn) { btn.disabled = false; btn.textContent = '✅ उत्तर जमा करें (Submit)'; }
-    } finally {
       state.isSubmitting = false;
+      renderRunner();
+      return;
     }
+
+    state.isSubmitting = false;
   }
 
   function backToOverview() {
@@ -429,9 +404,8 @@
     openTab: openDhmTab,
     loadToday: loadToday,
     startMission: startMission,
-    pickOption: pickOption,
-    addTile: addTile,
-    removeTile: removeTile,
+    pickAndSubmit: pickAndSubmit,
+    actAction: actAction,
     submitAnswer: submitAnswer,
     backToOverview: backToOverview
   };
