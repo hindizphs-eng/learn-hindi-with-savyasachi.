@@ -23,6 +23,27 @@
     return true;
   }
 
+  function findActiveStudentContainer() {
+    var candidates = [
+      document.getElementById('studentView'),
+      document.getElementById('stuView'),
+      document.getElementById('studentDashboard'),
+      document.getElementById('stuSubTabsBar') && document.getElementById('stuSubTabsBar').parentElement
+    ];
+    for (var i = 0; i < candidates.length; i++) {
+      if (candidates[i] && isVisible(candidates[i])) {
+        return candidates[i];
+      }
+    }
+    var byRole = (typeof window.currentUser !== 'undefined' && window.currentUser && window.currentUser.role === 'student');
+    if (byRole) {
+      var subBar = document.querySelector('#stuSubTabsBar, .sub-tabs, [class*="student"][class*="view"]:not(.hidden)');
+      if (subBar) return subBar.parentElement || subBar;
+      return document.body;
+    }
+    return null;
+  }
+
   function getApiKey() {
     var inp = document.getElementById('dhmChatApiKeyInput');
     if (inp && inp.value && inp.value.trim()) return inp.value.trim();
@@ -234,40 +255,44 @@
   }
 
   function ensureTutorLauncherInjected() {
-    var stuView = document.getElementById('studentView');
-    if (!stuView || !isVisible(stuView)) return;
+    var target = findActiveStudentContainer();
+    if (!target) return;
 
     var row = document.getElementById('dhmAiTutorLaunchRow');
     if (!row) {
       row = document.createElement('div');
       row.id = 'dhmAiTutorLaunchRow';
-      row.style.cssText = 'display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 12px;';
+      row.style.cssText = 'display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 12px; position:relative; z-index:5;';
 
       var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'btn btn-primary';
-      btn.style.cssText = 'min-height:44px; font-weight:700;';
+      btn.style.cssText = 'min-height:44px; font-weight:700; display:inline-flex; align-items:center; visibility:visible; opacity:1;';
       btn.textContent = '💬 हिंदी AI मित्र';
-      btn.onclick = function () { openTutorChat(); };
+      btn.onclick = function (ev) {
+        if (ev) ev.preventDefault();
+        openTutorChat();
+      };
       row.appendChild(btn);
-
-      var bar = document.getElementById('stuSubTabsBar');
-      if (bar && bar.parentNode) {
-        bar.parentNode.insertBefore(row, bar.nextSibling);
-      } else {
-        stuView.insertBefore(row, stuView.firstChild);
-      }
     }
 
-    if (!document.getElementById('dhmAiTutorBox')) {
-      var box = document.createElement('div');
+    var bar = document.getElementById('stuSubTabsBar') || target.querySelector('.sub-tabs');
+    if (bar && bar.parentNode) {
+      if (row.parentNode !== bar.parentNode || row.previousElementSibling !== bar) {
+        bar.parentNode.insertBefore(row, bar.nextSibling);
+      }
+    } else if (row.parentNode !== target) {
+      target.insertBefore(row, target.firstChild);
+    }
+
+    var box = document.getElementById('dhmAiTutorBox');
+    if (!box) {
+      box = document.createElement('div');
       box.id = 'dhmAiTutorBox';
       box.className = 'hidden';
-      if (row.parentNode) {
-        row.parentNode.insertBefore(box, row.nextSibling);
-      } else {
-        stuView.appendChild(box);
-      }
+    }
+    if (box.parentNode !== row.parentNode || box.previousElementSibling !== row) {
+      row.parentNode.insertBefore(box, row.nextSibling);
     }
   }
 
@@ -293,7 +318,7 @@
 
   function startChatWatcher() {
     ensureTutorLauncherInjected();
-    setInterval(ensureTutorLauncherInjected, 800);
+    setInterval(ensureTutorLauncherInjected, 500);
   }
 
   window.DHM_CHAT = {
