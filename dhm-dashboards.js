@@ -373,7 +373,7 @@
     var inp = document.getElementById('dhmInlineApiKey');
     var val = inp ? inp.value.trim() : '';
     if (!val) {
-      toast('Please paste your Google AI Studio Gemini API Key (AIza...) first.');
+      toast('Please paste your Gemini API Key (AQ... or AIza...) first.');
       return;
     }
     localStorage.setItem(DHM_KEY_STORAGE, val);
@@ -539,8 +539,8 @@
         '</div>' +
 
         '<div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; background:#fffbeb; border:1px solid #fcd34d; border-radius:10px; padding:8px 12px; margin-bottom:12px;">' +
-          '<span style="font-size:0.82rem; font-weight:700; color:#92400e;">🔑 Gemini API Key (Google AI Studio AIza...):</span>' +
-          '<input type="password" id="dhmInlineApiKey" value="' + esc(savedKey || '') + '" placeholder="Paste AIzaSy... key here if AI gives key error" style="margin:0; flex:1; min-width:210px; padding:7px 10px;" />' +
+          '<span style="font-size:0.82rem; font-weight:700; color:#92400e;">🔑 Gemini API Key (AQ... / AIza...):</span>' +
+          '<input type="password" id="dhmInlineApiKey" value="' + esc(savedKey || '') + '" placeholder="Paste AQ... or AIza... key here" style="margin:0; flex:1; min-width:210px; padding:7px 10px;" />' +
           '<button type="button" class="btn btn-secondary" style="padding:7px 12px; font-size:0.82rem;" onclick="DHM_DASH.saveDhmInlineApiKey()">💾 Save Key</button>' +
         '</div>' +
 
@@ -675,13 +675,17 @@
   }
 
   async function callGeminiDirectWithKey(apiKey, promptText) {
-    var models = ['gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-2.0-flash'];
+    var cleanKey = String(apiKey || '').trim();
+    var models = ['gemini-3.5-flash-lite', 'gemini-2.5-flash'];
     var lastErr = 'Gemini API request failed';
     for (var m = 0; m < models.length; m++) {
-      var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + models[m] + ':generateContent?key=' + encodeURIComponent(apiKey);
+      var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + models[m] + ':generateContent';
       var resp = await fetch(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': cleanKey
+        },
         body: JSON.stringify({
           contents: [{ parts: [{ text: promptText }] }]
         })
@@ -692,7 +696,6 @@
         if (txt) return txt;
       } else {
         lastErr = (j.error && j.error.message) || lastErr;
-        if (/API key not valid/i.test(lastErr)) throw new Error('API key not valid. Paste a valid Google AI Studio key (AIza...) in the yellow Gemini API Key box above.');
       }
     }
     throw new Error(lastErr);
@@ -732,7 +735,7 @@
           count: cnt
         });
       } else {
-        throw new Error('Paste your Google AI Studio Gemini API key (AIza...) in the yellow box above and click Save Key.');
+        throw new Error('Paste your Gemini API key (AQ... or AIza...) in the yellow box above and click Save Key.');
       }
 
       var cleaned = String(rawText || '').replace(/```[a-z]*\n?/gi, '').replace(/```/g, '').trim();
