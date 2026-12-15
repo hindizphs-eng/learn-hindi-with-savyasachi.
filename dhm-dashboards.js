@@ -676,7 +676,7 @@
 
   async function callGeminiDirectWithKey(apiKey, promptText) {
     var cleanKey = String(apiKey || '').trim();
-    var models = ['gemini-3.5-flash-lite', 'gemini-2.5-flash'];
+    var models = ['gemini-3.5-flash-lite', 'gemini-2.0-flash'];
     var lastErr = 'Gemini API request failed';
     for (var m = 0; m < models.length; m++) {
       var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + models[m] + ':generateContent';
