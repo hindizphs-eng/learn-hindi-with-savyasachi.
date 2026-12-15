@@ -1,8 +1,11 @@
-/* ===== दैनिक हिंदी मिशन (Daily Hindi Mission) Engine - Phase 3 ===== */
+/* ===== दैनिक हिंदी मिशन (Daily Hindi Mission) Engine - Phase 4 ===== */
 (function () {
   const state = {
     loading: false,
     data: null,
+    calendarDays: [],
+    currentTargetDate: null,
+    isRecoveryView: false,
     activeMission: null,
     selectedValue: '',
     extra: null,
@@ -58,7 +61,7 @@
     }
     if (btn) btn.classList.add('active');
     hideAllStudentPanelsExcept('stu-dhm');
-    loadToday();
+    loadMissionForDate(null, false);
   }
 
   function ensureStudentTabInjected() {
@@ -114,7 +117,19 @@
     setInterval(ensureStudentTabInjected, 1200);
   }
 
-  async function loadToday() {
+  async function loadCalendarStrip() {
+    try {
+      const { data } = await sb.rpc('dhm_get_student_calendar', {
+        p_student_uid: currentUser.student_uid,
+        p_password: currentUser.password
+      });
+      if (data && data.ok && Array.isArray(data.days)) {
+        state.calendarDays = data.days;
+      }
+    } catch (e) {}
+  }
+
+  async function loadMissionForDate(targetDate, isRecovery) {
     const root = document.getElementById('dhmRoot');
     if (!root) return;
     if (typeof currentUser === 'undefined' || !currentUser || currentUser.role !== 'student') {
@@ -124,14 +139,23 @@
 
     state.loading = true;
     state.activeMission = null;
+    state.currentTargetDate = targetDate || null;
+    state.isRecoveryView = Boolean(isRecovery);
     clearMissionTimer();
-    root.innerHTML = '<div class="card" style="text-align:center; padding:28px;">⏳ आपका आज का दैनिक हिंदी मिशन तैयार हो रहा है...</div>';
+    root.innerHTML = '<div class="card" style="text-align:center; padding:28px;">⏳ आपका दैनिक हिंदी मिशन तैयार हो रहा है...</div>';
+
+    const rpcParams = {
+      p_student_uid: currentUser.student_uid,
+      p_password: currentUser.password,
+      p_is_recovery: Boolean(isRecovery)
+    };
+    if (targetDate) rpcParams.p_mission_date = targetDate;
 
     try {
-      const { data, error } = await sb.rpc('dhm_get_or_assign_daily_mission', {
-        p_student_uid: currentUser.student_uid,
-        p_password: currentUser.password
-      });
+      const [{ data, error }] = await Promise.all([
+        sb.rpc('dhm_get_or_assign_daily_mission', rpcParams),
+        loadCalendarStrip()
+      ]);
 
       if (error) throw error;
       if (!data || !data.ok) {
@@ -154,27 +178,138 @@
     }
   }
 
+  function loadToday() {
+    return loadMissionForDate(state.currentTargetDate, state.isRecoveryView);
+  }
+
+  function recoverDate(dateStr) {
+    return loadMissionForDate(dateStr, true);
+  }
+
+  function backToTodayMission() {
+    return loadMissionForDate(null, false);
+  }
+
+  function renderCalendarHtml() {
+    if (!state.calendarDays || !state.calendarDays.length) return '';
+    const icons = {
+      completed: '✅',
+      recovered: '🔄',
+      missed: '⏳',
+      holiday: '🎉',
+      sunday: '☀️',
+      exam: '📝',
+      active: '🎯'
+    };
+    const cells = state.calendarDays.map(function (day) {
+      const clickable = day.kind === 'missed';
+      const clickAttr = clickable ? ' onclick="DHM.recoverDate(\'' + dhmEsc(day.date) + '\')" title="Click to recover missed day"' : '';
+      return '<div class="dhm-cal-day ' + dhmEsc(day.kind) + '"' + clickAttr + '>' +
+        '<div style="font-size:1rem;">' + (icons[day.kind] || '🎯') + '</div>' +
+        '<div>' + dhmEsc(day.day_label) + '</div>' +
+        '<div style="font-size:0.68rem; opacity:0.85;">' + day.completed + '/5</div>' +
+      '</div>';
+    }).join('');
+
+    return '<div class="card" style="padding:14px 16px; margin-bottom:16px;">' +
+      '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">' +
+        '<strong style="font-size:0.9rem;">📅 मेरी 365-दिन की यात्रा (हाल के 21 दिन)</strong>' +
+        '<span style="font-size:0.75rem; color:#64748b;">✅ पूर्ण • 🔄 रिकवर • ⏳ छूटा हुआ (क्लिक करें) • 🎉 अवकाश</span>' +
+      '</div>' +
+      '<div class="dhm-cal-strip">' + cells + '</div>' +
+    '</div>';
+  }
+
+  function renderMissedRecoveryBanner(d) {
+    const missed = Array.isArray(d.missed_days) ? d.missed_days : [];
+    if (!missed.length && !d.is_recovery_mode) return '';
+
+    if (d.is_recovery_mode) {
+      return '<div class="dhm-recovery-banner" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">' +
+        '<div><strong>🔄 छूटे हुए दिन की रिकवरी (Missed-Day Recovery): ' + dhmEsc(d.mission_date) + '</strong>' +
+        '<div style="font-size:0.84rem; color:#78350f;">इसे पूरा करने से आज या आने वाले दिनों के मिशन प्रभावित नहीं होंगे।</div></div>' +
+        '<button type="button" class="btn btn-primary" onclick="DHM.backToTodayMission()">📅 आज के मिशन पर लौटें</button>' +
+      '</div>';
+    }
+
+    const chips = missed.slice(0, 5).map(function (m) {
+      return '<button type="button" class="btn btn-accent" style="padding:8px 14px; font-size:0.84rem;" onclick="DHM.recoverDate(\'' + dhmEsc(m.date) + '\')">' +
+        '🔄 ' + dhmEsc(m.date) + ' (' + m.completed + '/5)</button>';
+    }).join('');
+
+    return '<div class="dhm-recovery-banner">' +
+      '<strong>⏳ पिछले छूटे हुए मिशन पूरा करें (Missed-Day Recovery):</strong>' +
+      '<p style="font-size:0.84rem; color:#78350f; margin-top:4px;">आप बिना किसी पुराने प्रश्न के दोहराव के पिछले छूटे हुए दिन भी पूरे कर सकते हैं:</p>' +
+      '<div class="dhm-recovery-chips">' + chips + '</div>' +
+    '</div>';
+  }
+
   function renderOverview() {
     const root = document.getElementById('dhmRoot');
     const d = state.data;
     if (!root || !d) return;
 
+    const prof = d.profile || {};
+    const dayBadge = d.day_number ? ' • दिन ' + d.day_number + ' / ' + (d.total_days || 365) : '';
+    const headerHero =
+      '<div class="dhm-hero ' + (d.is_recovery_mode ? 'recovery-mode' : '') + '">' +
+        '<div class="dhm-hero-top">' +
+          '<div>' +
+            '<span class="badge badge-amber">📅 ' + dhmEsc(d.mission_date) + (d.class_level ? ' • कक्षा ' + dhmEsc(d.class_level) : '') + dayBadge + '</span>' +
+            '<h3 class="hindi">' + (d.is_recovery_mode ? '🔄 छूटा हुआ मिशन रिकवरी (Catch-Up)' : '🌟 दैनिक हिंदी मिशन (Daily Hindi Mission)') + '</h3>' +
+            '<p style="font-size:0.88rem; opacity:0.95;">प्रतिदिन 5 अनोखी गतिविधियाँ (लगभग 25 मिनट) • 365 दिन बिना दोहराव!</p>' +
+          '</div>' +
+        '</div>' +
+        '<div class="dhm-stats-row">' +
+          '<span class="dhm-stat-pill">⚡ मिशन XP: ' + (prof.total_xp || 0) + '</span>' +
+          '<span class="dhm-stat-pill">⭐ सितारे: ' + (prof.total_stars || 0) + '</span>' +
+          '<span class="dhm-stat-pill">🔥 स्ट्रीक: ' + (prof.current_streak || 0) + ' दिन</span>' +
+        '</div>' +
+      '</div>';
+
+    if (d.locked_until_publish) {
+      root.innerHTML = headerHero + renderMissedRecoveryBanner(d) + renderCalendarHtml() +
+        '<div class="card" style="text-align:center; padding:26px;">' +
+          '<div style="font-size:2.4rem; margin-bottom:8px;">⏰</div>' +
+          '<h3>आज का नया मिशन सुबह ' + dhmEsc(d.publish_time_ist) + ' (IST) पर खुलेगा!</h3>' +
+          '<p style="color:#475569; margin:8px 0 14px;">तब तक आप ऊपर दिए गए किसी छूटे हुए दिन की रिकवरी कर सकते हैं या 12 Hindi Games खेल सकते हैं।</p>' +
+          '<button type="button" class="btn btn-primary" onclick="DHM.loadToday()">🔄 अभी जाँचें (Refresh)</button>' +
+        '</div>';
+      return;
+    }
+
+    if (d.is_sunday_rest) {
+      root.innerHTML = headerHero + renderMissedRecoveryBanner(d) + renderCalendarHtml() +
+        '<div class="card" style="text-align:center; padding:24px;">' +
+          '<h3>☀️ आज रविवार विश्राम दिवस है (Sunday Break)</h3>' +
+          '<p style="color:#475569; margin:8px 0 14px;">आपकी स्ट्रीक सुरक्षित है! चाहें तो आज भी अभ्यास कर सकते हैं या छूटे हुए दिन पूरे कर सकते हैं।</p>' +
+          '<button type="button" class="btn btn-primary" onclick="DHM.recoverDate(\'' + dhmEsc(d.mission_date) + '\')">🎯 फिर भी आज का अभ्यास खोलें</button>' +
+        '</div>';
+      return;
+    }
+
     if (d.is_holiday) {
-      root.innerHTML =
-        '<div class="dhm-hero">' +
-        '<h3>🎉 आज अवकाश है (Holiday)</h3>' +
-        '<p>आज दैनिक हिंदी मिशन विश्राम पर है। आप चाहें तो 12 Hindi Games या भाषा सफ़र का अभ्यास कर सकते हैं!</p>' +
+      root.innerHTML = headerHero + renderMissedRecoveryBanner(d) + renderCalendarHtml() +
+        '<div class="card" style="text-align:center; padding:24px;">' +
+          '<h3>🎉 आज घोषित अवकाश है (Holiday)</h3>' +
+          '<p style="color:#475569; margin-top:8px;">आपकी स्ट्रीक सुरक्षित है! आप चाहें तो 12 Hindi Games या भाषा सफ़र का आनंद ले सकते हैं।</p>' +
+        '</div>';
+      return;
+    }
+
+    if (d.is_exam_break) {
+      root.innerHTML = headerHero + renderMissedRecoveryBanner(d) + renderCalendarHtml() +
+        '<div class="card" style="text-align:center; padding:24px;">' +
+          '<h3>📝 परीक्षा अवधि विराम: ' + dhmEsc(d.exam_name || 'Examination Period') + '</h3>' +
+          '<p style="color:#475569; margin-top:8px;">परीक्षाओं के दौरान दैनिक मिशन अस्थायी रूप से रोके गए हैं। परीक्षा के लिए शुभकामनाएँ!</p>' +
         '</div>';
       return;
     }
 
     const missions = d.missions || [];
-    const doneCount = missions.filter(function (m) { return m.status === 'completed'; }).length;
-    const prof = d.profile || {};
-
     const cardsHtml = missions.length
       ? missions.map(function (m) {
-          const isDone = m.status === 'completed';
+          const isDone = (m.status === 'completed' || m.status === 'missed_recovered');
           const label = window.DHM_ACTIVITIES ? window.DHM_ACTIVITIES.getLabel(m.activity_type) : m.activity_type;
           return (
             '<div class="dhm-card ' + (isDone ? 'completed' : '') + '">' +
@@ -189,7 +324,8 @@
               '</div>' +
               '<div>' +
                 (isDone
-                  ? '<span class="badge" style="width:100%; text-align:center; padding:10px; font-size:0.86rem;">✅ पूरा हुआ (Completed)</span>'
+                  ? '<span class="badge" style="width:100%; text-align:center; padding:10px; font-size:0.86rem;">' +
+                      (m.status === 'missed_recovered' ? '🔄 रिकवर किया गया (Recovered)' : '✅ पूरा हुआ (Completed)') + '</span>'
                   : '<button type="button" class="btn btn-primary" style="width:100%; min-height:48px; font-size:0.95rem;" onclick="DHM.startMission(\'' + dhmEsc(m.allocation_id) + '\')">▶️ शुरू करें (Start)</button>') +
               '</div>' +
             '</div>'
@@ -198,23 +334,9 @@
       : '<div class="card"><p>आज के लिए कोई नई गतिविधि उपलब्ध नहीं है। (Owner को सूचना भेज दी गई है।)</p></div>';
 
     root.innerHTML =
-      '<div class="dhm-hero">' +
-        '<div class="dhm-hero-top">' +
-          '<div>' +
-            '<span class="badge badge-amber">📅 ' + dhmEsc(d.mission_date) + ' • कक्षा ' + dhmEsc(d.class_level) + '</span>' +
-            '<h3 class="hindi">🌟 दैनिक हिंदी मिशन (Daily Hindi Mission)</h3>' +
-            '<p style="font-size:0.88rem; opacity:0.95;">प्रतिदिन 5 अनोखी गतिविधियाँ (लगभग 25 मिनट) • 365 दिन बिना दोहराव!</p>' +
-          '</div>' +
-          '<div style="font-size:1.25rem; font-weight:800; background:rgba(255,255,255,0.18); padding:10px 18px; border-radius:14px;">' +
-            doneCount + ' / ' + missions.length + ' पूर्ण' +
-          '</div>' +
-        '</div>' +
-        '<div class="dhm-stats-row">' +
-          '<span class="dhm-stat-pill">⚡ मिशन XP: ' + (prof.total_xp || 0) + '</span>' +
-          '<span class="dhm-stat-pill">⭐ सितारे: ' + (prof.total_stars || 0) + '</span>' +
-          '<span class="dhm-stat-pill">🔥 स्ट्रीक: ' + (prof.current_streak || 0) + ' दिन</span>' +
-        '</div>' +
-      '</div>' +
+      headerHero +
+      renderMissedRecoveryBanner(d) +
+      renderCalendarHtml() +
       '<div class="dhm-mission-grid">' + cardsHtml + '</div>';
   }
 
@@ -403,6 +525,8 @@
   window.DHM = {
     openTab: openDhmTab,
     loadToday: loadToday,
+    recoverDate: recoverDate,
+    backToTodayMission: backToTodayMission,
     startMission: startMission,
     pickAndSubmit: pickAndSubmit,
     actAction: actAction,
