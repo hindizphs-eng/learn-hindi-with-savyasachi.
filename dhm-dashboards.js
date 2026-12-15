@@ -337,6 +337,48 @@
   // ==================== 3. OWNER 365-DAY MISSION CONTROL + AI BATCH & BULK STUDIO ====================
   var ownerDhmOverview = null;
   var ownerDhmItems = [];
+  var DHM_KEY_STORAGE = 'lhws_dhm_gemini_key_v1';
+
+  async function resolveOwnerGeminiKey() {
+    var localDhm = (localStorage.getItem(DHM_KEY_STORAGE) || '').trim();
+    if (localDhm) return localDhm;
+
+    var inp = document.getElementById('ownerGeminiApiKeyInput');
+    if (inp && inp.value && inp.value.trim()) return inp.value.trim();
+
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && /gemini|api_key/i.test(k)) {
+        var v = (localStorage.getItem(k) || '').trim();
+        if (v.startsWith('AIza') || v.startsWith('AQ.')) return v;
+      }
+    }
+
+    try {
+      var res = await sb.from('lessons').select('meaning_helper').eq('material_type', 'APP_SETTING').order('created_at', { ascending: false }).limit(10);
+      if (res.data && res.data.length) {
+        for (var j = 0; j < res.data.length; j++) {
+          var val = String(res.data[j].meaning_helper || '').trim();
+          if (val.startsWith('AIza') || val.startsWith('AQ.')) {
+            localStorage.setItem(DHM_KEY_STORAGE, val);
+            return val;
+          }
+        }
+      }
+    } catch (e) {}
+    return '';
+  }
+
+  function saveDhmInlineApiKey() {
+    var inp = document.getElementById('dhmInlineApiKey');
+    var val = inp ? inp.value.trim() : '';
+    if (!val) {
+      toast('Please paste your Google AI Studio Gemini API Key (AIza...) first.');
+      return;
+    }
+    localStorage.setItem(DHM_KEY_STORAGE, val);
+    toast('✅ Gemini API Key saved! Click "Generate Batch with AI" now.');
+  }
 
   function openOwnerDhmPanel(btn, bar) {
     var knownIds = ['own-analytics', 'own-officials', 'own-teachers', 'own-teacher-share', 'own-queries', 'own-content', 'own-quizzes', 'own-activities', 'own-notebooklm', 'own-arcade'];
@@ -400,23 +442,25 @@
     try {
       var results = await Promise.all([
         sb.rpc('dhm_owner_get_overview', { p_owner_uid: OWNER_UID, p_owner_pass: OWNER_PASS }),
-        sb.rpc('dhm_owner_list_content', { p_owner_uid: OWNER_UID, p_owner_pass: OWNER_PASS, p_class_level: 0, p_status: 'ALL' })
+        sb.rpc('dhm_owner_list_content', { p_owner_uid: OWNER_UID, p_owner_pass: OWNER_PASS, p_class_level: 0, p_status: 'ALL' }),
+        resolveOwnerGeminiKey()
       ]);
       var ovRes = results[0];
       var listRes = results[1];
+      var foundKey = results[2];
       if (ovRes.error) throw ovRes.error;
       if (listRes.error) throw listRes.error;
       if (!ovRes.data || !ovRes.data.ok) throw new Error((ovRes.data && ovRes.data.error) || 'Failed to load owner overview');
 
       ownerDhmOverview = ovRes.data;
       ownerDhmItems = (listRes.data && listRes.data.items) || [];
-      renderOwnerDhmControl();
+      renderOwnerDhmControl(foundKey);
     } catch (err) {
       box.innerHTML = '<div class="card"><p>⚠️ Error: ' + esc(err.message) + '</p></div>';
     }
   }
 
-  function renderOwnerDhmControl() {
+  function renderOwnerDhmControl(savedKey) {
     var box = document.getElementById('own-dhm');
     var ov = ownerDhmOverview;
     if (!box || !ov) return;
@@ -494,6 +538,12 @@
           '<button type="button" class="btn btn-outline" onclick="DHM_DASH.copyNotebookPromptForDhm()">📋 Copy Prompt for NotebookLM</button>' +
         '</div>' +
 
+        '<div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; background:#fffbeb; border:1px solid #fcd34d; border-radius:10px; padding:8px 12px; margin-bottom:12px;">' +
+          '<span style="font-size:0.82rem; font-weight:700; color:#92400e;">🔑 Gemini API Key (Google AI Studio AIza...):</span>' +
+          '<input type="password" id="dhmInlineApiKey" value="' + esc(savedKey || '') + '" placeholder="Paste AIzaSy... key here if AI gives key error" style="margin:0; flex:1; min-width:210px; padding:7px 10px;" />' +
+          '<button type="button" class="btn btn-secondary" style="padding:7px 12px; font-size:0.82rem;" onclick="DHM_DASH.saveDhmInlineApiKey()">💾 Save Key</button>' +
+        '</div>' +
+
         '<div class="grid-4">' +
           '<div><label>Target Class</label><select id="dhmBulkCls"><option value="6">Class 6</option><option value="7">Class 7</option><option value="8" selected>Class 8</option><option value="9">Class 9</option><option value="10">Class 10 (SSC)</option></select></div>' +
           '<div><label>Skill Domain</label><select id="dhmBulkDom"><option value="vocab">Vocabulary</option><option value="matra">Matra & Spelling</option><option value="grammar" selected>Grammar</option><option value="listening">Listening</option><option value="reading">Reading</option><option value="writing">Writing</option><option value="speaking">Speaking</option><option value="literature">Literature</option></select></div>' +
@@ -504,7 +554,7 @@
         '<div class="grid-3" style="align-items:end; background:#ffffff; padding:12px; border-radius:12px; border:1px solid #c7d2fe; margin-bottom:12px;">' +
           '<div>' +
             '<label>SCERT Topic / Chapter for AI</label>' +
-            '<input id="dhmAiBatchTopic" class="hindi" placeholder="e.g. संज्ञा के भेद, ईदगाह, संधि-विच्छेद, विलोम शब्द..." style="margin:0;" />' +
+            '<input id="dhmAiBatchTopic" class="hindi" placeholder="e.g. क्रिया विशेषण, संज्ञा के भेद, ईदगाह, संधि-विच्छेद..." style="margin:0;" />' +
           '</div>' +
           '<div>' +
             '<label>Batch Size</label>' +
@@ -624,6 +674,30 @@
     }
   }
 
+  async function callGeminiDirectWithKey(apiKey, promptText) {
+    var models = ['gemini-2.5-flash', 'gemini-3.5-flash-lite', 'gemini-2.0-flash'];
+    var lastErr = 'Gemini API request failed';
+    for (var m = 0; m < models.length; m++) {
+      var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + models[m] + ':generateContent?key=' + encodeURIComponent(apiKey);
+      var resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: promptText }] }]
+        })
+      });
+      var j = await resp.json();
+      if (resp.ok) {
+        var txt = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts[0].text) || '';
+        if (txt) return txt;
+      } else {
+        lastErr = (j.error && j.error.message) || lastErr;
+        if (/API key not valid/i.test(lastErr)) throw new Error('API key not valid. Paste a valid Google AI Studio key (AIza...) in the yellow Gemini API Key box above.');
+      }
+    }
+    throw new Error(lastErr);
+  }
+
   async function generateAiBatch() {
     var topEl = document.getElementById('dhmAiBatchTopic');
     var topic = topEl ? topEl.value.trim() : '';
@@ -636,33 +710,29 @@
     var btn = document.getElementById('dhmAiBatchBtn');
     if (btn) { btn.disabled = true; btn.textContent = '⏳ Generating ' + cnt + ' Qs...'; }
 
-    var richTopic = topic + ' (Class ' + cls + ' SCERT level. Format each line strictly as: Hindi Question | Option A | Option B | Option C | Option D | Correct Letter A/B/C/D | Short Telugu Explanation)';
+    var inlineKeyEl = document.getElementById('dhmInlineApiKey');
+    var apiKey = (inlineKeyEl && inlineKeyEl.value.trim()) || (await resolveOwnerGeminiKey());
+    if (apiKey) localStorage.setItem(DHM_KEY_STORAGE, apiKey);
+
+    var fullPrompt =
+      'Create ' + cnt + ' unique, grammatically accurate Hindi MCQ questions for Class ' + cls +
+      ' (Telangana & Andhra Pradesh SCERT curriculum) on the topic: "' + topic + '".\n' +
+      'Return ONLY pipe-separated lines with NO numbering and NO markdown:\n' +
+      'Hindi Question | Option A | Option B | Option C | Option D | Correct Letter (A/B/C/D) | Short Telugu Explanation';
 
     try {
       var rawText = '';
-      if (typeof window.callGeminiBackend === 'function') {
-        try {
-          rawText = await window.callGeminiBackend({
-            action: 'generate_quiz',
-            topic: richTopic,
-            className: 'Class ' + cls,
-            count: cnt
-          });
-        } catch (backendErr) {
-          var keyEl = document.getElementById('ownerGeminiApiKeyInput');
-          var savedKey = ((keyEl && keyEl.value) || localStorage.getItem('lhws_owner_gemini_key') || '').trim();
-          if (!savedKey) throw backendErr;
-          var resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(savedKey), {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              contents: [{ parts: [{ text: 'Create ' + cnt + ' unique Hindi MCQ questions for Class ' + cls + ' on "' + topic + '". Return ONLY pipe-separated lines: Hindi Question | Option A | Option B | Option C | Option D | Correct Letter (A/B/C/D) | Short Telugu Explanation' }] }]
-            })
-          });
-          var j = await resp.json();
-          if (!resp.ok) throw new Error((j.error && j.error.message) || 'Gemini API error');
-          rawText = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts[0].text) || '';
-        }
+      if (apiKey) {
+        rawText = await callGeminiDirectWithKey(apiKey, fullPrompt);
+      } else if (typeof window.callGeminiBackend === 'function') {
+        rawText = await window.callGeminiBackend({
+          action: 'generate_quiz',
+          topic: topic + ' (Class ' + cls + ' SCERT. Format: Hindi Question | Option A | Option B | Option C | Option D | Correct Letter A/B/C/D | Short Telugu Explanation)',
+          className: 'Class ' + cls,
+          count: cnt
+        });
+      } else {
+        throw new Error('Paste your Google AI Studio Gemini API key (AIza...) in the yellow box above and click Save Key.');
       }
 
       var cleaned = String(rawText || '').replace(/```[a-z]*\n?/gi, '').replace(/```/g, '').trim();
@@ -671,7 +741,7 @@
       previewBulkLines();
       toast('✨ AI batch generated! Review preview below and click Publish.');
     } catch (err) {
-      toast('⚠️ AI Error: ' + err.message);
+      toast('⚠️ ' + err.message);
     } finally {
       if (btn) { btn.disabled = false; btn.textContent = '✨ Generate Batch with AI'; }
     }
@@ -934,6 +1004,7 @@
     startRemedialById: startRemedialById,
     renderTeacherDhm: renderTeacherDhmDashboard,
     assignTeacherRemedial: assignTeacherRemedial,
+    saveDhmInlineApiKey: saveDhmInlineApiKey,
     copyNotebookPromptForDhm: copyNotebookPromptForDhm,
     generateAiBatch: generateAiBatch,
     previewBulkLines: previewBulkLines,
