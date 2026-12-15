@@ -1,5 +1,10 @@
-/* ===== दैनिक हिंदी मिशन (Daily Hindi Mission) Styles - Enhanced Spacing ===== */
+/* ===== दैनिक हिंदी मिशन (Daily Hindi Mission) Styles - Mobile & Desktop ===== */
 .dhm-tab-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  visibility: visible !important;
+  opacity: 1 !important;
   border: 2px solid #d97706 !important;
   background: linear-gradient(135deg, #fffbeb, #fef3c7) !important;
   color: #92400e !important;
@@ -7,19 +12,26 @@
   padding: 10px 16px !important;
   margin: 2px 4px !important;
 }
+
 .dhm-wrap {
   max-width: 960px;
   margin: 0 auto;
   padding-top: 6px;
 }
+
 .dhm-hero {
   background: linear-gradient(135deg, #065f46 0%, #059669 55%, #0d9488 100%);
   color: #ffffff;
   border-radius: 18px;
   padding: 22px;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
   box-shadow: 0 10px 26px rgba(5, 150, 105, 0.22);
 }
+
+.dhm-hero.recovery-mode {
+  background: linear-gradient(135deg, #92400e 0%, #d97706 60%, #f59e0b 100%);
+}
+
 .dhm-hero-top {
   display: flex;
   justify-content: space-between;
@@ -27,17 +39,20 @@
   flex-wrap: wrap;
   gap: 14px;
 }
+
 .dhm-hero h3 {
   font-size: 1.38rem;
   font-weight: 800;
   margin: 6px 0;
 }
+
 .dhm-stats-row {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
   margin-top: 14px;
 }
+
 .dhm-stat-pill {
   background: rgba(255, 255, 255, 0.16);
   border: 1px solid rgba(255, 255, 255, 0.28);
@@ -46,12 +61,54 @@
   font-size: 0.85rem;
   font-weight: 700;
 }
+
+.dhm-recovery-banner {
+  background: #fffbeb;
+  border: 2px solid #f59e0b;
+  border-radius: 16px;
+  padding: 16px 18px;
+  margin-bottom: 18px;
+}
+
+.dhm-recovery-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.dhm-cal-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 10px 4px 14px;
+  margin-bottom: 16px;
+}
+
+.dhm-cal-day {
+  min-width: 68px;
+  padding: 8px 6px;
+  border-radius: 12px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  text-align: center;
+  font-size: 0.76rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.dhm-cal-day.completed { background: #dcfce7; border-color: #16a34a; color: #14532d; }
+.dhm-cal-day.recovered { background: #dbeafe; border-color: #2563eb; color: #1e3a8a; }
+.dhm-cal-day.missed { background: #fef3c7; border-color: #f59e0b; color: #92400e; cursor: pointer; }
+.dhm-cal-day.holiday, .dhm-cal-day.sunday, .dhm-cal-day.exam { background: #f1f5f9; border-color: #cbd5e1; color: #64748b; }
+
 .dhm-mission-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
   gap: 16px;
   margin-bottom: 22px;
 }
+
 .dhm-card {
   background: #ffffff;
   border: 2px solid #e2e8f0;
@@ -64,14 +121,17 @@
   box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
   transition: transform 0.15s ease, border-color 0.15s ease;
 }
+
 .dhm-card:hover {
   transform: translateY(-2px);
   border-color: #10b981;
 }
+
 .dhm-card.completed {
   background: #f0fdf4;
   border-color: #86efac;
 }
+
 .dhm-slot-badge {
   display: inline-block;
   padding: 4px 12px;
@@ -81,10 +141,12 @@
   background: #e0e7ff;
   color: #3730a3;
 }
+
 .dhm-card.completed .dhm-slot-badge {
   background: #dcfce7;
   color: #166534;
 }
+
 .dhm-runner {
   background: #ffffff;
   border: 2px solid #059669;
@@ -93,6 +155,7 @@
   box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
   margin-bottom: 24px;
 }
+
 .dhm-timer-bar {
   display: flex;
   justify-content: space-between;
@@ -105,14 +168,17 @@
   padding: 12px 16px;
   margin-bottom: 18px;
 }
+
 .dhm-timer-clock {
   font-size: 1.08rem;
   font-weight: 800;
   color: #065f46;
 }
+
 .dhm-timer-clock.warn {
   color: #dc2626;
 }
+
 .dhm-prompt-box {
   background: #f0fdf4;
   border: 1.5px solid #86efac;
@@ -120,6 +186,7 @@
   padding: 18px;
   margin-bottom: 20px;
 }
+
 .dhm-prompt-hi {
   font-family: 'Noto Sans Devanagari', sans-serif;
   font-size: 1.28rem;
@@ -127,6 +194,7 @@
   color: #0f172a;
   line-height: 1.65;
 }
+
 .dhm-hint-te {
   margin-top: 10px;
   font-size: 0.92rem;
@@ -136,12 +204,14 @@
   border-radius: 10px;
   padding: 10px 14px;
 }
+
 .dhm-options-list {
   display: flex;
   flex-direction: column;
   gap: 14px;
   margin-bottom: 16px;
 }
+
 .dhm-opt-btn {
   display: flex;
   align-items: center;
@@ -161,30 +231,36 @@
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
   transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
 }
+
 .dhm-opt-btn:hover:not(:disabled) {
   border-color: #059669;
   background: #ecfdf5;
   transform: translateY(-1px);
 }
+
 .dhm-opt-btn:active:not(:disabled) {
   transform: scale(0.99);
 }
+
 .dhm-opt-btn.checking {
   border-color: #4f46e5;
   background: #eef2ff;
   color: #1e1b4b;
 }
+
 .dhm-opt-btn.correct {
   border-color: #16a34a !important;
   background: #dcfce7 !important;
   color: #14532d !important;
   font-weight: 700;
 }
+
 .dhm-opt-btn.wrong {
   border-color: #dc2626 !important;
   background: #fee2e2 !important;
   color: #991b1b !important;
 }
+
 .dhm-opt-letter {
   display: inline-flex;
   align-items: center;
@@ -199,16 +275,19 @@
   color: #334155;
   flex-shrink: 0;
 }
+
 .dhm-opt-btn.correct .dhm-opt-letter {
   background: #16a34a;
   border-color: #16a34a;
   color: #ffffff;
 }
+
 .dhm-opt-btn.wrong .dhm-opt-letter {
   background: #dc2626;
   border-color: #dc2626;
   color: #ffffff;
 }
+
 .dhm-tile-tray {
   min-height: 68px;
   border: 2px dashed #4f46e5;
@@ -221,12 +300,14 @@
   gap: 12px;
   align-items: center;
 }
+
 .dhm-tile-bank {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
   margin-bottom: 18px;
 }
+
 .dhm-tile {
   min-height: 50px;
   padding: 10px 18px;
@@ -239,19 +320,23 @@
   cursor: pointer;
   box-shadow: 0 2px 5px rgba(15, 23, 42, 0.05);
 }
+
 .dhm-tile:hover:not(:disabled) {
   border-color: #059669;
   background: #ecfdf5;
 }
+
 .dhm-tile.in-tray {
   background: #dcfce7;
   border-color: #16a34a;
   color: #14532d;
 }
+
 .dhm-tile:disabled {
   opacity: 0.35;
   cursor: default;
 }
+
 .dhm-feedback {
   margin-top: 16px;
   padding: 16px 18px;
@@ -259,28 +344,46 @@
   font-size: 0.96rem;
   line-height: 1.65;
 }
+
 .dhm-feedback.ok {
   background: #dcfce7;
   border: 1.5px solid #86efac;
   color: #14532d;
 }
+
 .dhm-feedback.err {
   background: #fef3c7;
   border: 1.5px solid #fcd34d;
   color: #78350f;
 }
+
 .dhm-actions {
   display: flex;
   gap: 14px;
   flex-wrap: wrap;
   margin-top: 20px;
 }
+
 .dhm-actions .btn {
   min-height: 48px;
   padding: 12px 20px;
   font-size: 0.94rem;
 }
+
 @media (max-width: 640px) {
+  #stuSubTabsBar {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    overflow: visible !important;
+    max-height: none !important;
+    gap: 8px !important;
+  }
+  #stuSubTabsBar .dhm-tab-btn {
+    width: 100%;
+    margin: 0 0 4px 0 !important;
+    padding: 11px 14px !important;
+    font-size: 0.92rem !important;
+  }
   .dhm-runner { padding: 16px; }
   .dhm-prompt-hi { font-size: 1.14rem; }
   .dhm-opt-btn { padding: 13px 14px; min-height: 54px; gap: 10px; }
