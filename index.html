@@ -905,6 +905,20 @@ body {
       <button class="sub-tab" data-tab="stu-quizzes" onclick="switchStuTab('stu-quizzes', this)">📝 Class Tests</button>
       <button class="sub-tab" data-tab="stu-progress" onclick="switchStuTab('stu-progress', this)">📊 My Performance</button>
     </div>
+    <div id="studentView" class="hidden">
+  <div id="stuSubTabsBar" class="sub-tabs">
+    <!-- existing student sub-tabs -->
+  </div>
+
+  <div id="dhmAiTutorLaunchRow" style="display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 12px;">
+    <button type="button" class="btn btn-primary" style="min-height:44px; font-weight:700;" onclick="DHM_CHAT.open()">
+      💬 हिंदी AI मित्र
+    </button>
+  </div>
+  <div id="dhmAiTutorBox" class="hidden"></div>
+
+  <!-- rest of studentView panels -->
+</div>
 
     <!-- THRILLING DAILY SURPRISE & WORD OF THE DAY -->
     <div class="thrill-grid">
