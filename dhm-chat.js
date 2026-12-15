@@ -15,6 +15,14 @@
     if (typeof window.showToast === 'function') window.showToast(msg);
   }
 
+  function isVisible(el) {
+    if (!el) return false;
+    if (el.classList && el.classList.contains('hidden')) return false;
+    var st = window.getComputedStyle ? window.getComputedStyle(el) : null;
+    if (st && (st.display === 'none' || st.visibility === 'hidden')) return false;
+    return true;
+  }
+
   function getApiKey() {
     var inp = document.getElementById('dhmChatApiKeyInput');
     if (inp && inp.value && inp.value.trim()) return inp.value.trim();
@@ -105,7 +113,7 @@
       box.innerHTML =
         '<div style="background:#f0fdf4; border:1px solid #86efac; border-radius:12px; padding:14px;">' +
           '<div class="hindi" style="font-weight:700; color:#14532d;">नमस्ते! मैं आपका हिंदी AI मित्र हूँ।</div>' +
-          '<div style="font-size:0.88rem; color:#166534; margin-top:4px;">తెలంగాణ ద్వితీయ భాష హిందీ (TS SCERT) గురించి ఏ సందేహమైనా అడగండి—తెలుగు అర్థం, వ్యాకరణం (लिंग, वचन, कारक, मुहाవरे), లేదా పాఠ్యభాగాలు!</div>' +
+          '<div style="font-size:0.88rem; color:#166534; margin-top:4px;">తెలంగాణ ద్వితీయ భాష హిందీ (TS SCERT) గురించి ఏ సందేహమైనా అడగండి—తెలుగు అర్థం, వ్యాకరణం (लिंग, वचन, कारक, मुहावरे), లేదా పాఠ్యభాగాలు!</div>' +
         '</div>';
       return;
     }
@@ -225,16 +233,50 @@
     renderMessages();
   }
 
-  function openTutorChat() {
-    var box = document.getElementById('dhmAiTutorBox');
-    if (!box) {
-      var stuView = document.getElementById('studentView');
-      if (!stuView) return;
-      box = document.createElement('div');
-      box.id = 'dhmAiTutorBox';
-      stuView.appendChild(box);
+  function ensureTutorLauncherInjected() {
+    var stuView = document.getElementById('studentView');
+    if (!stuView || !isVisible(stuView)) return;
+
+    var row = document.getElementById('dhmAiTutorLaunchRow');
+    if (!row) {
+      row = document.createElement('div');
+      row.id = 'dhmAiTutorLaunchRow';
+      row.style.cssText = 'display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 12px;';
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn btn-primary';
+      btn.style.cssText = 'min-height:44px; font-weight:700;';
+      btn.textContent = '💬 हिंदी AI मित्र';
+      btn.onclick = function () { openTutorChat(); };
+      row.appendChild(btn);
+
+      var bar = document.getElementById('stuSubTabsBar');
+      if (bar && bar.parentNode) {
+        bar.parentNode.insertBefore(row, bar.nextSibling);
+      } else {
+        stuView.insertBefore(row, stuView.firstChild);
+      }
     }
+
+    if (!document.getElementById('dhmAiTutorBox')) {
+      var box = document.createElement('div');
+      box.id = 'dhmAiTutorBox';
+      box.className = 'hidden';
+      if (row.parentNode) {
+        row.parentNode.insertBefore(box, row.nextSibling);
+      } else {
+        stuView.appendChild(box);
+      }
+    }
+  }
+
+  function openTutorChat() {
+    ensureTutorLauncherInjected();
+    var box = document.getElementById('dhmAiTutorBox');
+    if (!box) return;
     box.classList.remove('hidden');
+    box.style.display = 'block';
     mountTutorChat(box);
     if (box.scrollIntoView) {
       box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -243,7 +285,15 @@
 
   function closeTutorChat() {
     var box = document.getElementById('dhmAiTutorBox');
-    if (box) box.classList.add('hidden');
+    if (box) {
+      box.classList.add('hidden');
+      box.style.display = '';
+    }
+  }
+
+  function startChatWatcher() {
+    ensureTutorLauncherInjected();
+    setInterval(ensureTutorLauncherInjected, 800);
   }
 
   window.DHM_CHAT = {
@@ -254,4 +304,10 @@
     clear: clearChat,
     saveKey: saveChatKey
   };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startChatWatcher);
+  } else {
+    startChatWatcher();
+  }
 })();
