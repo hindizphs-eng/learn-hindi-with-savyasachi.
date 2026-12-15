@@ -1,1 +1,723 @@
+/* ===== दैनिक हिंदी मिशन - Phase 5: Personalization, Teacher & Owner Dashboards ===== */
+(function () {
+  const SKILL_NAMES = {
+    matra: '✍️ मात्रा व वर्तनी (Matras)',
+    vocab: '📖 शब्द ज्ञान (Vocabulary)',
+    grammar: '🧠 व्याकरण (Grammar)',
+    listening: '🎧 श्रवण (Listening)',
+    reading: '📚 पठन बोध (Reading)',
+    writing: '📝 लेखन (Writing)',
+    speaking: '🎙️ उच्चारण (Speaking)',
+    literature: '📜 साहित्य (Literature)'
+  };
 
+  function esc(str) {
+    if (typeof window.esc === 'function') return window.esc(str);
+    return String(str || '').replace(/[&<>"']/g, function (m) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+    });
+  }
+
+  // ==================== 1. STUDENT PERSONALIZED COACH & REPORTS ====================
+  async function loadStudentInsightsPanel(targetEl) {
+    if (!targetEl || !currentUser || currentUser.role !== 'student') return;
+    targetEl.innerHTML = '<div class="card" style="text-align:center; padding:22px;">⏳ आपकी व्यक्तिगत प्रगति और कमज़ोर विषयों का विश्लेषण हो रहा है...</div>';
+
+    try {
+      const { data, error } = await sb.rpc('dhm_get_student_insights', {
+        p_student_uid: currentUser.student_uid,
+        p_password: currentUser.password
+      });
+      if (error) throw error;
+      if (!data || !data.ok) throw new Error((data && data.error) || 'Could not load insights');
+
+      renderStudentInsights(targetEl, data);
+    } catch (err) {
+      targetEl.innerHTML = '<div class="card"><p>⚠️ रिपोर्ट लोड नहीं हो सकी: ' + esc(err.message) + '</p></div>';
+    }
+  }
+
+  function renderStudentInsights(container, data) {
+    const prof = data.profile || {};
+    const stats = prof.skill_stats || {};
+    const wk = data.weekly || {};
+    const mo = data.monthly || {};
+    const remedials = data.remedials || [];
+
+    // Analyze skill domains to find weakest area
+    let weakestKey = 'auto';
+    let weakestPct = 101;
+    const skillRows = Object.keys(SKILL_NAMES).map(function (key) {
+      const obj = stats[key] || { attempted: 0, passed: 0 };
+      const att = Number(obj.attempted) || 0;
+      const pass = Number(obj.passed) || 0;
+      const pct = att > 0 ? Math.round((pass / att) * 100) : null;
+      if (att > 0 && pct < weakestPct) {
+        weakestPct = pct;
+        weakestKey = key;
+      }
+      const barColor = pct === null ? '#cbd5e1' : pct >= 75 ? '#16a34a' : pct >= 50 ? '#f59e0b' : '#ef4444';
+      const statusTxt = pct === null ? 'अभी शुरू नहीं' : pct >= 75 ? '🌟 मज़बूत' : pct >= 50 ? '📈 प्रगतिशील' : '🎯 अभ्यास ज़रूरी';
+      return (
+        '<div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px 14px;">' +
+          '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">' +
+            '<strong style="font-size:0.9rem;">' + esc(SKILL_NAMES[key]) + '</strong>' +
+            '<span style="font-size:0.8rem; font-weight:700; color:#334155;">' +
+              (pct !== null ? pct + '% (' + pass + '/' + att + ') • ' : '') + statusTxt +
+            '</span>' +
+          '</div>' +
+          '<div style="height:10px; background:#e2e8f0; border-radius:999px; overflow:hidden;">' +
+            '<div style="height:100%; width:' + (pct !== null ? Math.max(6, pct) : 0) + '%; background:' + barColor + '; border-radius:999px;"></div>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+
+    const weakLabel = weakestKey !== 'auto' ? SKILL_NAMES[weakestKey] : 'सभी कौशल (All Skills)';
+    const encMsg = weakestKey !== 'auto'
+      ? 'शाबाश! नियमित अभ्यास से आप आगे बढ़ रहे हैं। आइए "' + weakLabel + '" को और मज़बूत बनाएं!'
+      : 'आपकी यात्रा शानदार शुरू हुई है! नीचे किसी भी कौशल का नया अभ्यास शुरू करें।';
+
+    // Pending teacher/self remedial cards
+    const remHtml = remedials.length
+      ? remedials.map(function (r) {
+          return (
+            '<div style="background:#fffbeb; border:1.5px solid #f59e0b; border-radius:12px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">' +
+              '<div>' +
+                '<span class="badge badge-amber">' + esc(SKILL_NAMES[r.skill_domain] || r.skill_domain) + '</span>' +
+                '<div class="hindi" style="font-weight:700; margin-top:4px;">' + esc(r.title_hi) + '</div>' +
+                '<div style="font-size:0.8rem; color:#78350f;">' + esc(r.note_te) + '</div>' +
+              '</div>' +
+              '<button type="button" class="btn btn-primary" style="min-height:44px;" onclick="DHM_DASH.startRemedialById(\'' + esc(r.remedial_id) + '\')">▶️ अभ्यास शुरू करें</button>' +
+            '</div>'
+          );
+        }).join('')
+      : '<p style="font-size:0.86rem; color:#64748b;">अभी कोई लंबित विशेष अभ्यास नहीं है। आप नीचे बटन दबाकर तुरंत नया अभ्यास ले सकते हैं!</p>';
+
+    window._dhmCachedRemedials = remedials;
+
+    const wkPct = Math.min(100, Math.round(((wk.completed || 0) / (wk.challenge_target || 15)) * 100));
+    const moPct = Math.min(100, Math.round(((mo.completed || 0) / (mo.championship_target || 75)) * 100));
+
+    container.innerHTML =
+      // Pending Remedial & Self-Coach Card
+      '<div class="card" style="border-left:5px solid #f59e0b;">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">' +
+          '<div>' +
+            '<h3>🎯 व्यक्तिगत सुधार अभ्यास (Fresh Remedial Practice)</h3>' +
+            '<p style="font-size:0.85rem; color:#475569; margin-top:3px;">' + esc(encMsg) + '</p>' +
+          '</div>' +
+          '<button type="button" class="btn btn-accent" style="min-height:46px;" onclick="DHM_DASH.startFreshWeakPractice(\'' + esc(weakestKey) + '\')">' +
+            '✨ कमज़ोर विषय का नया प्रश्न (' + esc(weakLabel.split(' ')[1] || 'Auto') + ')' +
+          '</button>' +
+        '</div>' +
+        '<div style="display:grid; gap:10px;">' + remHtml + '</div>' +
+      '</div>' +
+
+      // Weekly Challenge & Monthly Championship Milestones
+      '<div class="grid-2" style="margin-bottom:18px;">' +
+        '<div class="card" style="margin-bottom:0; border-top:4px solid #059669;">' +
+          '<span class="badge">🏅 साप्ताहिक चुनौती (Weekly Challenge)</span>' +
+          '<h4 style="margin:8px 0 4px;">इस सप्ताह ' + (wk.completed || 0) + ' / ' + (wk.challenge_target || 15) + ' मिशन पूरे</h4>' +
+          '<div class="xp-progress-track"><div class="xp-progress-fill" style="width:' + wkPct + '%;"></div></div>' +
+          '<p style="font-size:0.82rem; color:#475569;">सटीकता: <strong>' + (wk.accuracy || 0) + '%</strong> • अर्जित XP: <strong>+' + (wk.xp || 0) + '</strong> • समय: <strong>' + (wk.minutes || 0) + ' मिनट</strong></p>' +
+        '</div>' +
+        '<div class="card" style="margin-bottom:0; border-top:4px solid #4f46e5;">' +
+          '<span class="badge badge-blue">🏆 मासिक हिंदी यात्रा (Monthly Journey)</span>' +
+          '<h4 style="margin:8px 0 4px;">पिछले 30 दिनों में ' + (mo.completed || 0) + ' / ' + (mo.championship_target || 75) + ' मिशन</h4>' +
+          '<div class="xp-progress-track"><div class="xp-progress-fill" style="width:' + moPct + '%;"></div></div>' +
+          '<p style="font-size:0.82rem; color:#475569;">सक्रिय दिन: <strong>' + (mo.active_days || 0) + ' दिन</strong> • मासिक सटीकता: <strong>' + (mo.accuracy || 0) + '%</strong> • सर्वश्रेष्ठ स्ट्रीक: <strong>' + (prof.longest_streak || 0) + ' दिन</strong></p>' +
+        '</div>' +
+      '</div>' +
+
+      // Skill-Wise Mastery Radar
+      '<div class="card">' +
+        '<h3 style="margin-bottom:6px;">🧠 कौशल-वार प्रगति विश्लेषण (Skill Mastery Report)</h3>' +
+        '<p style="font-size:0.84rem; color:#64748b; margin-bottom:12px;">हर विषय में आपकी समझ और सुधार का विवरण (తెలుగు & हिंदी माध्यम):</p>' +
+        '<div class="grid-2">' + skillRows + '</div>' +
+      '</div>';
+  }
+
+  async function startFreshWeakPractice(skillDomain) {
+    if (!currentUser || currentUser.role !== 'student') return;
+    if (typeof showToast === 'function') showToast('⏳ आपके लिए एक नया प्रश्न चुना जा रहा है...');
+    try {
+      const { data, error } = await sb.rpc('dhm_student_create_fresh_remedial', {
+        p_student_uid: currentUser.student_uid,
+        p_password: currentUser.password,
+        p_skill_domain: skillDomain || 'auto'
+      });
+      if (error) throw error;
+      if (!data || !data.ok) {
+        if (typeof showToast === 'function') showToast((data && data.error) || 'No new items available.');
+        return;
+      }
+      if (window.DHM && typeof window.DHM.startRemedial === 'function') {
+        window.DHM.startRemedial(data.remedial);
+      }
+    } catch (err) {
+      if (typeof showToast === 'function') showToast('⚠️ ' + err.message);
+    }
+  }
+
+  function startRemedialById(remedialId) {
+    const list = window._dhmCachedRemedials || [];
+    const found = list.find(function (x) { return x.remedial_id === remedialId; });
+    if (found && window.DHM && typeof window.DHM.startRemedial === 'function') {
+      window.DHM.startRemedial(found);
+    }
+  }
+
+  // ==================== 2. TEACHER MISSION & REMEDIAL DASHBOARD ====================
+  let teacherDhmCache = null;
+
+  function ensureTeacherTabInjected() {
+    const tchView = document.getElementById('teacherView');
+    if (!tchView || tchView.classList.contains('hidden')) return;
+    const bar = tchView.querySelector('.sub-tabs');
+    if (!bar) return;
+
+    if (!bar.dataset.dhmTchListener) {
+      bar.addEventListener('click', function (e) {
+        const clicked = e.target.closest('.sub-tab');
+        if (clicked && clicked.getAttribute('data-tab') !== 'tch-dhm') {
+          const panel = document.getElementById('tch-dhm');
+          if (panel) panel.classList.add('hidden');
+        }
+      });
+      bar.dataset.dhmTchListener = 'true';
+    }
+
+    if (!bar.querySelector('[data-tab="tch-dhm"]')) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sub-tab dhm-tab-btn';
+      btn.setAttribute('data-tab', 'tch-dhm');
+      btn.textContent = '🌟 Daily Mission & Remedial';
+      btn.onclick = function () {
+        ['tch-students', 'tch-reports', 'tch-resources', 'tch-queries'].forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el) el.classList.add('hidden');
+        });
+        bar.querySelectorAll('.sub-tab').forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        const panel = document.getElementById('tch-dhm');
+        if (panel) panel.classList.remove('hidden');
+        loadTeacherDhmDashboard();
+      };
+      bar.appendChild(btn);
+    }
+
+    if (!document.getElementById('tch-dhm')) {
+      const div = document.createElement('div');
+      div.id = 'tch-dhm';
+      div.className = 'hidden';
+      tchView.appendChild(div);
+    }
+  }
+
+  async function loadTeacherDhmDashboard() {
+    const box = document.getElementById('tch-dhm');
+    if (!box || !currentUser || currentUser.role !== 'teacher') return;
+    box.innerHTML = '<div class="card" style="text-align:center; padding:24px;">⏳ Loading student Daily Hindi Mission analytics...</div>';
+
+    try {
+      const { data, error } = await sb.rpc('dhm_teacher_get_dashboard', {
+        p_teacher_uid: currentUser.teacher_uid,
+        p_password: currentUser.password
+      });
+      if (error) throw error;
+      if (!data || !data.ok) throw new Error((data && data.error) || 'Failed to load teacher mission data');
+
+      teacherDhmCache = data;
+      renderTeacherDhmDashboard();
+    } catch (err) {
+      box.innerHTML = '<div class="card"><p>⚠️ Error: ' + esc(err.message) + '</p></div>';
+    }
+  }
+
+  function renderTeacherDhmDashboard() {
+    const box = document.getElementById('tch-dhm');
+    const d = teacherDhmCache;
+    if (!box || !d) return;
+
+    const students = d.students || [];
+    const clsFilter = (document.getElementById('tchDhmClassFilter') && document.getElementById('tchDhmClassFilter').value) || 'ALL';
+    const filtered = clsFilter === 'ALL' ? students : students.filter(function (s) { return s.class_name === clsFilter; });
+
+    const activeToday = filtered.filter(function (s) { return s.today_done > 0; }).length;
+    const completedAll5 = filtered.filter(function (s) { return s.today_done >= 5; }).length;
+    const absent3Plus = filtered.filter(function (s) { return s.absent_days >= 3 || s.absent_days === -1; }).length;
+    const avgClassPct = filtered.length
+      ? Math.round(filtered.reduce(function (acc, s) { return acc + (s.avg_pct || 0); }, 0) / filtered.length)
+      : 0;
+
+    const rowsHtml = filtered.length
+      ? filtered.map(function (s) {
+          const absLabel = s.absent_days === -1
+            ? '<span class="badge badge-amber">Never Started</span>'
+            : s.absent_days >= 3
+              ? '<span style="color:#dc2626; font-weight:700;">⚠️ ' + s.absent_days + ' days absent</span>'
+              : s.absent_days === 0
+                ? '<span class="badge">Active Today</span>'
+                : s.absent_days + 'd ago';
+
+          return (
+            '<tr>' +
+              '<td><strong>' + esc(s.student_name) + '</strong><br><small><code>' + esc(s.student_uid) + '</code></small></td>' +
+              '<td>' + esc(s.class_name) + ' (' + esc(s.section) + ')</td>' +
+              '<td><strong>' + s.today_done + ' / 5</strong></td>' +
+              '<td><strong>' + s.avg_pct + '%</strong> (' + s.total_attempts + ' Qs)</td>' +
+              '<td>' + esc(SKILL_NAMES[s.weak_skill] || s.weak_skill) + '</td>' +
+              '<td>' + absLabel + '</td>' +
+              '<td>' + esc(s.trend) + '</td>' +
+              '<td>' +
+                '<button type="button" class="btn btn-secondary" style="padding:6px 10px; font-size:0.78rem;" ' +
+                  'onclick="DHM_DASH.assignTeacherRemedial(\'' + esc(s.student_uid) + '\',\'' + esc(s.weak_skill) + '\')">' +
+                  '➕ Assign Fresh Remedial' + (s.pending_remedial ? ' (' + s.pending_remedial + ')' : '') +
+                '</button>' +
+              '</td>' +
+            '</tr>'
+          );
+        }).join('')
+      : '<tr><td colspan="8">No Classes 6–10 students found in your school yet.</td></tr>';
+
+    box.innerHTML =
+      '<div class="card">' +
+        '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">' +
+          '<div>' +
+            '<h3>🌟 Daily Hindi Mission — Class & Remedial Tracker (' + esc(d.today_ist) + ')</h3>' +
+            '<p style="font-size:0.84rem; color:#64748b;">Monitor daily 5-mission completion, weak areas, absenteeism, and assign fresh remedial practice without disturbing daily missions.</p>' +
+          '</div>' +
+          '<select id="tchDhmClassFilter" onchange="DHM_DASH.renderTeacherDhm()" style="margin:0; width:auto;">' +
+            '<option value="ALL"' + (clsFilter === 'ALL' ? ' selected' : '') + '>All Classes (6–10)</option>' +
+            '<option value="Class 6"' + (clsFilter === 'Class 6' ? ' selected' : '') + '>Class 6</option>' +
+            '<option value="Class 7"' + (clsFilter === 'Class 7' ? ' selected' : '') + '>Class 7</option>' +
+            '<option value="Class 8"' + (clsFilter === 'Class 8' ? ' selected' : '') + '>Class 8</option>' +
+            '<option value="Class 9"' + (clsFilter === 'Class 9' ? ' selected' : '') + '>Class 9</option>' +
+            '<option value="Class 10"' + (clsFilter === 'Class 10' ? ' selected' : '') + '>Class 10</option>' +
+          '</select>' +
+        '</div>' +
+        '<div class="grid-4" style="margin-bottom:16px;">' +
+          '<div class="stat-box"><h3>' + activeToday + ' / ' + filtered.length + '</h3><p>Active Today</p></div>' +
+          '<div class="stat-box accent-amber"><h3>' + completedAll5 + '</h3><p>Completed All 5/5</p></div>' +
+          '<div class="stat-box accent-indigo"><h3>' + avgClassPct + '%</h3><p>Average Mastery</p></div>' +
+          '<div class="stat-box"><h3>' + absent3Plus + '</h3><p>Absent 3+ Days</p></div>' +
+        '</div>' +
+        '<div class="table-wrap">' +
+          '<table>' +
+            '<thead><tr><th>Student</th><th>Class</th><th>Today</th><th>Score</th><th>Weak Area</th><th>Attendance</th><th>Trend</th><th>Remedial Action</th></tr></thead>' +
+            '<tbody>' + rowsHtml + '</tbody>' +
+          '</table>' +
+        '</div>' +
+      '</div>';
+  }
+
+  async function assignTeacherRemedial(studentUid, weakSkill) {
+    const domain = (weakSkill && weakSkill !== '—') ? weakSkill : 'auto';
+    if (typeof showToast === 'function') showToast('⏳ Assigning fresh remedial question...');
+    try {
+      const { data, error } = await sb.rpc('dhm_teacher_assign_remedial', {
+        p_teacher_uid: currentUser.teacher_uid,
+        p_password: currentUser.password,
+        p_student_uid: studentUid,
+        p_skill_domain: domain,
+        p_note_te: 'అध्यापक द्वारा विशेष अभ्यास (Teacher Remedial)'
+      });
+      if (error) throw error;
+      if (!data || !data.ok) {
+        if (typeof showToast === 'function') showToast('⚠️ ' + ((data && data.error) || 'Could not assign remedial'));
+        return;
+      }
+      if (typeof showToast === 'function') showToast('✅ Assigned fresh remedial: ' + data.assigned_title);
+      loadTeacherDhmDashboard();
+    } catch (err) {
+      if (typeof showToast === 'function') showToast('⚠️ ' + err.message);
+    }
+  }
+
+  // ==================== 3. OWNER 365-DAY MISSION CONTROL PANEL ====================
+  let ownerDhmOverview = null;
+  let ownerDhmItems = [];
+
+  function ensureOwnerTabInjected() {
+    const ownView = document.getElementById('ownerView');
+    if (!ownView || ownView.classList.contains('hidden')) return;
+    const bar = ownView.querySelector('.sub-tabs');
+    if (!bar) return;
+
+    if (!bar.dataset.dhmOwnListener) {
+      bar.addEventListener('click', function (e) {
+        const clicked = e.target.closest('.sub-tab');
+        if (clicked && clicked.getAttribute('data-tab') !== 'own-dhm') {
+          const panel = document.getElementById('own-dhm');
+          if (panel) panel.classList.add('hidden');
+        }
+      });
+      bar.dataset.dhmOwnListener = 'true';
+    }
+
+    if (!bar.querySelector('[data-tab="own-dhm"]')) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sub-tab dhm-tab-btn';
+      btn.setAttribute('data-tab', 'own-dhm');
+      btn.textContent = '🌟 365-Day Mission Control';
+      btn.onclick = function () {
+        ['own-analytics', 'own-officials', 'own-teachers', 'own-teacher-share', 'own-queries', 'own-content', 'own-quizzes', 'own-activities', 'own-notebooklm', 'own-arcade'].forEach(function (id) {
+          const el = document.getElementById(id);
+          if (el) el.classList.add('hidden');
+        });
+        bar.querySelectorAll('.sub-tab').forEach(function (b) { b.classList.remove('active'); });
+        btn.classList.add('active');
+        const panel = document.getElementById('own-dhm');
+        if (panel) panel.classList.remove('hidden');
+        loadOwnerDhmControl();
+      };
+      bar.appendChild(btn);
+    }
+
+    if (!document.getElementById('own-dhm')) {
+      const div = document.createElement('div');
+      div.id = 'own-dhm';
+      div.className = 'hidden';
+      ownView.appendChild(div);
+    }
+  }
+
+  async function loadOwnerDhmControl() {
+    const box = document.getElementById('own-dhm');
+    if (!box) return;
+    box.innerHTML = '<div class="card" style="text-align:center; padding:24px;">⏳ Loading 365-Day Mission Control Panel...</div>';
+
+    try {
+      const [{ data: ov, error: e1 }, { data: listRes, error: e2 }] = await Promise.all([
+        sb.rpc('dhm_owner_get_overview', { p_owner_uid: OWNER_UID, p_owner_pass: OWNER_PASS }),
+        sb.rpc('dhm_owner_list_content', { p_owner_uid: OWNER_UID, p_owner_pass: OWNER_PASS, p_class_level: 0, p_status: 'ALL' })
+      ]);
+      if (e1) throw e1;
+      if (e2) throw e2;
+      if (!ov || !ov.ok) throw new Error((ov && ov.error) || 'Failed to load owner overview');
+
+      ownerDhmOverview = ov;
+      ownerDhmItems = (listRes && listRes.items) || [];
+      renderOwnerDhmControl();
+    } catch (err) {
+      box.innerHTML = '<div class="card"><p>⚠️ Error: ' + esc(err.message) + '</p></div>';
+    }
+  }
+
+  function renderOwnerDhmControl() {
+    const box = document.getElementById('own-dhm');
+    const ov = ownerDhmOverview;
+    if (!box || !ov) return;
+
+    const s = ov.settings || {};
+    const stats = ov.class_stats || [];
+    const alerts = ov.alerts || [];
+    const logs = ov.audit_logs || [];
+    const diffMap = s.class_difficulty || { '6': 1, '7': 2, '8': 3, '9': 4, '10': 5 };
+
+    const classRows = stats.map(function (c) {
+      return (
+        '<tr>' +
+          '<td><strong>Class ' + c.class_level + '</strong></td>' +
+          '<td><strong>' + c.published + '</strong> published / ' + c.paused + ' paused</td>' +
+          '<td>' + c.formats + ' distinct formats</td>' +
+          '<td>' + c.days_covered + ' days</td>' +
+          '<td>' + c.students + '</td>' +
+          '<td>' + c.attempts + ' (' + c.avg_pct + '%)</td>' +
+        '</tr>'
+      );
+    }).join('');
+
+    const alertsHtml = alerts.length
+      ? alerts.map(function (al) {
+          return (
+            '<div style="background:#fef2f2; border:1.5px solid #fca5a5; border-radius:10px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">' +
+              '<span>⚠️ <strong>Class ' + esc(al.class_level) + ':</strong> ' + esc(al.message) + '</span>' +
+              '<button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:0.78rem;" onclick="DHM_DASH.resolveOwnerAlert(' + al.alert_id + ')">✓ Resolve</button>' +
+            '</div>'
+          );
+        }).join('')
+      : '<p style="font-size:0.84rem; color:#15803d;">✅ No low-content or duplicate alerts active.</p>';
+
+    const contentRows = ownerDhmItems.map(function (it) {
+      return (
+        '<tr>' +
+          '<td>Class ' + it.class_level + '</td>' +
+          '<td><span class="badge badge-blue">' + esc(it.activity_type) + '</span><br><small>' + esc(it.skill_domain) + ' • Diff ' + it.difficulty + '</small></td>' +
+          '<td class="hindi"><strong>' + esc(it.title_hi) + '</strong></td>' +
+          '<td><span class="badge ' + (it.status === 'published' ? '' : 'badge-amber') + '">' + esc(it.status) + '</span></td>' +
+          '<td style="display:flex; gap:6px; flex-wrap:wrap;">' +
+            '<button type="button" class="btn btn-outline" style="padding:4px 8px; font-size:0.76rem;" onclick="DHM_DASH.previewOwnerItem(\'' + esc(it.item_id) + '\')">👁️ Preview</button>' +
+            (it.status === 'published'
+              ? '<button type="button" class="btn btn-outline" style="padding:4px 8px; font-size:0.76rem;" onclick="DHM_DASH.setItemStatus(\'' + esc(it.item_id) + '\',\'pause\')">⏸️ Pause</button>'
+              : '<button type="button" class="btn btn-primary" style="padding:4px 8px; font-size:0.76rem;" onclick="DHM_DASH.setItemStatus(\'' + esc(it.item_id) + '\',\'publish\')">▶️ Publish</button>') +
+          '</td>' +
+        '</tr>'
+      );
+    }).join('');
+
+    const logsHtml = logs.slice(0, 10).map(function (lg) {
+      return '<tr><td>' + new Date(lg.created_at).toLocaleString() + '</td><td>' + esc(lg.actor_role) + ' (' + esc(lg.actor_uid) + ')</td><td><strong>' + esc(lg.action) + '</strong></td><td><small>' + esc(JSON.stringify(lg.details)) + '</small></td></tr>';
+    }).join('');
+
+    box.innerHTML =
+      // 1. Content Bank Status & Alerts
+      '<div class="card">' +
+        '<h3 style="margin-bottom:8px;">📊 365-Day Content Bank & Class-Wise Status (Classes 6–10)</h3>' +
+        alertsHtml +
+        '<div class="table-wrap" style="margin-top:10px;">' +
+          '<table>' +
+            '<thead><tr><th>Class</th><th>Unique Questions</th><th>Formats</th><th>Days Covered</th><th>Students</th><th>Attempts & Avg</th></tr></thead>' +
+            '<tbody>' + classRows + '</tbody>' +
+          '</table>' +
+        '</div>' +
+      '</div>' +
+
+      // 2. Academic Year, Holidays, Exams, Publish Time & Class Difficulty Config
+      '<div class="card">' +
+        '<h3 style="margin-bottom:10px;">⚙️ Academic Year, Holidays, Exams & Scheduler Settings</h3>' +
+        '<div class="grid-3">' +
+          '<div><label>Academic Year</label><input id="dhmSetYear" value="' + esc(s.academic_year || '2026-2027') + '" /></div>' +
+          '<div><label>Start Date</label><input type="date" id="dhmSetStart" value="' + esc(s.start_date || '2026-06-01') + '" /></div>' +
+          '<div><label>End Date</label><input type="date" id="dhmSetEnd" value="' + esc(s.end_date || '2027-05-31') + '" /></div>' +
+          '<div><label>Daily Publish Time (IST)</label><input type="time" id="dhmSetTime" value="' + esc(String(s.publish_time_ist || '05:00:00').slice(0, 5)) + '" /></div>' +
+          '<div><label>Activity Timer (Minutes)</label><input type="number" id="dhmSetMins" min="1" max="30" value="' + Math.round((Number(s.activity_duration_sec) || 300) / 60) + '" /></div>' +
+          '<div><label>Sunday Missions</label><select id="dhmSetSundays"><option value="false"' + (!s.include_sundays ? ' selected' : '') + '>Rest Day (Sundays Off)</option><option value="true"' + (s.include_sundays ? ' selected' : '') + '>Include Sundays</option></select></div>' +
+        '</div>' +
+        '<div class="grid-2">' +
+          '<div><label>Holiday Dates (Comma-separated YYYY-MM-DD)</label><input id="dhmSetHolidays" value="' + esc((s.holidays || []).join(', ')) + '" placeholder="2026-08-15, 2026-10-02, 2027-01-26" /></div>' +
+          '<div><label>Exam Period Mode</label><select id="dhmSetExamMode"><option value="pause"' + (s.exam_mode !== 'light' ? ' selected' : '') + '>Pause Daily Missions During Exams</option><option value="light"' + (s.exam_mode === 'light' ? ' selected' : '') + '>Continue Light Practice</option></select></div>' +
+        '</div>' +
+        '<label>Exam Periods JSON (e.g. [{"name":"SA-1 Exams","start":"2026-10-20","end":"2026-10-30"}])</label>' +
+        '<input id="dhmSetExams" value="' + esc(JSON.stringify(s.exam_periods || [])) + '" />' +
+        '<div class="grid-4" style="margin-bottom:10px;">' +
+          [6, 7, 8, 9, 10].map(function (c) {
+            return '<div><label>Class ' + c + ' Difficulty (1-5)</label><input type="number" min="1" max="5" id="dhmDiff' + c + '" value="' + (diffMap[String(c)] || (c - 5)) + '" /></div>';
+          }).join('') +
+        '</div>' +
+        '<div style="display:flex; gap:10px; flex-wrap:wrap;">' +
+          '<button type="button" class="btn btn-primary" onclick="DHM_DASH.saveOwnerSettings()">💾 Save Scheduler Settings</button>' +
+          '<button type="button" class="btn btn-accent" onclick="DHM_DASH.promoteNewAcademicYear()">🎓 Promote Students to Next Academic Year</button>' +
+        '</div>' +
+      '</div>' +
+
+      // 3. Add New Unique Question with Automatic Duplicate Detection
+      '<div class="card">' +
+        '<h3 style="margin-bottom:8px;">➕ Add New Unique Question (Auto Duplicate Hash Check)</h3>' +
+        '<div class="grid-4">' +
+          '<div><label>Class</label><select id="dhmNewCls"><option value="6">Class 6</option><option value="7">Class 7</option><option value="8">Class 8</option><option value="9">Class 9</option><option value="10">Class 10</option></select></div>' +
+          '<div><label>Skill Domain</label><select id="dhmNewDom"><option value="vocab">Vocabulary</option><option value="matra">Matra & Spelling</option><option value="grammar">Grammar</option><option value="listening">Listening</option><option value="reading">Reading</option><option value="writing">Writing</option><option value="speaking">Speaking</option><option value="literature">Literature</option></select></div>' +
+          '<div><label>Activity Type</label><select id="dhmNewType"><option value="vocab_challenge">Vocabulary Challenge</option><option value="matra_mission">Matra Mission</option><option value="fill_blanks">Fill in the Blanks</option><option value="translation_te_hi">Telugu to Hindi</option><option value="translation_hi_te">Hindi to Telugu</option><option value="find_the_error">Find the Error</option><option value="idiom_proverb">Idiom / Proverb</option><option value="word_puzzle_riddle">Hindi Riddle</option></select></div>' +
+          '<div><label>Difficulty (1-5)</label><input type="number" id="dhmNewDiff" min="1" max="5" value="2" /></div>' +
+        '</div>' +
+        '<div class="grid-2">' +
+          '<div><label>Hindi Title</label><input id="dhmNewTitle" class="hindi" placeholder="e.g. पर्यायवाची शब्द अभ्यास" /></div>' +
+          '<div><label>Telugu Instruction</label><input id="dhmNewTe" placeholder="e.g. సరైన పర్యాయపదాన్ని ఎంచుకోండి." /></div>' +
+        '</div>' +
+        '<label>Hindi Question Prompt</label>' +
+        '<input id="dhmNewPrompt" class="hindi" placeholder="e.g. ''सूर्य'' का सही पर्यायवाची शब्द चुनें:" />' +
+        '<div class="grid-4">' +
+          '<div><label>Option 1 (Correct Answer)</label><input id="dhmNewOpt1" class="hindi" placeholder="रवि" /></div>' +
+          '<div><label>Option 2</label><input id="dhmNewOpt2" class="hindi" placeholder="शशि" /></div>' +
+          '<div><label>Option 3</label><input id="dhmNewOpt3" class="hindi" placeholder="जल" /></div>' +
+          '<div><label>Option 4</label><input id="dhmNewOpt4" class="hindi" placeholder="पवन" /></div>' +
+        '</div>' +
+        '<label>Telugu Explanation (Shown After Answering)</label>' +
+        '<input id="dhmNewExp" placeholder="e.g. सूर्य అంటే సూర్యుడు, దానికి పర్యాయపదం रवि." />' +
+        '<button type="button" class="btn btn-primary" onclick="DHM_DASH.createOwnerContentItem()">✅ Validate Uniqueness & Publish</button>' +
+      '</div>' +
+
+      // 4. Preview, Publish, Pause Content Bank Items
+      '<div class="card">' +
+        '<h3 style="margin-bottom:10px;">📚 Content Bank Items (Preview / Approve / Pause)</h3>' +
+        '<div class="table-wrap">' +
+          '<table>' +
+            '<thead><tr><th>Class</th><th>Format & Skill</th><th>Title</th><th>Status</th><th>Actions</th></tr></thead>' +
+            '<tbody>' + contentRows + '</tbody>' +
+          '</table>' +
+        '</div>' +
+      '</div>' +
+
+      // 5. Audit Logs
+      '<div class="card">' +
+        '<h3 style="margin-bottom:10px;">🛡️ System Audit Logs</h3>' +
+        '<div class="table-wrap">' +
+          '<table>' +
+            '<thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Details</th></tr></thead>' +
+            '<tbody>' + (logsHtml || '<tr><td colspan="4">No audit events recorded yet.</td></tr>') + '</tbody>' +
+          '</table>' +
+        '</div>' +
+      '</div>';
+  }
+
+  async function saveOwnerSettings() {
+    try {
+      const holidays = document.getElementById('dhmSetHolidays').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+      let exams = [];
+      try { exams = JSON.parse(document.getElementById('dhmSetExams').value || '[]'); } catch (e) { throw new Error('Invalid Exam Periods JSON format'); }
+      const diffObj = {};
+      [6, 7, 8, 9, 10].forEach(function (c) {
+        diffObj[String(c)] = parseInt(document.getElementById('dhmDiff' + c).value, 10) || (c - 5);
+      });
+
+      const { data, error } = await sb.rpc('dhm_owner_update_settings', {
+        p_owner_uid: OWNER_UID,
+        p_owner_pass: OWNER_PASS,
+        p_academic_year: document.getElementById('dhmSetYear').value.trim(),
+        p_start_date: document.getElementById('dhmSetStart').value,
+        p_end_date: document.getElementById('dhmSetEnd').value,
+        p_publish_time: document.getElementById('dhmSetTime').value + ':00',
+        p_duration_sec: (parseInt(document.getElementById('dhmSetMins').value, 10) || 5) * 60,
+        p_include_sundays: document.getElementById('dhmSetSundays').value === 'true',
+        p_exam_mode: document.getElementById('dhmSetExamMode').value,
+        p_holidays: holidays,
+        p_exam_periods: exams,
+        p_class_difficulty: diffObj
+      });
+      if (error) throw error;
+      if (!data || !data.ok) throw new Error((data && data.error) || 'Failed to save settings');
+      if (typeof showToast === 'function') showToast('✅ 365-Day Scheduler Settings Saved!');
+      loadOwnerDhmControl();
+    } catch (err) {
+      if (typeof showToast === 'function') showToast('⚠️ ' + err.message);
+    }
+  }
+
+  async function promoteNewAcademicYear() {
+    const newYr = prompt('Enter New Academic Year (e.g. 2027-2028):', '2027-2028');
+    if (!newYr) return;
+    const startDt = prompt('Enter Start Date (YYYY-MM-DD):', '2027-06-01');
+    const endDt = prompt('Enter End Date (YYYY-MM-DD):', '2028-05-31');
+    if (!startDt || !endDt) return;
+
+    try {
+      const { data, error } = await sb.rpc('dhm_owner_promote_academic_year', {
+        p_owner_uid: OWNER_UID,
+        p_owner_pass: OWNER_PASS,
+        p_new_academic_year: newYr.trim(),
+        p_new_start_date: startDt.trim(),
+        p_new_end_date: endDt.trim()
+      });
+      if (error) throw error;
+      if (!data || !data.ok) throw new Error((data && data.error) || 'Promotion failed');
+      if (typeof showToast === 'function') showToast('🎓 Promoted ' + data.promoted + ' students & graduated ' + data.graduated + ' Class 10 students!');
+      loadOwnerDhmControl();
+    } catch (err) {
+      if (typeof showToast === 'function') showToast('⚠️ ' + err.message);
+    }
+  }
+
+  async function createOwnerContentItem() {
+    const opt1 = document.getElementById('dhmNewOpt1').value.trim();
+    const opts = [
+      opt1,
+      document.getElementById('dhmNewOpt2').value.trim(),
+      document.getElementById('dhmNewOpt3').value.trim(),
+      document.getElementById('dhmNewOpt4').value.trim()
+    ].filter(Boolean);
+
+    const promptHi = document.getElementById('dhmNewPrompt').value.trim();
+    const newItem = {
+      class_level: parseInt(document.getElementById('dhmNewCls').value, 10),
+      skill_domain: document.getElementById('dhmNewDom').value,
+      activity_type: document.getElementById('dhmNewType').value,
+      difficulty: parseInt(document.getElementById('dhmNewDiff').value, 10) || 2,
+      title_hi: document.getElementById('dhmNewTitle').value.trim(),
+      instruction_te: document.getElementById('dhmNewTe').value.trim(),
+      payload: { prompt_hi: promptHi, options: opts.sort(function () { return Math.random() - 0.5; }), speak: promptHi },
+      answer_key: { correct: opt1, explanation_te: document.getElementById('dhmNewExp').value.trim() }
+    };
+
+    try {
+      const { data, error } = await sb.rpc('dhm_owner_manage_content', {
+        p_owner_uid: OWNER_UID,
+        p_owner_pass: OWNER_PASS,
+        p_action: 'create',
+        p_new_item: newItem
+      });
+      if (error) throw error;
+      if (!data || !data.ok) throw new Error((data && data.error) || 'Failed to add question');
+      if (typeof showToast === 'function') showToast('✅ Unique question validated & published!');
+      ['dhmNewTitle', 'dhmNewTe', 'dhmNewPrompt', 'dhmNewOpt1', 'dhmNewOpt2', 'dhmNewOpt3', 'dhmNewOpt4', 'dhmNewExp'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      loadOwnerDhmControl();
+    } catch (err) {
+      if (typeof showToast === 'function') showToast('⚠️ ' + err.message);
+    }
+  }
+
+  async function setItemStatus(itemId, action) {
+    try {
+      const { data, error } = await sb.rpc('dhm_owner_manage_content', {
+        p_owner_uid: OWNER_UID,
+        p_owner_pass: OWNER_PASS,
+        p_action: action,
+        p_item_id: itemId
+      });
+      if (error) throw error;
+      if (typeof showToast === 'function') showToast('✅ Activity ' + action + 'd!');
+      loadOwnerDhmControl();
+    } catch (err) {
+      if (typeof showToast === 'function') showToast('⚠️ ' + err.message);
+    }
+  }
+
+  async function resolveOwnerAlert(alertId) {
+    await sb.rpc('dhm_owner_manage_content', {
+      p_owner_uid: OWNER_UID,
+      p_owner_pass: OWNER_PASS,
+      p_action: 'resolve_alert',
+      p_new_item: { alert_id: alertId }
+    });
+    loadOwnerDhmControl();
+  }
+
+  function previewOwnerItem(itemId) {
+    const it = ownerDhmItems.find(function (x) { return x.item_id === itemId; });
+    if (!it) return;
+    document.getElementById('modalTitle').textContent = '👁️ Class ' + it.class_level + ' • ' + it.title_hi;
+    document.getElementById('modalBody').innerHTML =
+      '<div class="dhm-prompt-box">' +
+        '<div class="dhm-prompt-hi">' + esc((it.payload && it.payload.prompt_hi) || it.title_hi) + '</div>' +
+        '<div class="dhm-hint-te">💡 ' + esc(it.instruction_te) + '</div>' +
+      '</div>' +
+      '<pre style="background:#f8fafc; padding:12px; border-radius:10px; overflow:auto; font-size:0.82rem;">' +
+        esc(JSON.stringify({ payload: it.payload, answer_key: it.answer_key }, null, 2)) +
+      '</pre>';
+    document.getElementById('viewerModal').classList.remove('hidden');
+  }
+
+  function startDashboardWatchers() {
+    ensureTeacherTabInjected();
+    ensureOwnerTabInjected();
+    setInterval(function () {
+      ensureTeacherTabInjected();
+      ensureOwnerTabInjected();
+    }, 1200);
+  }
+
+  window.DHM_DASH = {
+    loadStudentInsightsPanel: loadStudentInsightsPanel,
+    startFreshWeakPractice: startFreshWeakPractice,
+    startRemedialById: startRemedialById,
+    renderTeacherDhm: renderTeacherDhmDashboard,
+    assignTeacherRemedial: assignTeacherRemedial,
+    saveOwnerSettings: saveOwnerSettings,
+    promoteNewAcademicYear: promoteNewAcademicYear,
+    createOwnerContentItem: createOwnerContentItem,
+    setItemStatus: setItemStatus,
+    resolveOwnerAlert: resolveOwnerAlert,
+    previewOwnerItem: previewOwnerItem
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startDashboardWatchers);
+  } else {
+    startDashboardWatchers();
+  }
+})();
