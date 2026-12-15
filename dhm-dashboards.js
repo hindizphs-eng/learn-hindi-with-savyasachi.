@@ -1,6 +1,6 @@
-/* ===== दैनिक हिंदी मिशन - Phase 5+6: Personalization, Teacher & Owner Bulk Studio ===== */
+/* ===== दैनिक हिंदी मिशन - Personalization, Teacher & Owner Bulk Studio ===== */
 (function () {
-  const SKILL_NAMES = {
+  var SKILL_NAMES = {
     matra: '✍️ मात्रा व वर्तनी (Matras)',
     vocab: '📖 शब्द ज्ञान (Vocabulary)',
     grammar: '🧠 व्याकरण (Grammar)',
@@ -18,45 +18,48 @@
     });
   }
 
+  function toast(msg) {
+    if (typeof window.showToast === 'function') window.showToast(msg);
+  }
+
   // ==================== 1. STUDENT PERSONALIZED COACH & REPORTS ====================
   async function loadStudentInsightsPanel(targetEl) {
-    if (!targetEl || !currentUser || currentUser.role !== 'student') return;
+    if (!targetEl || !window.currentUser || currentUser.role !== 'student') return;
     targetEl.innerHTML = '<div class="card" style="text-align:center; padding:22px;">⏳ आपकी व्यक्तिगत प्रगति और कमज़ोर विषयों का विश्लेषण हो रहा है...</div>';
 
     try {
-      const { data, error } = await sb.rpc('dhm_get_student_insights', {
+      var res = await sb.rpc('dhm_get_student_insights', {
         p_student_uid: currentUser.student_uid,
         p_password: currentUser.password
       });
-      if (error) throw error;
-      if (!data || !data.ok) throw new Error((data && data.error) || 'Could not load insights');
-
-      renderStudentInsights(targetEl, data);
+      if (res.error) throw res.error;
+      if (!res.data || !res.data.ok) throw new Error((res.data && res.data.error) || 'Could not load insights');
+      renderStudentInsights(targetEl, res.data);
     } catch (err) {
       targetEl.innerHTML = '<div class="card"><p>⚠️ रिपोर्ट लोड नहीं हो सकी: ' + esc(err.message) + '</p></div>';
     }
   }
 
   function renderStudentInsights(container, data) {
-    const prof = data.profile || {};
-    const stats = prof.skill_stats || {};
-    const wk = data.weekly || {};
-    const mo = data.monthly || {};
-    const remedials = data.remedials || [];
+    var prof = data.profile || {};
+    var stats = prof.skill_stats || {};
+    var wk = data.weekly || {};
+    var mo = data.monthly || {};
+    var remedials = data.remedials || [];
 
-    let weakestKey = 'auto';
-    let weakestPct = 101;
-    const skillRows = Object.keys(SKILL_NAMES).map(function (key) {
-      const obj = stats[key] || { attempted: 0, passed: 0 };
-      const att = Number(obj.attempted) || 0;
-      const pass = Number(obj.passed) || 0;
-      const pct = att > 0 ? Math.round((pass / att) * 100) : null;
+    var weakestKey = 'auto';
+    var weakestPct = 101;
+    var skillRows = Object.keys(SKILL_NAMES).map(function (key) {
+      var obj = stats[key] || { attempted: 0, passed: 0 };
+      var att = Number(obj.attempted) || 0;
+      var pass = Number(obj.passed) || 0;
+      var pct = att > 0 ? Math.round((pass / att) * 100) : null;
       if (att > 0 && pct < weakestPct) {
         weakestPct = pct;
         weakestKey = key;
       }
-      const barColor = pct === null ? '#cbd5e1' : pct >= 75 ? '#16a34a' : pct >= 50 ? '#f59e0b' : '#ef4444';
-      const statusTxt = pct === null ? 'अभी शुरू नहीं' : pct >= 75 ? '🌟 मज़बूत' : pct >= 50 ? '📈 प्रगतिशील' : '🎯 अभ्यास ज़रूरी';
+      var barColor = pct === null ? '#cbd5e1' : pct >= 75 ? '#16a34a' : pct >= 50 ? '#f59e0b' : '#ef4444';
+      var statusTxt = pct === null ? 'अभी शुरू नहीं' : pct >= 75 ? '🌟 मज़बूत' : pct >= 50 ? '📈 प्रगतिशील' : '🎯 अभ्यास ज़रूरी';
       return (
         '<div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px 14px;">' +
           '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">' +
@@ -72,12 +75,12 @@
       );
     }).join('');
 
-    const weakLabel = weakestKey !== 'auto' ? SKILL_NAMES[weakestKey] : 'सभी कौशल (All Skills)';
-    const encMsg = weakestKey !== 'auto'
+    var weakLabel = weakestKey !== 'auto' ? SKILL_NAMES[weakestKey] : 'सभी कौशल (All Skills)';
+    var encMsg = weakestKey !== 'auto'
       ? 'शाबाश! नियमित अभ्यास से आप आगे बढ़ रहे हैं। आइए "' + weakLabel + '" को और मज़बूत बनाएं!'
       : 'आपकी यात्रा शानदार शुरू हुई है! नीचे किसी भी कौशल का नया अभ्यास शुरू करें।';
 
-    const remHtml = remedials.length
+    var remHtml = remedials.length
       ? remedials.map(function (r) {
           return (
             '<div style="background:#fffbeb; border:1.5px solid #f59e0b; border-radius:12px; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">' +
@@ -94,8 +97,8 @@
 
     window._dhmCachedRemedials = remedials;
 
-    const wkPct = Math.min(100, Math.round(((wk.completed || 0) / (wk.challenge_target || 15)) * 100));
-    const moPct = Math.min(100, Math.round(((mo.completed || 0) / (mo.championship_target || 75)) * 100));
+    var wkPct = Math.min(100, Math.round(((wk.completed || 0) / (wk.challenge_target || 15)) * 100));
+    var moPct = Math.min(100, Math.round(((mo.completed || 0) / (mo.championship_target || 75)) * 100));
 
     container.innerHTML =
       '<div class="card" style="border-left:5px solid #f59e0b;">' +
@@ -134,49 +137,49 @@
   }
 
   async function startFreshWeakPractice(skillDomain) {
-    if (!currentUser || currentUser.role !== 'student') return;
-    if (typeof showToast === 'function') showToast('⏳ आपके लिए एक नया प्रश्न चुना जा रहा है...');
+    if (!window.currentUser || currentUser.role !== 'student') return;
+    toast('⏳ आपके लिए एक नया प्रश्न चुना जा रहा है...');
     try {
-      const { data, error } = await sb.rpc('dhm_student_create_fresh_remedial', {
+      var res = await sb.rpc('dhm_student_create_fresh_remedial', {
         p_student_uid: currentUser.student_uid,
         p_password: currentUser.password,
         p_skill_domain: skillDomain || 'auto'
       });
-      if (error) throw error;
-      if (!data || !data.ok) {
-        if (typeof showToast === 'function') showToast((data && data.error) || 'No new items available.');
+      if (res.error) throw res.error;
+      if (!res.data || !res.data.ok) {
+        toast((res.data && res.data.error) || 'No new items available.');
         return;
       }
       if (window.DHM && typeof window.DHM.startRemedial === 'function') {
-        window.DHM.startRemedial(data.remedial);
+        window.DHM.startRemedial(res.data.remedial);
       }
     } catch (err) {
-      if (typeof showToast === 'function') showToast('⚠️ ' + err.message);
+      toast('⚠️ ' + err.message);
     }
   }
 
   function startRemedialById(remedialId) {
-    const list = window._dhmCachedRemedials || [];
-    const found = list.find(function (x) { return x.remedial_id === remedialId; });
+    var list = window._dhmCachedRemedials || [];
+    var found = list.find(function (x) { return x.remedial_id === remedialId; });
     if (found && window.DHM && typeof window.DHM.startRemedial === 'function') {
       window.DHM.startRemedial(found);
     }
   }
 
   // ==================== 2. TEACHER MISSION & REMEDIAL DASHBOARD ====================
-  let teacherDhmCache = null;
+  var teacherDhmCache = null;
 
   function ensureTeacherTabInjected() {
-    const tchView = document.getElementById('teacherView');
+    var tchView = document.getElementById('teacherView');
     if (!tchView || tchView.classList.contains('hidden')) return;
-    const bar = tchView.querySelector('.sub-tabs');
+    var bar = tchView.querySelector('.sub-tabs');
     if (!bar) return;
 
     if (!bar.dataset.dhmTchListener) {
       bar.addEventListener('click', function (e) {
-        const clicked = e.target.closest('.sub-tab');
+        var clicked = e.target.closest('.sub-tab');
         if (clicked && clicked.getAttribute('data-tab') !== 'tch-dhm') {
-          const panel = document.getElementById('tch-dhm');
+          var panel = document.getElementById('tch-dhm');
           if (panel) panel.classList.add('hidden');
         }
       });
@@ -184,19 +187,19 @@
     }
 
     if (!bar.querySelector('[data-tab="tch-dhm"]')) {
-      const btn = document.createElement('button');
+      var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'sub-tab dhm-tab-btn';
       btn.setAttribute('data-tab', 'tch-dhm');
       btn.textContent = '🌟 Daily Mission & Remedial';
       btn.onclick = function () {
         ['tch-students', 'tch-reports', 'tch-resources', 'tch-queries'].forEach(function (id) {
-          const el = document.getElementById(id);
+          var el = document.getElementById(id);
           if (el) el.classList.add('hidden');
         });
         bar.querySelectorAll('.sub-tab').forEach(function (b) { b.classList.remove('active'); });
         btn.classList.add('active');
-        const panel = document.getElementById('tch-dhm');
+        var panel = document.getElementById('tch-dhm');
         if (panel) panel.classList.remove('hidden');
         loadTeacherDhmDashboard();
       };
@@ -204,7 +207,7 @@
     }
 
     if (!document.getElementById('tch-dhm')) {
-      const div = document.createElement('div');
+      var div = document.createElement('div');
       div.id = 'tch-dhm';
       div.className = 'hidden';
       tchView.appendChild(div);
@@ -212,19 +215,18 @@
   }
 
   async function loadTeacherDhmDashboard() {
-    const box = document.getElementById('tch-dhm');
-    if (!box || !currentUser || currentUser.role !== 'teacher') return;
+    var box = document.getElementById('tch-dhm');
+    if (!box || !window.currentUser || currentUser.role !== 'teacher') return;
     box.innerHTML = '<div class="card" style="text-align:center; padding:24px;">⏳ Loading student Daily Hindi Mission analytics...</div>';
 
     try {
-      const { data, error } = await sb.rpc('dhm_teacher_get_dashboard', {
+      var res = await sb.rpc('dhm_teacher_get_dashboard', {
         p_teacher_uid: currentUser.teacher_uid,
         p_password: currentUser.password
       });
-      if (error) throw error;
-      if (!data || !data.ok) throw new Error((data && data.error) || 'Failed to load teacher mission data');
-
-      teacherDhmCache = data;
+      if (res.error) throw res.error;
+      if (!res.data || !res.data.ok) throw new Error((res.data && res.data.error) || 'Failed to load teacher mission data');
+      teacherDhmCache = res.data;
       renderTeacherDhmDashboard();
     } catch (err) {
       box.innerHTML = '<div class="card"><p>⚠️ Error: ' + esc(err.message) + '</p></div>';
@@ -232,24 +234,25 @@
   }
 
   function renderTeacherDhmDashboard() {
-    const box = document.getElementById('tch-dhm');
-    const d = teacherDhmCache;
+    var box = document.getElementById('tch-dhm');
+    var d = teacherDhmCache;
     if (!box || !d) return;
 
-    const students = d.students || [];
-    const clsFilter = (document.getElementById('tchDhmClassFilter') && document.getElementById('tchDhmClassFilter').value) || 'ALL';
-    const filtered = clsFilter === 'ALL' ? students : students.filter(function (s) { return s.class_name === clsFilter; });
+    var students = d.students || [];
+    var filterEl = document.getElementById('tchDhmClassFilter');
+    var clsFilter = (filterEl && filterEl.value) || 'ALL';
+    var filtered = clsFilter === 'ALL' ? students : students.filter(function (s) { return s.class_name === clsFilter; });
 
-    const activeToday = filtered.filter(function (s) { return s.today_done > 0; }).length;
-    const completedAll5 = filtered.filter(function (s) { return s.today_done >= 5; }).length;
-    const absent3Plus = filtered.filter(function (s) { return s.absent_days >= 3 || s.absent_days === -1; }).length;
-    const avgClassPct = filtered.length
+    var activeToday = filtered.filter(function (s) { return s.today_done > 0; }).length;
+    var completedAll5 = filtered.filter(function (s) { return s.today_done >= 5; }).length;
+    var absent3Plus = filtered.filter(function (s) { return s.absent_days >= 3 || s.absent_days === -1; }).length;
+    var avgClassPct = filtered.length
       ? Math.round(filtered.reduce(function (acc, s) { return acc + (s.avg_pct || 0); }, 0) / filtered.length)
       : 0;
 
-    const rowsHtml = filtered.length
+    var rowsHtml = filtered.length
       ? filtered.map(function (s) {
-          const absLabel = s.absent_days === -1
+          var absLabel = s.absent_days === -1
             ? '<span class="badge badge-amber">Never Started</span>'
             : s.absent_days >= 3
               ? '<span style="color:#dc2626; font-weight:700;">⚠️ ' + s.absent_days + ' days absent</span>'
@@ -309,44 +312,62 @@
   }
 
   async function assignTeacherRemedial(studentUid, weakSkill) {
-    const domain = (weakSkill && weakSkill !== '—') ? weakSkill : 'auto';
-    if (typeof showToast === 'function') showToast('⏳ Assigning fresh remedial question...');
+    var domain = (weakSkill && weakSkill !== '—') ? weakSkill : 'auto';
+    toast('⏳ Assigning fresh remedial question...');
     try {
-      const { data, error } = await sb.rpc('dhm_teacher_assign_remedial', {
+      var res = await sb.rpc('dhm_teacher_assign_remedial', {
         p_teacher_uid: currentUser.teacher_uid,
         p_password: currentUser.password,
         p_student_uid: studentUid,
         p_skill_domain: domain,
         p_note_te: 'అध्यापक द्वारा विशेष अभ्यास (Teacher Remedial)'
       });
-      if (error) throw error;
-      if (!data || !data.ok) {
-        if (typeof showToast === 'function') showToast('⚠️ ' + ((data && data.error) || 'Could not assign remedial'));
+      if (res.error) throw res.error;
+      if (!res.data || !res.data.ok) {
+        toast('⚠️ ' + ((res.data && res.data.error) || 'Could not assign remedial'));
         return;
       }
-      if (typeof showToast === 'function') showToast('✅ Assigned fresh remedial: ' + data.assigned_title);
+      toast('✅ Assigned fresh remedial: ' + res.data.assigned_title);
       loadTeacherDhmDashboard();
     } catch (err) {
-      if (typeof showToast === 'function') showToast('⚠️ ' + err.message);
+      toast('⚠️ ' + err.message);
     }
   }
 
   // ==================== 3. OWNER 365-DAY MISSION CONTROL + AI BATCH & BULK STUDIO ====================
-  let ownerDhmOverview = null;
-  let ownerDhmItems = [];
-  let parsedBulkBatch = [];
+  var ownerDhmOverview = null;
+  var ownerDhmItems = [];
+
+  function openOwnerDhmPanel(btn, bar) {
+    var knownIds = ['own-analytics', 'own-officials', 'own-teachers', 'own-teacher-share', 'own-queries', 'own-content', 'own-quizzes', 'own-activities', 'own-notebooklm', 'own-arcade'];
+    knownIds.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    });
+    var ownView = document.getElementById('ownerView');
+    if (ownView) {
+      ownView.querySelectorAll('[id^="own-"]').forEach(function (el) {
+        if (el.id !== 'own-dhm') el.classList.add('hidden');
+      });
+    }
+    bar.querySelectorAll('.sub-tab').forEach(function (b) { b.classList.remove('active'); });
+    btn.classList.add('active');
+    var panel = document.getElementById('own-dhm');
+    if (panel) panel.classList.remove('hidden');
+    loadOwnerDhmControl();
+  }
 
   function ensureOwnerTabInjected() {
-    const ownView = document.getElementById('ownerView');
+    var ownView = document.getElementById('ownerView');
     if (!ownView || ownView.classList.contains('hidden')) return;
-    const bar = ownView.querySelector('.sub-tabs');
+    var bar = ownView.querySelector('.sub-tabs');
     if (!bar) return;
 
     if (!bar.dataset.dhmOwnListener) {
       bar.addEventListener('click', function (e) {
-        const clicked = e.target.closest('.sub-tab');
+        var clicked = e.target.closest('.sub-tab');
         if (clicked && clicked.getAttribute('data-tab') !== 'own-dhm') {
-          const panel = document.getElementById('own-dhm');
+          var panel = document.getElementById('own-dhm');
           if (panel) panel.classList.add('hidden');
         }
       });
@@ -354,27 +375,17 @@
     }
 
     if (!bar.querySelector('[data-tab="own-dhm"]')) {
-      const btn = document.createElement('button');
+      var btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'sub-tab dhm-tab-btn';
       btn.setAttribute('data-tab', 'own-dhm');
       btn.textContent = '🌟 365-Day Mission Control';
-      btn.onclick = function () {
-        ['own-analytics', 'own-officials', 'own-teachers', 'own-teacher-share', 'own-queries', 'own-content', 'own-quizzes', 'own-activities', 'own-notebooklm', 'own-arcade'].forEach(function (id) {
-          const el = document.getElementById(id);
-          if (el) el.classList.add('hidden');
-        });
-        bar.querySelectorAll('.sub-tab').forEach(function (b) { b.classList.remove('active'); });
-        btn.classList.add('active');
-        const panel = document.getElementById('own-dhm');
-        if (panel) panel.classList.remove('hidden');
-        loadOwnerDhmControl();
-      };
+      btn.onclick = function () { openOwnerDhmPanel(btn, bar); };
       bar.appendChild(btn);
     }
 
     if (!document.getElementById('own-dhm')) {
-      const div = document.createElement('div');
+      var div = document.createElement('div');
       div.id = 'own-dhm';
       div.className = 'hidden';
       ownView.appendChild(div);
@@ -382,22 +393,23 @@
   }
 
   async function loadOwnerDhmControl() {
-    const box = document.getElementById('own-dhm');
+    var box = document.getElementById('own-dhm');
     if (!box) return;
     box.innerHTML = '<div class="card" style="text-align:center; padding:24px;">⏳ Loading 365-Day Mission Control Panel...</div>';
 
     try {
-      const [{ data: ov, error: e1 }, { data: listRes, error: e2 }] = await Promise.all([
+      var results = await Promise.all([
         sb.rpc('dhm_owner_get_overview', { p_owner_uid: OWNER_UID, p_owner_pass: OWNER_PASS }),
         sb.rpc('dhm_owner_list_content', { p_owner_uid: OWNER_UID, p_owner_pass: OWNER_PASS, p_class_level: 0, p_status: 'ALL' })
       ]);
-      if (e1) throw e1;
-      if (e2) throw e2;
-      if (!ov || !ov.ok) throw new Error((ov && ov.error) || 'Failed to load owner overview');
+      var ovRes = results[0];
+      var listRes = results[1];
+      if (ovRes.error) throw ovRes.error;
+      if (listRes.error) throw listRes.error;
+      if (!ovRes.data || !ovRes.data.ok) throw new Error((ovRes.data && ovRes.data.error) || 'Failed to load owner overview');
 
-      ownerDhmOverview = ov;
-      ownerDhmItems = (listRes && listRes.items) || [];
-      parsedBulkBatch = [];
+      ownerDhmOverview = ovRes.data;
+      ownerDhmItems = (listRes.data && listRes.data.items) || [];
       renderOwnerDhmControl();
     } catch (err) {
       box.innerHTML = '<div class="card"><p>⚠️ Error: ' + esc(err.message) + '</p></div>';
@@ -405,17 +417,17 @@
   }
 
   function renderOwnerDhmControl() {
-    const box = document.getElementById('own-dhm');
-    const ov = ownerDhmOverview;
+    var box = document.getElementById('own-dhm');
+    var ov = ownerDhmOverview;
     if (!box || !ov) return;
 
-    const s = ov.settings || {};
-    const stats = ov.class_stats || [];
-    const alerts = ov.alerts || [];
-    const logs = ov.audit_logs || [];
-    const diffMap = s.class_difficulty || { '6': 1, '7': 2, '8': 3, '9': 4, '10': 5 };
+    var s = ov.settings || {};
+    var stats = ov.class_stats || [];
+    var alerts = ov.alerts || [];
+    var logs = ov.audit_logs || [];
+    var diffMap = s.class_difficulty || { '6': 1, '7': 2, '8': 3, '9': 4, '10': 5 };
 
-    const classRows = stats.map(function (c) {
+    var classRows = stats.map(function (c) {
       return (
         '<tr>' +
           '<td><strong>Class ' + c.class_level + '</strong></td>' +
@@ -428,7 +440,7 @@
       );
     }).join('');
 
-    const alertsHtml = alerts.length
+    var alertsHtml = alerts.length
       ? alerts.map(function (al) {
           return (
             '<div style="background:#fef2f2; border:1.5px solid #fca5a5; border-radius:10px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">' +
@@ -439,7 +451,7 @@
         }).join('')
       : '<p style="font-size:0.84rem; color:#15803d;">✅ No low-content or duplicate alerts active.</p>';
 
-    const contentRows = ownerDhmItems.map(function (it) {
+    var contentRows = ownerDhmItems.map(function (it) {
       return (
         '<tr>' +
           '<td>Class ' + it.class_level + '</td>' +
@@ -456,12 +468,11 @@
       );
     }).join('');
 
-    const logsHtml = logs.slice(0, 10).map(function (lg) {
+    var logsHtml = logs.slice(0, 10).map(function (lg) {
       return '<tr><td>' + new Date(lg.created_at).toLocaleString() + '</td><td>' + esc(lg.actor_role) + ' (' + esc(lg.actor_uid) + ')</td><td><strong>' + esc(lg.action) + '</strong></td><td><small>' + esc(JSON.stringify(lg.details)) + '</small></td></tr>';
     }).join('');
 
     box.innerHTML =
-      // 1. Content Bank Status & Alerts
       '<div class="card">' +
         '<h3 style="margin-bottom:8px;">📊 365-Day Content Bank & Class-Wise Status (Classes 6–10)</h3>' +
         alertsHtml +
@@ -473,7 +484,6 @@
         '</div>' +
       '</div>' +
 
-      // 2. AI BATCH GENERATOR & BULK IMPORTER (NotebookLM / CSV / AI)
       '<div class="card" style="border-left:5px solid #4f46e5; background:linear-gradient(135deg, #eef2ff 0%, #f0fdf4 100%);">' +
         '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">' +
           '<div>' +
@@ -515,7 +525,6 @@
         '<div id="dhmBulkPreviewArea" style="margin-top:12px;"></div>' +
       '</div>' +
 
-      // 3. Academic Year, Holidays, Exams, Publish Time & Class Difficulty Config
       '<div class="card">' +
         '<h3 style="margin-bottom:10px;">⚙️ Academic Year, Holidays, Exams & Scheduler Settings</h3>' +
         '<div class="grid-3">' +
@@ -543,7 +552,6 @@
         '</div>' +
       '</div>' +
 
-      // 4. Add Single Unique Question
       '<div class="card">' +
         '<h3 style="margin-bottom:8px;">➕ Add Single Unique Question</h3>' +
         '<div class="grid-4">' +
@@ -557,7 +565,7 @@
           '<div><label>Telugu Instruction</label><input id="dhmNewTe" placeholder="e.g. సరైన పర్యాయపదాన్ని ఎంచుకోండి." /></div>' +
         '</div>' +
         '<label>Hindi Question Prompt</label>' +
-        '<input id="dhmNewPrompt" class="hindi" placeholder="e.g. ''सूर्य'' का सही पर्यायवाची शब्द चुनें:" />' +
+        '<input id="dhmNewPrompt" class="hindi" placeholder="e.g. \'सूर्य\' का सही पर्यायवाची शब्द चुनें:" />' +
         '<div class="grid-4">' +
           '<div><label>Option 1 (Correct Answer)</label><input id="dhmNewOpt1" class="hindi" placeholder="रवि" /></div>' +
           '<div><label>Option 2</label><input id="dhmNewOpt2" class="hindi" placeholder="शशि" /></div>' +
@@ -569,7 +577,6 @@
         '<button type="button" class="btn btn-primary" onclick="DHM_DASH.createOwnerContentItem()">✅ Validate Uniqueness & Publish</button>' +
       '</div>' +
 
-      // 5. Preview, Publish, Pause Content Bank Items
       '<div class="card">' +
         '<h3 style="margin-bottom:10px;">📚 Content Bank Items (Preview / Approve / Pause)</h3>' +
         '<div class="table-wrap">' +
@@ -580,7 +587,6 @@
         '</div>' +
       '</div>' +
 
-      // 6. Audit Logs
       '<div class="card">' +
         '<h3 style="margin-bottom:10px;">🛡️ System Audit Logs</h3>' +
         '<div class="table-wrap">' +
@@ -593,10 +599,13 @@
   }
 
   function copyNotebookPromptForDhm() {
-    const cls = document.getElementById('dhmBulkCls')?.value || '8';
-    const topic = document.getElementById('dhmAiBatchTopic')?.value.trim() || 'SCERT Hindi Textbook Chapter / Grammar';
-    const cnt = document.getElementById('dhmAiBatchCount')?.value || '10';
-    const promptTxt =
+    var clsEl = document.getElementById('dhmBulkCls');
+    var topEl = document.getElementById('dhmAiBatchTopic');
+    var cntEl = document.getElementById('dhmAiBatchCount');
+    var cls = (clsEl && clsEl.value) || '8';
+    var topic = (topEl && topEl.value.trim()) || 'SCERT Hindi Textbook Chapter / Grammar';
+    var cnt = (cntEl && cntEl.value) || '10';
+    var promptTxt =
       'Generate ' + cnt + ' unique, age-appropriate Hindi multiple-choice questions for Class ' + cls +
       ' (Telangana/Andhra Pradesh SCERT level) on the topic: "' + topic + '".\n' +
       'Output ONLY pipe-separated lines with NO numbering, NO markdown, and NO extra text.\n' +
@@ -607,98 +616,101 @@
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(promptTxt).then(function () {
-        if (typeof showToast === 'function') showToast('📋 NotebookLM prompt copied! Paste it into NotebookLM.');
+        toast('📋 NotebookLM prompt copied! Paste it into NotebookLM.');
       });
     } else {
       document.getElementById('dhmBulkTextarea').value = promptTxt;
-      if (typeof showToast === 'function') showToast('Prompt placed in box below — copy and paste into NotebookLM.');
+      toast('Prompt placed in box below — copy and paste into NotebookLM.');
     }
   }
 
   async function generateAiBatch() {
-    const topic = document.getElementById('dhmAiBatchTopic')?.value.trim();
+    var topEl = document.getElementById('dhmAiBatchTopic');
+    var topic = topEl ? topEl.value.trim() : '';
     if (!topic) {
-      if (typeof showToast === 'function') showToast('Please enter a Hindi topic or chapter name first.');
+      toast('Please enter a Hindi topic or chapter name first.');
       return;
     }
-    const cls = document.getElementById('dhmBulkCls')?.value || '8';
-    const cnt = document.getElementById('dhmAiBatchCount')?.value || '10';
-    const btn = document.getElementById('dhmAiBatchBtn');
+    var cls = (document.getElementById('dhmBulkCls') && document.getElementById('dhmBulkCls').value) || '8';
+    var cnt = (document.getElementById('dhmAiBatchCount') && document.getElementById('dhmAiBatchCount').value) || '10';
+    var btn = document.getElementById('dhmAiBatchBtn');
     if (btn) { btn.disabled = true; btn.textContent = '⏳ Generating ' + cnt + ' Qs...'; }
 
-    const richTopic = topic + ' (Class ' + cls + ' SCERT level. Format each line strictly as: Hindi Question | Option A | Option B | Option C | Option D | Correct Letter A/B/C/D | Short Telugu Explanation)';
+    var richTopic = topic + ' (Class ' + cls + ' SCERT level. Format each line strictly as: Hindi Question | Option A | Option B | Option C | Option D | Correct Letter A/B/C/D | Short Telugu Explanation)';
 
     try {
-      let rawText = '';
-      if (typeof callGeminiBackend === 'function') {
+      var rawText = '';
+      if (typeof window.callGeminiBackend === 'function') {
         try {
-          rawText = await callGeminiBackend({
+          rawText = await window.callGeminiBackend({
             action: 'generate_quiz',
             topic: richTopic,
             className: 'Class ' + cls,
             count: cnt
           });
         } catch (backendErr) {
-          // Fallback to saved Owner Gemini API key in browser if /api/ai is unavailable
-          const savedKey = (document.getElementById('ownerGeminiApiKeyInput')?.value || localStorage.getItem('lhws_owner_gemini_key') || '').trim();
+          var keyEl = document.getElementById('ownerGeminiApiKeyInput');
+          var savedKey = ((keyEl && keyEl.value) || localStorage.getItem('lhws_owner_gemini_key') || '').trim();
           if (!savedKey) throw backendErr;
-          const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(savedKey), {
+          var resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(savedKey), {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
               contents: [{ parts: [{ text: 'Create ' + cnt + ' unique Hindi MCQ questions for Class ' + cls + ' on "' + topic + '". Return ONLY pipe-separated lines: Hindi Question | Option A | Option B | Option C | Option D | Correct Letter (A/B/C/D) | Short Telugu Explanation' }] }]
             })
           });
-          const j = await resp.json();
+          var j = await resp.json();
           if (!resp.ok) throw new Error((j.error && j.error.message) || 'Gemini API error');
           rawText = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts[0].text) || '';
         }
       }
 
-      const cleaned = String(rawText || '').replace(/```[a-z]*\n?/gi, '').replace(/```/g, '').trim();
+      var cleaned = String(rawText || '').replace(/```[a-z]*\n?/gi, '').replace(/```/g, '').trim();
       if (!cleaned) throw new Error('Empty response from AI');
       document.getElementById('dhmBulkTextarea').value = cleaned;
       previewBulkLines();
-      if (typeof showToast === 'function') showToast('✨ AI batch generated! Review preview below and click Publish.');
+      toast('✨ AI batch generated! Review preview below and click Publish.');
     } catch (err) {
-      if (typeof showToast === 'function') showToast('⚠️ AI Error: ' + err.message);
+      toast('⚠️ AI Error: ' + err.message);
     } finally {
       if (btn) { btn.disabled = false; btn.textContent = '✨ Generate Batch with AI'; }
     }
   }
 
   function parseBulkLinesFromTextarea() {
-    const raw = (document.getElementById('dhmBulkTextarea')?.value || '').trim();
-    const cls = parseInt(document.getElementById('dhmBulkCls')?.value || '8', 10);
-    const dom = document.getElementById('dhmBulkDom')?.value || 'vocab';
-    const actType = document.getElementById('dhmBulkType')?.value || 'vocab_challenge';
-    const diff = parseInt(document.getElementById('dhmBulkDiff')?.value || '2', 10) || 2;
-    const isBackup = document.getElementById('dhmBulkBackup')?.value === 'true';
-    const topicHint = (document.getElementById('dhmAiBatchTopic')?.value || '').trim();
+    var ta = document.getElementById('dhmBulkTextarea');
+    var raw = ta ? ta.value.trim() : '';
+    var cls = parseInt((document.getElementById('dhmBulkCls') && document.getElementById('dhmBulkCls').value) || '8', 10);
+    var dom = (document.getElementById('dhmBulkDom') && document.getElementById('dhmBulkDom').value) || 'vocab';
+    var actType = (document.getElementById('dhmBulkType') && document.getElementById('dhmBulkType').value) || 'vocab_challenge';
+    var diff = parseInt((document.getElementById('dhmBulkDiff') && document.getElementById('dhmBulkDiff').value) || '2', 10) || 2;
+    var isBackup = (document.getElementById('dhmBulkBackup') && document.getElementById('dhmBulkBackup').value) === 'true';
+    var topEl = document.getElementById('dhmAiBatchTopic');
+    var topicHint = topEl ? topEl.value.trim() : '';
 
-    const letterMap = { A: 0, B: 1, C: 2, D: 3 };
-    const lines = raw.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
-    const valid = [];
-    const errors = [];
+    var letterMap = { A: 0, B: 1, C: 2, D: 3 };
+    var lines = raw.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+    var valid = [];
+    var errors = [];
 
     lines.forEach(function (line, idx) {
-      const cleanLine = line.replace(/^\d+[\).\-\s]+/, '');
-      const cols = cleanLine.split('|').map(function (c) { return c.trim(); });
+      var cleanLine = line.replace(/^\d+[\).\-\s]+/, '');
+      var cols = cleanLine.split('|').map(function (c) { return c.trim(); });
       if (cols.length < 6) {
         errors.push('Line ' + (idx + 1) + ': Needs at least 6 pipe-separated parts.');
         return;
       }
-      const promptHi = cols[0];
-      const opts = [cols[1], cols[2], cols[3], cols[4]].filter(Boolean);
-      const ansToken = (cols[5] || '').toUpperCase().replace(/[^A-D]/g, '');
-      const ansIdx = letterMap[ansToken];
+      var promptHi = cols[0];
+      var opts = [cols[1], cols[2], cols[3], cols[4]].filter(Boolean);
+      var ansToken = (cols[5] || '').toUpperCase().replace(/[^A-D]/g, '');
+      var ansIdx = letterMap[ansToken];
       if (!promptHi || opts.length < 4 || ansIdx === undefined) {
         errors.push('Line ' + (idx + 1) + ': Invalid options or answer letter (' + esc(cols[5]) + ').');
         return;
       }
-      const correctText = opts[ansIdx];
-      const expTe = cols[6] || ('సరైన సమాధానం: ' + correctText);
-      const titleHi = topicHint ? (topicHint + ' — ' + promptHi.slice(0, 32)) : promptHi.slice(0, 48);
+      var correctText = opts[ansIdx];
+      var expTe = cols[6] || ('సరైన సమాధానం: ' + correctText);
+      var titleHi = topicHint ? (topicHint + ' — ' + promptHi.slice(0, 32)) : promptHi.slice(0, 48);
 
       valid.push({
         class_level: cls,
@@ -717,18 +729,17 @@
   }
 
   function previewBulkLines() {
-    const mount = document.getElementById('dhmBulkPreviewArea');
+    var mount = document.getElementById('dhmBulkPreviewArea');
     if (!mount) return;
-    const res = parseBulkLinesFromTextarea();
-    parsedBulkBatch = res.valid;
+    var res = parseBulkLinesFromTextarea();
 
-    const errHtml = res.errors.length
+    var errHtml = res.errors.length
       ? '<div style="background:#fef2f2; border:1px solid #fca5a5; border-radius:10px; padding:10px; margin-bottom:10px; font-size:0.82rem; color:#991b1b;">' +
           '<strong>⚠️ Skipped Lines (' + res.errors.length + '):</strong><br>' + res.errors.slice(0, 5).map(esc).join('<br>') +
         '</div>'
       : '';
 
-    const prevRows = res.valid.slice(0, 15).map(function (it, i) {
+    var prevRows = res.valid.slice(0, 15).map(function (it, i) {
       return '<tr><td>' + (i + 1) + '</td><td class="hindi">' + esc(it.payload.prompt_hi) + '</td><td class="hindi"><strong>' + esc(it.answer_key.correct) + '</strong></td><td>' + esc(it.answer_key.explanation_te) + '</td></tr>';
     }).join('');
 
@@ -741,32 +752,29 @@
   }
 
   async function publishBulkBatch() {
-    const res = parseBulkLinesFromTextarea();
+    var res = parseBulkLinesFromTextarea();
     if (!res.valid.length) {
-      if (typeof showToast === 'function') showToast('Please generate or paste at least 1 valid question line first.');
+      toast('Please generate or paste at least 1 valid question line first.');
       return;
     }
 
-    const btn = document.getElementById('dhmBulkPublishBtn');
+    var btn = document.getElementById('dhmBulkPublishBtn');
     if (btn) { btn.disabled = true; btn.textContent = '⏳ Checking Duplicates & Publishing...'; }
 
     try {
-      const { data, error } = await sb.rpc('dhm_owner_bulk_import', {
+      var rpcRes = await sb.rpc('dhm_owner_bulk_import', {
         p_owner_uid: OWNER_UID,
         p_owner_pass: OWNER_PASS,
         p_items: res.valid
       });
-      if (error) throw error;
-      if (!data || !data.ok) throw new Error((data && data.error) || 'Bulk import failed');
+      if (rpcRes.error) throw rpcRes.error;
+      if (!rpcRes.data || !rpcRes.data.ok) throw new Error((rpcRes.data && rpcRes.data.error) || 'Bulk import failed');
 
-      if (typeof showToast === 'function') {
-        showToast('✅ Added ' + data.inserted + ' new questions! (' + data.duplicates_skipped + ' duplicates skipped)');
-      }
+      toast('✅ Added ' + rpcRes.data.inserted + ' new questions! (' + rpcRes.data.duplicates_skipped + ' duplicates skipped)');
       document.getElementById('dhmBulkTextarea').value = '';
-      parsedBulkBatch = [];
       loadOwnerDhmControl();
     } catch (err) {
-      if (typeof showToast === 'function') showToast('⚠️ ' + err.message);
+      toast('⚠️ ' + err.message);
     } finally {
       if (btn) { btn.disabled = false; btn.textContent = '🚀 Publish Validated Batch to 365-Day Bank'; }
     }
@@ -774,15 +782,15 @@
 
   async function saveOwnerSettings() {
     try {
-      const holidays = document.getElementById('dhmSetHolidays').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
-      let exams = [];
+      var holidays = document.getElementById('dhmSetHolidays').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+      var exams = [];
       try { exams = JSON.parse(document.getElementById('dhmSetExams').value || '[]'); } catch (e) { throw new Error('Invalid Exam Periods JSON format'); }
-      const diffObj = {};
+      var diffObj = {};
       [6, 7, 8, 9, 10].forEach(function (c) {
         diffObj[String(c)] = parseInt(document.getElementById('dhmDiff' + c).value, 10) || (c - 5);
       });
 
-      const { data, error } = await sb.rpc('dhm_owner_update_settings', {
+      var rpcRes = await sb.rpc('dhm_owner_update_settings', {
         p_owner_uid: OWNER_UID,
         p_owner_pass: OWNER_PASS,
         p_academic_year: document.getElementById('dhmSetYear').value.trim(),
@@ -796,50 +804,50 @@
         p_exam_periods: exams,
         p_class_difficulty: diffObj
       });
-      if (error) throw error;
-      if (!data || !data.ok) throw new Error((data && data.error) || 'Failed to save settings');
-      if (typeof showToast === 'function') showToast('✅ 365-Day Scheduler Settings Saved!');
+      if (rpcRes.error) throw rpcRes.error;
+      if (!rpcRes.data || !rpcRes.data.ok) throw new Error((rpcRes.data && rpcRes.data.error) || 'Failed to save settings');
+      toast('✅ 365-Day Scheduler Settings Saved!');
       loadOwnerDhmControl();
     } catch (err) {
-      if (typeof showToast === 'function') showToast('⚠️ ' + err.message);
+      toast('⚠️ ' + err.message);
     }
   }
 
   async function promoteNewAcademicYear() {
-    const newYr = prompt('Enter New Academic Year (e.g. 2027-2028):', '2027-2028');
+    var newYr = prompt('Enter New Academic Year (e.g. 2027-2028):', '2027-2028');
     if (!newYr) return;
-    const startDt = prompt('Enter Start Date (YYYY-MM-DD):', '2027-06-01');
-    const endDt = prompt('Enter End Date (YYYY-MM-DD):', '2028-05-31');
+    var startDt = prompt('Enter Start Date (YYYY-MM-DD):', '2027-06-01');
+    var endDt = prompt('Enter End Date (YYYY-MM-DD):', '2028-05-31');
     if (!startDt || !endDt) return;
 
     try {
-      const { data, error } = await sb.rpc('dhm_owner_promote_academic_year', {
+      var rpcRes = await sb.rpc('dhm_owner_promote_academic_year', {
         p_owner_uid: OWNER_UID,
         p_owner_pass: OWNER_PASS,
         p_new_academic_year: newYr.trim(),
         p_new_start_date: startDt.trim(),
         p_new_end_date: endDt.trim()
       });
-      if (error) throw error;
-      if (!data || !data.ok) throw new Error((data && data.error) || 'Promotion failed');
-      if (typeof showToast === 'function') showToast('🎓 Promoted ' + data.promoted + ' students & graduated ' + data.graduated + ' Class 10 students!');
+      if (rpcRes.error) throw rpcRes.error;
+      if (!rpcRes.data || !rpcRes.data.ok) throw new Error((rpcRes.data && rpcRes.data.error) || 'Promotion failed');
+      toast('🎓 Promoted ' + rpcRes.data.promoted + ' students & graduated ' + rpcRes.data.graduated + ' Class 10 students!');
       loadOwnerDhmControl();
     } catch (err) {
-      if (typeof showToast === 'function') showToast('⚠️ ' + err.message);
+      toast('⚠️ ' + err.message);
     }
   }
 
   async function createOwnerContentItem() {
-    const opt1 = document.getElementById('dhmNewOpt1').value.trim();
-    const opts = [
+    var opt1 = document.getElementById('dhmNewOpt1').value.trim();
+    var opts = [
       opt1,
       document.getElementById('dhmNewOpt2').value.trim(),
       document.getElementById('dhmNewOpt3').value.trim(),
       document.getElementById('dhmNewOpt4').value.trim()
     ].filter(Boolean);
 
-    const promptHi = document.getElementById('dhmNewPrompt').value.trim();
-    const newItem = {
+    var promptHi = document.getElementById('dhmNewPrompt').value.trim();
+    var newItem = {
       class_level: parseInt(document.getElementById('dhmNewCls').value, 10),
       skill_domain: document.getElementById('dhmNewDom').value,
       activity_type: document.getElementById('dhmNewType').value,
@@ -851,38 +859,38 @@
     };
 
     try {
-      const { data, error } = await sb.rpc('dhm_owner_manage_content', {
+      var rpcRes = await sb.rpc('dhm_owner_manage_content', {
         p_owner_uid: OWNER_UID,
         p_owner_pass: OWNER_PASS,
         p_action: 'create',
         p_new_item: newItem
       });
-      if (error) throw error;
-      if (!data || !data.ok) throw new Error((data && data.error) || 'Failed to add question');
-      if (typeof showToast === 'function') showToast('✅ Unique question validated & published!');
+      if (rpcRes.error) throw rpcRes.error;
+      if (!rpcRes.data || !rpcRes.data.ok) throw new Error((rpcRes.data && rpcRes.data.error) || 'Failed to add question');
+      toast('✅ Unique question validated & published!');
       ['dhmNewTitle', 'dhmNewTe', 'dhmNewPrompt', 'dhmNewOpt1', 'dhmNewOpt2', 'dhmNewOpt3', 'dhmNewOpt4', 'dhmNewExp'].forEach(function (id) {
-        const el = document.getElementById(id);
+        var el = document.getElementById(id);
         if (el) el.value = '';
       });
       loadOwnerDhmControl();
     } catch (err) {
-      if (typeof showToast === 'function') showToast('⚠️ ' + err.message);
+      toast('⚠️ ' + err.message);
     }
   }
 
   async function setItemStatus(itemId, action) {
     try {
-      const { data, error } = await sb.rpc('dhm_owner_manage_content', {
+      var rpcRes = await sb.rpc('dhm_owner_manage_content', {
         p_owner_uid: OWNER_UID,
         p_owner_pass: OWNER_PASS,
         p_action: action,
         p_item_id: itemId
       });
-      if (error) throw error;
-      if (typeof showToast === 'function') showToast('✅ Activity ' + action + 'd!');
+      if (rpcRes.error) throw rpcRes.error;
+      toast('✅ Activity ' + action + 'd!');
       loadOwnerDhmControl();
     } catch (err) {
-      if (typeof showToast === 'function') showToast('⚠️ ' + err.message);
+      toast('⚠️ ' + err.message);
     }
   }
 
@@ -897,7 +905,7 @@
   }
 
   function previewOwnerItem(itemId) {
-    const it = ownerDhmItems.find(function (x) { return x.item_id === itemId; });
+    var it = ownerDhmItems.find(function (x) { return x.item_id === itemId; });
     if (!it) return;
     document.getElementById('modalTitle').textContent = '👁️ Class ' + it.class_level + ' • ' + it.title_hi;
     document.getElementById('modalBody').innerHTML =
@@ -917,7 +925,7 @@
     setInterval(function () {
       ensureTeacherTabInjected();
       ensureOwnerTabInjected();
-    }, 1200);
+    }, 800);
   }
 
   window.DHM_DASH = {
@@ -944,3 +952,4 @@
     startDashboardWatchers();
   }
 })();
+// === END OF FILE ===
