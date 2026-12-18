@@ -4683,7 +4683,7 @@ ${scriptBody}
     if (tabId === 'tch-reports') renderTeacherReports();
     if (tabId === 'tch-queries') loadTeacherQueries();
   }
-
+let teacherResultsCache = [];
   async function loadTeacherData() {
     const { data: stus } = await sb.from('students').select('*').eq('school_name', currentUser.school_name).order('class_name').order('student_name');
     teacherStudentsCache = stus || [];
