@@ -24,7 +24,7 @@
 
   // ==================== 1. STUDENT PERSONALIZED COACH & REPORTS ====================
   async function loadStudentInsightsPanel(targetEl) {
-    if (!targetEl || !window.currentUser || currentUser.role !== 'student') return;
+    if (!targetEl || !currentUser || currentUser.role !== 'student') return;
     targetEl.innerHTML = '<div class="card" style="text-align:center; padding:22px;">⏳ आपकी व्यक्तिगत प्रगति और कमज़ोर विषयों का विश्लेषण हो रहा है...</div>';
 
     try {
@@ -137,7 +137,7 @@
   }
 
   async function startFreshWeakPractice(skillDomain) {
-    if (!window.currentUser || currentUser.role !== 'student') return;
+    if (!currentUser || currentUser.role !== 'student') return;
     toast('⏳ आपके लिए एक नया प्रश्न चुना जा रहा है...');
     try {
       var res = await sb.rpc('dhm_student_create_fresh_remedial', {
@@ -216,7 +216,7 @@
 
   async function loadTeacherDhmDashboard() {
     var box = document.getElementById('tch-dhm');
-    if (!box || !window.currentUser || currentUser.role !== 'teacher') return;
+    if (!box || !currentUser || currentUser.role !== 'teacher') return;
     box.innerHTML = '<div class="card" style="text-align:center; padding:24px;">⏳ Loading student Daily Hindi Mission analytics...</div>';
 
     try {
