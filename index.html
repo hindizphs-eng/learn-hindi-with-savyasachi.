@@ -2374,8 +2374,8 @@ body {
   </div>
 </div>
 <div id="toast" class="toast hidden"></div>
-<script src="config.js"></script>
-<script src="auth.js"></script>
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
 <script>
  
   function getAllDuoUnits() { return [...DEFAULT_DUO_UNITS, ...customDuoUnitsCache]; }
@@ -4683,7 +4683,7 @@ ${scriptBody}
     if (tabId === 'tch-reports') renderTeacherReports();
     if (tabId === 'tch-queries') loadTeacherQueries();
   }
-let teacherResultsCache = [];
+//let teacherResultsCache = [];
   async function loadTeacherData() {
     const { data: stus } = await sb.from('students').select('*').eq('school_name', currentUser.school_name).order('class_name').order('student_name');
     teacherStudentsCache = stus || [];
@@ -13209,12 +13209,12 @@ ${stu.attempts === 0 ? `🔑 Login UID: ${stu.student_uid} | Password: ${stu.pas
   .dev-key:hover { background: #ecfdf5; border-color: #059669; }
 </style>
 
-<link rel="stylesheet" href="dhm-styles.css?v=3" />
-<script src="arcade.js"></script>
-<script src="guided.js"></script>
-<script src="dhm-activities.js?v=2"></script>
-<script src="dhm-engine.js?v=2"></script>
-<script src="dhm-chat.js?v=2"></script>
-<script src="dhm-dashboards.js?v=2"></script>
+<link rel="stylesheet" href="css/dhm-styles.css?v=3" />
+<script src="js/arcade.js"></script>
+<script src="js/guided.js"></script>
+<script src="js/dhm-activities.js?v=2"></script>
+<script src="js/dhm-engine.js?v=2"></script>
+<script src="js/dhm-chat.js?v=2"></script>
+<script src="js/dhm-dashboards.js?v=2"></script>
 </body> 
 </html>
