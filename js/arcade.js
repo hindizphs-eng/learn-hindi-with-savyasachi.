@@ -1,3 +1,56 @@
+function renderDevaKeyboardHtml(handlerName) {
+  const keys = [
+    'अ','आ','इ','ई','उ','ऊ','ऋ','ए','ऐ','ओ','औ',
+    'क','ख','ग','घ','च','छ','ज','झ','ञ','ट','ठ','ड','ढ','ण',
+    'त','थ','द','ध','न','प','फ','ब','भ','म','य','र','ल','व',
+    'श','ष','स','ह','ा','ि','ी','ु','ू','ृ','े','ै','ो','ौ','ं','ः','्','।'
+  ];
+  const rows = [keys.slice(0, 11), keys.slice(11, 25), keys.slice(25, 39), keys.slice(39)];
+  const rowsHtml = rows.map(row =>
+    `<div class="ha-kbd-row">${row.map(k =>
+      `<button type="button" class="ha-key hindi" onclick="${handlerName}('${k}')">${k}</button>`
+    ).join('')}</div>`
+  ).join('');
+
+  return `
+    <div class="ha-kbd">
+      ${rowsHtml}
+      <div class="ha-kbd-row">
+        <button type="button" class="ha-key ha-key-wide" onclick="${handlerName}('BACKSPACE')">⌫ Backspace</button>
+        <button type="button" class="ha-key ha-key-wide" onclick="${handlerName}('CLEAR')">Clear</button>
+      </div>
+    </div>
+  `;
+}
+function splitAksharas(word) {
+  const s = String(word || '');
+  if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+    const seg = new Intl.Segmenter('hi', { granularity: 'grapheme' });
+    return Array.from(seg.segment(s), part => part.segment);
+  }
+  return Array.from(s);
+}
+
+function hEsc(str) {
+  return String(str ?? '').replace(/[&<>"']/g, m => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[m]));
+}
+
+function shuffle(arr) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+const hSay = typeof window.speakHindi === 'function' ? window.speakHindi : () => {};
+const hToast = typeof window.showToast === 'function' ? window.showToast : () => {};
+const hSfx = typeof window.playSfx === 'function' ? window.playSfx : () => {};
+const hConfetti = typeof window.triggerCelebrationConfetti === 'function' ? window.triggerCelebrationConfetti : () => {};
+const hAwardXp = typeof window.awardArcadeXp === 'function' ? window.awardArcadeXp : () => {};
 function injectStyles() {
     if (document.getElementById('hindiArcadeStyles')) return;
     const style = document.createElement('style');
