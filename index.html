@@ -1239,8 +1239,20 @@ body {
         </div>
         <div class="table-wrap">
           <table>
-            <thead><tr><th>Class</th><th>Section</th><th>Student Name</th><th>Login UID</th><th>Password</th><th>Actions</th></tr></thead>
-            <tbody id="tchStudentsBody"></tbody>
+            <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:600; margin-left:10px;">
+  <input type="checkbox" id="dhmSelectAllVisible" onchange="toggleSelectAllVisible(this.checked)" />
+  <span id="dhmSelectAllLabel">Select All Visible</span>
+</label>
+<span id="dhmSelectedCount" style="font-size:0.9rem; color:#555; margin-left:8px;">0 selected</span>
+           <thead>
+  <tr>
+    <th style="width:42px; text-align:center;">
+      <input type="checkbox" id="dhmHeaderSelectAll" onchange="toggleSelectAllVisible(this.checked)" title="Select all visible students" />
+    </th>
+    <th>Class</th><th>Section</th><th>Student Name</th><th>Login UID</th><th>Password</th><th>Actions</th>
+  </tr>
+</thead>
+  <tbody id="tchStudentsBody"></tbody>
           </table>
         </div>
       </div>
@@ -4734,7 +4746,17 @@ ${scriptBody}
     });
 
     document.getElementById('tchStudentsBody').innerHTML = list.length
-      ? list.map(s => `<tr>
+      ? list.map(s => `<tr class="dhm-student-row" data-class="${esc(s.class_name)}" data-section="${esc(s.section || 'A')}" data-student-id="${s.id}">
+          <td style="text-align:center;">
+            <input
+              type="checkbox"
+              class="dhm-student-cb"
+              value="${s.id}"
+              data-class="${esc(s.class_name)}"
+              data-section="${esc(s.section || 'A')}"
+              onchange="updateDhmSelectionUI()"
+            />
+          </td>
           <td>${esc(s.class_name)}</td>
           <td><span class="badge badge-blue">${esc(s.section || 'A')}</span></td>
           <td><strong>${esc(s.student_name)}</strong></td>
@@ -4745,7 +4767,11 @@ ${scriptBody}
             <button class="btn btn-danger" onclick="deleteStudent(${s.id})">Delete</button>
           </td>
         </tr>`).join('')
-      : `<tr><td colspan="6">No students added yet.</td></tr>`;
+      : `<tr><td colspan="7">No students added yet.</td></tr>`;
+
+    if (typeof updateDhmSelectionUI === 'function') {
+      updateDhmSelectionUI();
+    }
   }
 
   async function resetStudentPw(studentId) {
