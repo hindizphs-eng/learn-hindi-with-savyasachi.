@@ -2,8 +2,8 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 
-const SUPABASE_URL = process.env.SUPABASE_URL;
-const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const SUPABASE_URL = (process.env.SUPABASE_URL || "").trim();
+const SERVICE_KEY = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
 
 if (!SUPABASE_URL || !SERVICE_KEY) {
   console.error("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY");
@@ -58,6 +58,9 @@ async function upsertBatch(rows) {
 }
 
 async function main() {
+  const parsedHost = new URL(SUPABASE_URL).hostname;
+  console.log("Target host:", JSON.stringify(parsedHost));
+
   const files = collectJsonFiles(INBOX_ROOT);
   if (files.length === 0) {
     console.log("No JSON files found in content-inbox/. Nothing to import.");
