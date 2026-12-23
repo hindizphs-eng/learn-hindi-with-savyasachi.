@@ -15,7 +15,8 @@
     secondsLeft: 300,
     startedAt: 0,
     isSubmitting: false,
-    lastResult: null
+    lastResult: null,
+    autoOpenedKey: '',
   };
 
   function dhmEsc(str) {
@@ -147,9 +148,16 @@
       }
     }
   }
-
+function maybeAutoOpenDhmOnce(btn) {
+  if (!btn || typeof currentUser === 'undefined' || !currentUser || currentUser.role !== 'student') return;
+  const todayKey = (currentUser.student_uid || '') + '_' + new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+  if (state.autoOpenedKey === todayKey) return;
+  state.autoOpenedKey = todayKey;
+  openDhmTab(btn);
+}
   function startAutoWatcher() {
     ensureStudentTabInjected();
+    maybeAutoOpenDhmOnce(document.querySelector('#stuSubTabsBar [data-tab="stu-dhm"]'));
     if (window.MutationObserver) {
       const obs = new MutationObserver(function () {
         ensureStudentTabInjected();

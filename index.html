@@ -906,7 +906,7 @@ body {
       <button class="sub-tab" data-tab="stu-quizzes" onclick="switchStuTab('stu-quizzes', this)">📝 Class Tests</button>
       <button class="sub-tab" data-tab="stu-progress" onclick="switchStuTab('stu-progress', this)">📊 My Performance</button>
     </div>
-<div id="stuTopProgressBar" class="stu-prog-wrap">
+<div id="stuTopProgressBar" class="stu-prog-wrap" style="display: none;">
   <div class="stu-prog-meta">
     <span id="stuProgLabel">प्रगति / Progress</span>
     <span id="stuProgPct">0%</span>
@@ -950,9 +950,8 @@ body {
         </div>
       </div>
     </div>
-
     <!-- DAILY TASKS / MISSIONS CARD -->
-    <div class="card" style="border-left: 5px solid #f59e0b; background: #fffbeb;">
+    <div class="card" style="display: none; border-left: 5px solid #f59e0b; background: #fffbeb;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
         <div>
           <h3 style="color:#92400e;">📅 Today's Daily Hindi Tasks</h3>
@@ -962,8 +961,16 @@ body {
       </div>
       <div id="dailyTasksList" style="display:grid; gap:8px;"></div>
     </div>
-
-    <div id="stu-duolingo">
+<div id="homeDhm365Card" class="card" style="border-left: 5px solid #059669; margin-bottom: 14px;">
+  <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+    <div>
+      <h3 style="margin:0 0 4px;">दैनिक हिंदी मिशन 365</h3>
+      <p style="margin:0; font-size:0.85rem; color:var(--muted);">Today's daily Hindi mission (no Sundays)</p>
+    </div>
+    <button type="button" class="btn btn-primary" onclick="openDhm365FromHome()">Open Mission</button>
+  </div>
+</div>
+   <div id="stu-duolingo" class="hidden">
       <div class="card">
         <h3 style="margin-bottom:6px;">🦉 Step-by-Step Hindi Learning Path</h3>
         <p style="font-size:0.84rem; color:var(--muted); margin-bottom:14px;">Score 70% or higher in a unit to unlock the next unit and earn bonus XP.</p>
@@ -6810,6 +6817,27 @@ Certificate ID: ${d.certId}`;
     gap: 10px;
     margin-bottom: 16px;
   }
+  .launcher-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 16px;
+}
+.launcher-card {
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 20px 12px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  cursor: pointer;
+}
+.launcher-card .icon { font-size: 28px; }
+.launcher-card strong { font-size: 15px; color: #0f172a; }
+.launcher-card small { font-size: 12px; color: #64748b; }
 </style>
 
 <script>
@@ -11574,6 +11602,7 @@ ${siteUrl}
   }
   /* Today's 5-Minute Mission Card */
 .daily-mission-card {
+  display: none;
   background: linear-gradient(135deg, #059669, #065f46);
   color: #ffffff;
   border-radius: 16px;
@@ -11581,7 +11610,6 @@ ${siteUrl}
   margin: 14px 0;
   box-shadow: 0 6px 16px rgba(5, 150, 105, 0.22);
 }
-
 .dm-header {
   display: flex;
   justify-content: space-between;
@@ -13109,7 +13137,34 @@ ${stu.attempts === 0 ? `🔑 Login UID: ${stu.student_uid} | Password: ${stu.pas
       document.getElementById('stuSubTabsBar').scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }
-  // Show bottom bar ONLY when the Student dashboard is visible
+  window.openHomeSection = function (category) {
+  const navBtn = document.querySelector(`.mobile-nav-btn[onclick*="'${category}'"]`);
+  if (typeof selectBottomTab === 'function') {
+    selectBottomTab(navBtn || document.querySelector('.mobile-nav-btn'), category);
+    return;
+  }
+  const subTabMap = {
+    learn: 'duolingo',
+    games: 'arcade',
+    fun: 'arcade',
+    progress: 'progress'
+  };
+  const key = subTabMap[category] || category;
+  const subTab = document.querySelector(`#stuSubTabsBar .sub-tab[data-tab="${key}"]`);
+  if (subTab) {
+    subTab.click();
+    subTab.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}; 
+window.openDhm365FromHome = function () {
+  if (window.DHM && typeof window.DHM.openTab === 'function') {
+    const btn = document.querySelector('#stuSubTabsBar [data-tab="stu-dhm"]');
+    window.DHM.openTab(btn);
+    return;
+  }
+  window.openHomeSection('learn');
+};
+ // Show bottom bar ONLY when the Student dashboard is visible
   function syncBottomNavVisibility() {
     const nav = document.getElementById('studentBottomNav');
     const stuTabs = document.getElementById('stuSubTabsBar');
