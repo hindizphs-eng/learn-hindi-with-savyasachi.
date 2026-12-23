@@ -58,10 +58,6 @@ async function upsertBatch(rows) {
     const text = await res.text();
     throw new Error(`Supabase upsert failed (${res.status}): ${text}`);
   }
-}  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`Supabase upsert failed (${res.status}): ${text}`);
-  }
 }
 
 async function main() {
