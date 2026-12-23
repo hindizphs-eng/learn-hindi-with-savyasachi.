@@ -1,0 +1,24 @@
+name: DHM Daily Content Autopilot
+
+on:
+  schedule:
+    - cron: '30 0 * * *' # 06:00 AM IST daily
+  workflow_dispatch:
+
+jobs:
+  ingest-inbox:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Validate & import NotebookLM JSON batches
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: node scripts/ingest-content-inbox.mjs
