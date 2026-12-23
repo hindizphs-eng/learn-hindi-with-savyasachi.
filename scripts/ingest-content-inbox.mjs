@@ -20,21 +20,44 @@ const ALLOWED_TAGS = new Set([
   "icse_hindi"
 ]);
 
+const ALLOWED_SKILL_DOMAINS = new Set([
+  "matra",
+  "vocab",
+  "grammar",
+  "listening",
+  "reading",
+  "writing",
+  "speaking",
+  "literature"
+]);
+
 const SKILL_DOMAIN_MAP = new Map([
-  ["reading", "reading"],
-  ["writing", "writing"],
-  ["listening", "listening"],
-  ["speaking", "speaking"],
+  ["matra", "matra"],
+  ["matras", "matra"],
+  ["matra_mission", "matra"],
+  ["matras and spelling", "matra"],
+  ["spelling", "matra"],
+  ["vocab", "vocab"],
+  ["vocabulary", "vocab"],
+  ["vocab_challenge", "vocab"],
+  ["word_building", "vocab"],
   ["grammar", "grammar"],
-  ["vocabulary", "vocabulary"],
-  ["matras and spelling", "reading"],
-  ["matras", "reading"],
-  ["spelling", "reading"],
-  ["comprehension", "reading"]
+  ["vyakaran", "grammar"],
+  ["listening", "listening"],
+  ["audio", "listening"],
+  ["reading", "reading"],
+  ["comprehension", "reading"],
+  ["writing", "writing"],
+  ["dictation", "writing"],
+  ["speaking", "speaking"],
+  ["pronunciation", "speaking"],
+  ["literature", "literature"],
+  ["sahitya", "literature"]
 ]);
 
 function normalizeSkillDomain(raw) {
   const key = String(raw || "reading").trim().toLowerCase();
+  if (ALLOWED_SKILL_DOMAINS.has(key)) return key;
   return SKILL_DOMAIN_MAP.get(key) || "reading";
 }
 
