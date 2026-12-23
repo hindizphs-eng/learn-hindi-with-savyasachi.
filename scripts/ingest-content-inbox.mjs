@@ -20,6 +20,24 @@ const ALLOWED_TAGS = new Set([
   "icse_hindi"
 ]);
 
+const SKILL_DOMAIN_MAP = new Map([
+  ["reading", "reading"],
+  ["writing", "writing"],
+  ["listening", "listening"],
+  ["speaking", "speaking"],
+  ["grammar", "grammar"],
+  ["vocabulary", "vocabulary"],
+  ["matras and spelling", "reading"],
+  ["matras", "reading"],
+  ["spelling", "reading"],
+  ["comprehension", "reading"]
+]);
+
+function normalizeSkillDomain(raw) {
+  const key = String(raw || "reading").trim().toLowerCase();
+  return SKILL_DOMAIN_MAP.get(key) || "reading";
+}
+
 function sha256(obj) {
   return crypto.createHash("sha256").update(JSON.stringify(obj)).digest("hex");
 }
@@ -115,7 +133,7 @@ async function main() {
         return {
           class_level: classLevel,
           activity_type: String(item.activity_type),
-          skill_domain: String(item.skill_domain || "reading"),
+          skill_domain: normalizeSkillDomain(item.skill_domain),
           difficulty,
           title_hi: String(item.title_hi),
           instruction_te: String(item.instruction_te || ""),
