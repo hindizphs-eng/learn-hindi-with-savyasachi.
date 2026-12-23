@@ -39,7 +39,10 @@ function collectJsonFiles(dir) {
 }
 
 async function upsertBatch(rows) {
-  const endpoint = `${SUPABASE_URL.replace(/\/$/, "")}/rest/v1/dhm_content_bank?on_conflict=content_hash`;
+  const baseUrl = SUPABASE_URL
+    .replace(/\/+$/, "")
+    .replace(/\/rest\/v1$/i, "");
+  const endpoint = `${baseUrl}/rest/v1/dhm_content_bank?on_conflict=content_hash`;
   const res = await fetch(endpoint, {
     method: "POST",
     headers: {
@@ -52,6 +55,10 @@ async function upsertBatch(rows) {
   });
 
   if (!res.ok) {
+    const text = await res.text();
+    throw new Error(`Supabase upsert failed (${res.status}): ${text}`);
+  }
+}  if (!res.ok) {
     const text = await res.text();
     throw new Error(`Supabase upsert failed (${res.status}): ${text}`);
   }
