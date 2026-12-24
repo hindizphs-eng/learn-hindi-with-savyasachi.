@@ -148,13 +148,15 @@
       }
     }
   }
-function maybeAutoOpenDhmOnce(btn) {
-  if (!btn || typeof currentUser === 'undefined' || !currentUser || currentUser.role !== 'student') return;
-  const todayKey = (currentUser.student_uid || '') + '_' + new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
-  if (state.autoOpenedKey === todayKey) return;
-  state.autoOpenedKey = todayKey;
-  openDhmTab(btn);
-}
+
+  function maybeAutoOpenDhmOnce(btn) {
+    if (!btn || typeof currentUser === 'undefined' || !currentUser || currentUser.role !== 'student') return;
+    const todayKey = (currentUser.student_uid || '') + '_' + new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+    if (state.autoOpenedKey === todayKey) return;
+    state.autoOpenedKey = todayKey;
+    openDhmTab(btn);
+  }
+
   function startAutoWatcher() {
     ensureStudentTabInjected();
     maybeAutoOpenDhmOnce(document.querySelector('#stuSubTabsBar [data-tab="stu-dhm"]'));
@@ -489,9 +491,12 @@ function maybeAutoOpenDhmOnce(btn) {
 
     let actionsHtml = '';
     if (state.lastResult) {
-      actionsHtml = state.isRemedialRun
+      const retryBtn = !state.lastResult.is_correct
+        ? '<button type="button" class="btn btn-outline" onclick="DHM.retryCurrent()">🔄 फिर से प्रयास करें (Try Again)</button>'
+        : '';
+      actionsHtml = retryBtn + (state.isRemedialRun
         ? '<button type="button" class="btn btn-primary" onclick="DHM.switchSubView(\'coach\')">← कोच रिपोर्ट पर लौटें</button>'
-        : '<button type="button" class="btn btn-primary" onclick="DHM.loadToday()">अगला मिशन देखें (Next Mission) ▶</button>';
+        : '<button type="button" class="btn btn-primary" onclick="DHM.loadToday()">अगला मिशन देखें (Next Mission) ▶</button>');
     } else if (mode === 'tiles') {
       actionsHtml =
         '<button type="button" class="btn btn-primary" ' + (locked ? 'disabled' : '') + ' onclick="DHM.submitAnswer()">✅ जाँचें (Check)</button>' +
@@ -544,6 +549,11 @@ function maybeAutoOpenDhmOnce(btn) {
     window.DHM_ACTIVITIES.handleAction(state, action, arg1, arg2, renderRunner, submitAnswer);
   }
 
+  function retryCurrent() {
+    if (!state.activeMission) return;
+    launchActivityObject(state.activeMission, state.isRemedialRun);
+  }
+
   async function submitAnswer() {
     if (state.isSubmitting || state.lastResult || !state.activeMission) return;
     const m = state.activeMission;
@@ -589,6 +599,7 @@ function maybeAutoOpenDhmOnce(btn) {
 
       clearMissionTimer();
       state.lastResult = data;
+      state.isSubmitting = false;
 
       if (typeof loadStuProgressState === 'function' && typeof saveStuProgressState === 'function') {
         const st = loadStuProgressState();
@@ -612,8 +623,6 @@ function maybeAutoOpenDhmOnce(btn) {
       renderRunner();
       return;
     }
-
-    state.isSubmitting = false;
   }
 
   function backToOverview() {
@@ -632,6 +641,7 @@ function maybeAutoOpenDhmOnce(btn) {
     startRemedial: startRemedial,
     pickAndSubmit: pickAndSubmit,
     actAction: actAction,
+    retryCurrent: retryCurrent,
     submitAnswer: submitAnswer,
     backToOverview: backToOverview
   };
