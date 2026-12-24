@@ -200,7 +200,7 @@
           '<button type="button" class="btn btn-outline" ' + (qIdx === 0 ? 'disabled' : '') + ' onclick="DHM.actAction(\'selectSubQ\',' + (qIdx - 1) + ')">← पिछला प्रश्न</button>' +
           (qIdx < norm.questions.length - 1
             ? '<button type="button" class="btn btn-primary" onclick="DHM.actAction(\'selectSubQ\',' + (qIdx + 1) + ')">अगला प्रश्न →</button>'
-            : '<button type="button" class="btn btn-primary" ' + (locked ? 'disabled' : '') + ' onclick="DHM.submitCurrent()">उत्तर जमा करें</button>') +
+            : '<button type="button" class="btn btn-primary" ' + (locked ? 'disabled' : '') + ' onclick="DHM.submitAnswer()">उत्तर जमा करें</button>') +
         '</div>';
 
         return '<div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">' + tabsHtml + '</div>' +
