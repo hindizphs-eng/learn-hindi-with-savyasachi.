@@ -14,6 +14,7 @@
     grammar_sandhi_samas: { label: '🧠 व्याकरण पहेली (Grammar)', mode: 'choice' },
     situational_hindi: { label: '🗣️ व्यावहारिक हिंदी (Situational)', mode: 'choice' },
     literature_pulse: { label: '📜 साहित्य व कवि परिचय', mode: 'choice' },
+    literature_note: { label: '📝 साहित्य नोट्स व प्रश्न', mode: 'choice' },
     timed_vocab_blitz: { label: '⚡ त्वरित शब्द चुनौती', mode: 'choice' },
     word_puzzle_riddle: { label: '🧩 हिंदी पहेली (Riddle)', mode: 'choice' },
     editing_proofread: { label: '✏️ संपादन अभ्यास (SSC Editing)', mode: 'choice' },
@@ -40,13 +41,51 @@
   };
 
   const LETTERS = ['A', 'B', 'C', 'D', 'E'];
-const norm = normalizeDhmItem(mission);
-const activeQ = norm.questions[0] || {};
+
   function esc(str) {
     if (typeof window.esc === 'function') return window.esc(str);
     return String(str || '').replace(/[&<>"']/g, function (m) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
     });
+  }
+
+  function normalizeDhmItem(row) {
+    const item = row || {};
+    const payload = item.payload || {};
+    const answerKey = item.answer_key || {};
+
+    if (Array.isArray(payload.items) && payload.items.length > 0) {
+      return {
+        mode: 'multi',
+        title: item.title_hi || '',
+        instructionTe: item.instruction_te || '',
+        questions: payload.items.map(function (q, idx) {
+          const key = q.id || ('q' + (idx + 1));
+          return {
+            id: key,
+            prompt: q.prompt_hi || q.prompt || q.text || item.title_hi || '',
+            options: Array.isArray(q.options) ? q.options : [],
+            correct: answerKey[key] != null ? answerKey[key] : null,
+            explanationTe: q.explanation_te || answerKey.explanation_te || ''
+          };
+        })
+      };
+    }
+
+    return {
+      mode: 'single',
+      title: item.title_hi || '',
+      instructionTe: item.instruction_te || '',
+      questions: [
+        {
+          id: 'q1',
+          prompt: payload.prompt_hi || payload.prompt || item.title_hi || '',
+          options: Array.isArray(payload.options) ? payload.options : [],
+          correct: answerKey.correct != null ? answerKey.correct : null,
+          explanationTe: answerKey.explanation_te || ''
+        }
+      ]
+    };
   }
 
   function getLabel(type) {
@@ -60,7 +99,7 @@ const activeQ = norm.questions[0] || {};
   function initActivityState(mission) {
     const mode = getMode(mission.activity_type);
     const p = mission.payload || {};
-    const extra = { mode: mode };
+    const extra = { mode: mode, activeQIdx: 0, multiAnswers: {} };
 
     if (mode === 'tiles') {
       const tiles = Array.isArray(p.tiles) ? p.tiles : [];
@@ -120,10 +159,57 @@ const activeQ = norm.questions[0] || {};
     const p = mission.payload || {};
     const ex = st.extra || {};
     const mode = ex.mode || 'choice';
+    const norm = normalizeDhmItem(mission);
 
     if (mode === 'choice') {
-      const opts = Array.isArray(p.options) ? p.options : [];
       const res = st.lastResult;
+
+      if (norm.mode === 'multi' && norm.questions.length > 0) {
+        const qIdx = Math.min(Math.max(ex.activeQIdx || 0, 0), norm.questions.length - 1);
+        const q = norm.questions[qIdx];
+        const opts = Array.isArray(q.options) ? q.options : [];
+        const picked = (ex.multiAnswers && ex.multiAnswers[q.id]) || '';
+
+        const tabsHtml = norm.questions.map(function (item, idx) {
+          const done = Boolean(ex.multiAnswers && ex.multiAnswers[item.id]);
+          const active = idx === qIdx;
+          return '<button type="button" class="btn ' + (active ? 'btn-primary' : 'btn-outline') + '" style="padding:4px 10px; font-size:0.82rem;" ' +
+            'onclick="DHM.actAction(\'selectSubQ\',' + idx + ')">प्रश्न ' + (idx + 1) + (done ? ' ✓' : '') + '</button>';
+        }).join('');
+
+        const optsHtml = '<div class="dhm-options-list">' + opts.map(function (opt, idx) {
+          const letter = LETTERS[idx] || String(idx + 1);
+          let cls = '';
+          let suffix = '';
+          if (res) {
+            if (q.correct && opt === q.correct) { cls = 'correct'; suffix = ' ✅'; }
+            else if (picked === opt && q.correct && opt !== q.correct) { cls = 'wrong'; suffix = ' ❌'; }
+          } else if (picked === opt) {
+            cls = 'checking'; suffix = ' ✓';
+          }
+          return (
+            '<button type="button" class="dhm-opt-btn ' + cls + '" ' + (locked ? 'disabled' : '') +
+              ' data-qid="' + esc(q.id) + '" data-val="' + esc(opt) + '" onclick="DHM.actAction(\'pickSubOpt\',this.dataset.qid,this.dataset.val)">' +
+              '<span class="dhm-opt-letter">' + letter + '</span>' +
+              '<span style="flex:1;">' + esc(opt) + suffix + '</span>' +
+            '</button>'
+          );
+        }).join('') + '</div>';
+
+        const navHtml = '<div style="display:flex; justify-content:space-between; gap:10px; margin-top:12px;">' +
+          '<button type="button" class="btn btn-outline" ' + (qIdx === 0 ? 'disabled' : '') + ' onclick="DHM.actAction(\'selectSubQ\',' + (qIdx - 1) + ')">← पिछला प्रश्न</button>' +
+          (qIdx < norm.questions.length - 1
+            ? '<button type="button" class="btn btn-primary" onclick="DHM.actAction(\'selectSubQ\',' + (qIdx + 1) + ')">अगला प्रश्न →</button>'
+            : '<button type="button" class="btn btn-primary" ' + (locked ? 'disabled' : '') + ' onclick="DHM.submitCurrent()">उत्तर जमा करें</button>') +
+        '</div>';
+
+        return '<div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">' + tabsHtml + '</div>' +
+          '<div class="hindi" style="font-size:1.12rem; font-weight:700; margin-bottom:10px; color:#0f172a;">' + esc(q.prompt) + '</div>' +
+          optsHtml + navHtml;
+      }
+
+      const singleQ = norm.questions[0] || {};
+      const opts = Array.isArray(p.options) && p.options.length ? p.options : (singleQ.options || []);
       return '<div class="dhm-options-list">' + opts.map(function (opt, idx) {
         const letter = LETTERS[idx] || String(idx + 1);
         let cls = '';
@@ -260,7 +346,15 @@ const activeQ = norm.questions[0] || {};
     const ex = st.extra;
     if (!ex) return;
 
-    if (action === 'addTile') {
+    if (action === 'selectSubQ') {
+      ex.activeQIdx = Number(arg1) || 0;
+      rerenderFn();
+    } else if (action === 'pickSubOpt') {
+      ex.multiAnswers = ex.multiAnswers || {};
+      ex.multiAnswers[arg1] = arg2;
+      st.selectedValue = arg2;
+      rerenderFn();
+    } else if (action === 'addTile') {
       if (!ex.tileBank[arg1] || ex.tileBank[arg1].used) return;
       ex.tileBank[arg1].used = true;
       ex.placedIndices.push(arg1);
@@ -367,8 +461,14 @@ const activeQ = norm.questions[0] || {};
   function buildSubmissionPayload(mission, st) {
     const ex = st.extra || {};
     const mode = ex.mode || 'choice';
+    const norm = normalizeDhmItem(mission);
 
     if (mode === 'choice') {
+      if (norm.mode === 'multi' && norm.questions.length > 0) {
+        const answers = ex.multiAnswers || {};
+        const vals = norm.questions.map(function (q) { return answers[q.id] || ''; }).filter(Boolean);
+        return vals.length ? { answers: answers, value: vals.join(' | ') } : null;
+      }
       const val = String(st.selectedValue || '').trim();
       return val ? { value: val } : null;
     }
@@ -401,6 +501,7 @@ const activeQ = norm.questions[0] || {};
   }
 
   window.DHM_ACTIVITIES = {
+    normalizeDhmItem: normalizeDhmItem,
     getLabel: getLabel,
     getMode: getMode,
     initActivityState: initActivityState,
