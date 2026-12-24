@@ -49,6 +49,10 @@
     });
   }
 
+  function normAns(v) {
+    return String(v == null ? '' : v).trim().replace(/\s+/g, ' ');
+  }
+
   function looksLikeWritingPrompt(text, type) {
     if (type === 'creative_sentence_craft' || type === 'letter_writing_frame') return true;
     const t = String(text || '');
@@ -227,16 +231,19 @@
         const picked = (ex.multiAnswers && ex.multiAnswers[q.id]) || '';
         const draft = (ex.multiDrafts && ex.multiDrafts[q.id]) || '';
         const photoObj = (ex.multiPhotos && ex.multiPhotos[q.id]) || null;
+        const expectedNorm = normAns(q.correct);
 
         const tabsHtml = norm.questions.map(function (item, idx) {
-          const done = Boolean(
-            (ex.multiAnswers && ex.multiAnswers[item.id]) ||
-            (ex.multiDrafts && ex.multiDrafts[item.id]) ||
-            (ex.multiPhotos && ex.multiPhotos[item.id])
-          );
+          const ansVal = (ex.multiAnswers && ex.multiAnswers[item.id]) || (ex.multiDrafts && ex.multiDrafts[item.id]) || '';
+          const hasPhoto = Boolean(ex.multiPhotos && ex.multiPhotos[item.id]);
+          const done = Boolean(ansVal || hasPhoto);
           const active = idx === qIdx;
+          let mark = done ? ' ✓' : '';
+          if (res && item.correct) {
+            mark = (normAns(ansVal) === normAns(item.correct)) ? ' ✅' : ' ❌';
+          }
           return '<button type="button" class="btn ' + (active ? 'btn-primary' : 'btn-outline') + '" style="padding:4px 10px; font-size:0.82rem;" ' +
-            'onclick="DHM.actAction(\'selectSubQ\',' + idx + ')">प्रश्न ' + (idx + 1) + (done ? ' ✓' : '') + '</button>';
+            'onclick="DHM.actAction(\'selectSubQ\',' + idx + ')">प्रश्न ' + (idx + 1) + mark + '</button>';
         }).join('');
 
         let innerHtml = '';
@@ -264,10 +271,12 @@
             const letter = LETTERS[idx] || String(idx + 1);
             let cls = '';
             let suffix = '';
-            if (res) {
-              if (q.correct && opt === q.correct) { cls = 'correct'; suffix = ' ✅'; }
-              else if (picked === opt && q.correct && opt !== q.correct) { cls = 'wrong'; suffix = ' ❌'; }
-            } else if (picked === opt) {
+            const optNorm = normAns(opt);
+            const pickedNorm = normAns(picked);
+            if (res && expectedNorm) {
+              if (optNorm === expectedNorm) { cls = 'correct'; suffix = ' ✅'; }
+              else if (pickedNorm === optNorm && optNorm !== expectedNorm) { cls = 'wrong'; suffix = ' ❌'; }
+            } else if (pickedNorm && pickedNorm === optNorm) {
               cls = 'checking'; suffix = ' ✓';
             }
             return (
@@ -287,12 +296,26 @@
             : '<button type="button" class="btn btn-primary" ' + (locked ? 'disabled' : '') + ' onclick="DHM.submitAnswer()">उत्तर जमा करें</button>') +
         '</div>';
 
-        const wrongNote = (res && !res.is_correct)
-          ? '<div class="dhm-feedback err" style="margin-top:10px;">❌ कुछ उत्तर गलत या अधूरे हैं।' +
-              (q.correct ? ' सही उत्तर: <strong>' + esc(q.correct) + '</strong>.' : '') +
-              (q.explanationTe ? ' <div style="margin-top:4px;">📘 ' + esc(q.explanationTe) + '</div>' : '') +
-            '</div>'
-          : '';
+        let wrongNote = '';
+        if (res && !res.is_correct) {
+          const allHaveKey = norm.questions.every(function (item) { return Boolean(item.correct); });
+          if (!allHaveKey && q.kind === 'writing') {
+            wrongNote = '<div class="dhm-feedback" style="margin-top:10px; background:#eff6ff; border-color:#93c5fd; color:#1e3a8a;">' +
+              '📝 आपका लेखन उत्तर/फ़ोटो दर्ज हो गया है (ऑटो-चेक के बिना)।' +
+            '</div>';
+          } else {
+            const summaryLines = norm.questions.map(function (item, idx) {
+              const chosen = (ex.multiAnswers && ex.multiAnswers[item.id]) || (ex.multiDrafts && ex.multiDrafts[item.id]) || '—';
+              const keyText = item.correct ? ' (सही: ' + item.correct + ')' : '';
+              return '<li>प्रश्न ' + (idx + 1) + ': चुना "' + esc(chosen) + '"' + esc(keyText) + '</li>';
+            }).join('');
+            wrongNote = '<div class="dhm-feedback err" style="margin-top:10px;">' +
+              '❌ सर्वर ने इस सेट को पूर्ण/सही नहीं माना — विवरण देखें:' +
+              '<ul style="margin:6px 0 0 18px; font-size:0.88rem;">' + summaryLines + '</ul>' +
+              (q.explanationTe ? ' <div style="margin-top:6px;">📘 ' + esc(q.explanationTe) + '</div>' : '') +
+            '</div>';
+          }
+        }
 
         return '<div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">' + tabsHtml + '</div>' +
           '<div class="hindi" style="font-size:1.12rem; font-weight:700; margin-bottom:10px; color:#0f172a;">' + esc(q.prompt) + '</div>' +
@@ -302,10 +325,11 @@
       const singleQ = norm.questions[0] || {};
       const opts = Array.isArray(p.options) && p.options.length ? p.options : (singleQ.options || []);
       const resSingle = st.lastResult;
+      const expectedSingle = resSingle ? normAns(resSingle.correct_answer || singleQ.correct) : '';
       const wrongBanner = (resSingle && !resSingle.is_correct)
         ? '<div class="dhm-feedback err" style="margin-bottom:12px;">' +
             '❌ आपका उत्तर गलत है।' +
-            (resSingle.correct_answer ? ' सही उत्तर: <strong>' + esc(resSingle.correct_answer) + '</strong>.' : '') +
+            (expectedSingle ? ' सही उत्तर: <strong>' + esc(expectedSingle) + '</strong>.' : '') +
             (resSingle.explanation_te ? '<div style="margin-top:4px;">📘 ' + esc(resSingle.explanation_te) + '</div>' : '') +
             '<div style="margin-top:8px;"><button type="button" class="btn btn-outline" onclick="DHM.retryCurrent()">🔄 फिर से प्रयास करें (Try Again)</button></div>' +
           '</div>'
@@ -315,10 +339,12 @@
         const letter = LETTERS[idx] || String(idx + 1);
         let cls = '';
         let suffix = '';
+        const optNorm = normAns(opt);
+        const selNorm = normAns(st.selectedValue);
         if (resSingle) {
-          if (opt === resSingle.correct_answer) { cls = 'correct'; suffix = ' ✅'; }
-          else if (opt === st.selectedValue && !resSingle.is_correct) { cls = 'wrong'; suffix = ' ❌'; }
-        } else if (st.isSubmitting && st.selectedValue === opt) {
+          if (expectedSingle && optNorm === expectedSingle) { cls = 'correct'; suffix = ' ✅'; }
+          else if (selNorm === optNorm && !resSingle.is_correct) { cls = 'wrong'; suffix = ' ❌'; }
+        } else if (st.isSubmitting && selNorm === optNorm) {
           cls = 'checking'; suffix = ' ⏳';
         }
         return (
@@ -676,7 +702,11 @@
         });
         const vals = norm.questions.map(function (q) { return answers[q.id] || ''; }).filter(Boolean);
         if (!vals.length) return null;
-        const out = { answers: answers, value: vals.join(' | ') };
+        const firstKey = norm.questions[0] && norm.questions[0].id;
+        const out = {
+          answers: answers,
+          value: norm.questions.length === 1 ? (answers[firstKey] || vals[0]) : vals.join(' | ')
+        };
         if (Object.keys(photoMeta).length > 0) {
           out.photo_attached = true;
           out.photos = photoMeta;
