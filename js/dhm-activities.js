@@ -40,7 +40,8 @@
   };
 
   const LETTERS = ['A', 'B', 'C', 'D', 'E'];
-
+const norm = normalizeDhmItem(mission);
+const activeQ = norm.questions[0] || {};
   function esc(str) {
     if (typeof window.esc === 'function') return window.esc(str);
     return String(str || '').replace(/[&<>"']/g, function (m) {
