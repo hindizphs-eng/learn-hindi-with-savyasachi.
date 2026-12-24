@@ -49,6 +49,12 @@
     });
   }
 
+  function looksLikeWritingPrompt(text, type) {
+    if (type === 'creative_sentence_craft' || type === 'letter_writing_frame') return true;
+    const t = String(text || '');
+    return /लिखिए|लिखें|नारे|पत्र लिख|संवाद लिख|निबंध/.test(t);
+  }
+
   function normalizeDhmItem(row) {
     const item = row || {};
     const payload = item.payload || {};
@@ -61,10 +67,15 @@
         instructionTe: item.instruction_te || '',
         questions: payload.items.map(function (q, idx) {
           const key = q.id || ('q' + (idx + 1));
+          const prompt = q.prompt_hi || q.prompt || q.text || item.title_hi || '';
+          const options = Array.isArray(q.options) ? q.options : [];
+          const isWriting = options.length === 0 && looksLikeWritingPrompt(prompt, item.activity_type);
           return {
             id: key,
-            prompt: q.prompt_hi || q.prompt || q.text || item.title_hi || '',
-            options: Array.isArray(q.options) ? q.options : [],
+            kind: isWriting ? 'writing' : 'choice',
+            prompt: prompt,
+            options: options,
+            chips: Array.isArray(q.chips) ? q.chips : (Array.isArray(payload.chips) ? payload.chips : []),
             correct: answerKey[key] != null ? answerKey[key] : null,
             explanationTe: q.explanation_te || answerKey.explanation_te || ''
           };
@@ -79,8 +90,10 @@
       questions: [
         {
           id: 'q1',
+          kind: 'choice',
           prompt: payload.prompt_hi || payload.prompt || item.title_hi || '',
           options: Array.isArray(payload.options) ? payload.options : [],
+          chips: Array.isArray(payload.chips) ? payload.chips : [],
           correct: answerKey.correct != null ? answerKey.correct : null,
           explanationTe: answerKey.explanation_te || ''
         }
@@ -99,7 +112,7 @@
   function initActivityState(mission) {
     const mode = getMode(mission.activity_type);
     const p = mission.payload || {};
-    const extra = { mode: mode, activeQIdx: 0, multiAnswers: {} };
+    const extra = { mode: mode, activeQIdx: 0, multiAnswers: {}, multiDrafts: {} };
 
     if (mode === 'tiles') {
       const tiles = Array.isArray(p.tiles) ? p.tiles : [];
@@ -169,32 +182,54 @@
         const q = norm.questions[qIdx];
         const opts = Array.isArray(q.options) ? q.options : [];
         const picked = (ex.multiAnswers && ex.multiAnswers[q.id]) || '';
+        const draft = (ex.multiDrafts && ex.multiDrafts[q.id]) || '';
 
         const tabsHtml = norm.questions.map(function (item, idx) {
-          const done = Boolean(ex.multiAnswers && ex.multiAnswers[item.id]);
+          const done = Boolean((ex.multiAnswers && ex.multiAnswers[item.id]) || (ex.multiDrafts && ex.multiDrafts[item.id]));
           const active = idx === qIdx;
           return '<button type="button" class="btn ' + (active ? 'btn-primary' : 'btn-outline') + '" style="padding:4px 10px; font-size:0.82rem;" ' +
             'onclick="DHM.actAction(\'selectSubQ\',' + idx + ')">प्रश्न ' + (idx + 1) + (done ? ' ✓' : '') + '</button>';
         }).join('');
 
-        const optsHtml = '<div class="dhm-options-list">' + opts.map(function (opt, idx) {
-          const letter = LETTERS[idx] || String(idx + 1);
-          let cls = '';
-          let suffix = '';
-          if (res) {
-            if (q.correct && opt === q.correct) { cls = 'correct'; suffix = ' ✅'; }
-            else if (picked === opt && q.correct && opt !== q.correct) { cls = 'wrong'; suffix = ' ❌'; }
-          } else if (picked === opt) {
-            cls = 'checking'; suffix = ' ✓';
-          }
-          return (
-            '<button type="button" class="dhm-opt-btn ' + cls + '" ' + (locked ? 'disabled' : '') +
-              ' data-qid="' + esc(q.id) + '" data-val="' + esc(opt) + '" onclick="DHM.actAction(\'pickSubOpt\',this.dataset.qid,this.dataset.val)">' +
-              '<span class="dhm-opt-letter">' + letter + '</span>' +
-              '<span style="flex:1;">' + esc(opt) + suffix + '</span>' +
-            '</button>'
-          );
-        }).join('') + '</div>';
+        let innerHtml = '';
+        if (q.kind === 'writing' || opts.length === 0) {
+          const chips = q.chips || [];
+          innerHtml =
+            '<div style="margin-bottom:12px;">' +
+              (chips.length
+                ? '<div style="margin-bottom:8px;"><span style="font-size:0.82rem; color:#475569; font-weight:600;">सहायक शब्द:</span>' +
+                    '<div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:6px;">' +
+                      chips.map(function (w) {
+                        return '<button type="button" class="dhm-tile" style="min-height:38px; padding:5px 10px; font-size:0.95rem;" ' +
+                          (locked ? 'disabled' : '') + ' data-qid="' + esc(q.id) + '" data-w="' + esc(w) + '" ' +
+                          'onclick="DHM.actAction(\'appendSubChip\',this.dataset.qid,this.dataset.w)">+ ' + esc(w) + '</button>';
+                      }).join('') +
+                    '</div></div>'
+                : '') +
+              '<textarea rows="3" class="hindi" style="font-size:1.05rem; width:100%;" ' + (locked ? 'disabled' : '') +
+                ' data-qid="' + esc(q.id) + '" placeholder="यहाँ अपना हिंदी उत्तर या नारे लिखें..." ' +
+                'oninput="DHM.actAction(\'setSubDraft\',this.dataset.qid,this.value)">' + esc(draft) + '</textarea>' +
+            '</div>';
+        } else {
+          innerHtml = '<div class="dhm-options-list">' + opts.map(function (opt, idx) {
+            const letter = LETTERS[idx] || String(idx + 1);
+            let cls = '';
+            let suffix = '';
+            if (res) {
+              if (q.correct && opt === q.correct) { cls = 'correct'; suffix = ' ✅'; }
+              else if (picked === opt && q.correct && opt !== q.correct) { cls = 'wrong'; suffix = ' ❌'; }
+            } else if (picked === opt) {
+              cls = 'checking'; suffix = ' ✓';
+            }
+            return (
+              '<button type="button" class="dhm-opt-btn ' + cls + '" ' + (locked ? 'disabled' : '') +
+                ' data-qid="' + esc(q.id) + '" data-val="' + esc(opt) + '" onclick="DHM.actAction(\'pickSubOpt\',this.dataset.qid,this.dataset.val)">' +
+                '<span class="dhm-opt-letter">' + letter + '</span>' +
+                '<span style="flex:1;">' + esc(opt) + suffix + '</span>' +
+              '</button>'
+            );
+          }).join('') + '</div>';
+        }
 
         const navHtml = '<div style="display:flex; justify-content:space-between; gap:10px; margin-top:12px;">' +
           '<button type="button" class="btn btn-outline" ' + (qIdx === 0 ? 'disabled' : '') + ' onclick="DHM.actAction(\'selectSubQ\',' + (qIdx - 1) + ')">← पिछला प्रश्न</button>' +
@@ -203,20 +238,37 @@
             : '<button type="button" class="btn btn-primary" ' + (locked ? 'disabled' : '') + ' onclick="DHM.submitAnswer()">उत्तर जमा करें</button>') +
         '</div>';
 
+        const wrongNote = (res && !res.is_correct)
+          ? '<div class="dhm-feedback err" style="margin-top:10px;">❌ कुछ उत्तर गलत या अधूरे हैं।' +
+              (q.correct ? ' सही उत्तर: <strong>' + esc(q.correct) + '</strong>.' : '') +
+              (q.explanationTe ? ' <div style="margin-top:4px;">📘 ' + esc(q.explanationTe) + '</div>' : '') +
+            '</div>'
+          : '';
+
         return '<div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">' + tabsHtml + '</div>' +
           '<div class="hindi" style="font-size:1.12rem; font-weight:700; margin-bottom:10px; color:#0f172a;">' + esc(q.prompt) + '</div>' +
-          optsHtml + navHtml;
+          innerHtml + wrongNote + navHtml;
       }
 
       const singleQ = norm.questions[0] || {};
       const opts = Array.isArray(p.options) && p.options.length ? p.options : (singleQ.options || []);
-      return '<div class="dhm-options-list">' + opts.map(function (opt, idx) {
+      const resSingle = st.lastResult;
+      const wrongBanner = (resSingle && !resSingle.is_correct)
+        ? '<div class="dhm-feedback err" style="margin-bottom:12px;">' +
+            '❌ आपका उत्तर गलत है।' +
+            (resSingle.correct_answer ? ' सही उत्तर: <strong>' + esc(resSingle.correct_answer) + '</strong>.' : '') +
+            (resSingle.explanation_te ? '<div style="margin-top:4px;">📘 ' + esc(resSingle.explanation_te) + '</div>' : '') +
+            '<div style="margin-top:8px;"><button type="button" class="btn btn-outline" onclick="DHM.retryCurrent()">🔄 फिर से प्रयास करें (Try Again)</button></div>' +
+          '</div>'
+        : '';
+
+      return wrongBanner + '<div class="dhm-options-list">' + opts.map(function (opt, idx) {
         const letter = LETTERS[idx] || String(idx + 1);
         let cls = '';
         let suffix = '';
-        if (res) {
-          if (opt === res.correct_answer) { cls = 'correct'; suffix = ' ✅'; }
-          else if (opt === st.selectedValue && !res.is_correct) { cls = 'wrong'; suffix = ' ❌'; }
+        if (resSingle) {
+          if (opt === resSingle.correct_answer) { cls = 'correct'; suffix = ' ✅'; }
+          else if (opt === st.selectedValue && !resSingle.is_correct) { cls = 'wrong'; suffix = ' ❌'; }
         } else if (st.isSubmitting && st.selectedValue === opt) {
           cls = 'checking'; suffix = ' ⏳';
         }
@@ -354,6 +406,14 @@
       ex.multiAnswers[arg1] = arg2;
       st.selectedValue = arg2;
       rerenderFn();
+    } else if (action === 'setSubDraft') {
+      ex.multiDrafts = ex.multiDrafts || {};
+      ex.multiDrafts[arg1] = arg2;
+    } else if (action === 'appendSubChip') {
+      ex.multiDrafts = ex.multiDrafts || {};
+      const cur = ex.multiDrafts[arg1] || '';
+      ex.multiDrafts[arg1] = (cur ? cur.trim() + ' ' : '') + arg2;
+      rerenderFn();
     } else if (action === 'addTile') {
       if (!ex.tileBank[arg1] || ex.tileBank[arg1].used) return;
       ex.tileBank[arg1].used = true;
@@ -465,7 +525,13 @@
 
     if (mode === 'choice') {
       if (norm.mode === 'multi' && norm.questions.length > 0) {
-        const answers = ex.multiAnswers || {};
+        const answers = Object.assign({}, ex.multiAnswers || {});
+        const drafts = ex.multiDrafts || {};
+        norm.questions.forEach(function (q) {
+          if (!answers[q.id] && drafts[q.id] && String(drafts[q.id]).trim()) {
+            answers[q.id] = String(drafts[q.id]).trim();
+          }
+        });
         const vals = norm.questions.map(function (q) { return answers[q.id] || ''; }).filter(Boolean);
         return vals.length ? { answers: answers, value: vals.join(' | ') } : null;
       }
