@@ -112,7 +112,17 @@
   function initActivityState(mission) {
     const mode = getMode(mission.activity_type);
     const p = mission.payload || {};
-    const extra = { mode: mode, activeQIdx: 0, multiAnswers: {}, multiDrafts: {} };
+    const extra = {
+      mode: mode,
+      activeQIdx: 0,
+      multiAnswers: {},
+      multiDrafts: {},
+      multiPhotos: {},
+      photoDataUrl: '',
+      photoName: '',
+      listeningWriteMic: false,
+      activeMicQid: ''
+    };
 
     if (mode === 'tiles') {
       const tiles = Array.isArray(p.tiles) ? p.tiles : [];
@@ -168,6 +178,39 @@
     return html;
   }
 
+  function renderMicCameraBar(qid, locked, ex, photoUrl, photoName) {
+    const isListening = Boolean(ex.listeningWriteMic && (!qid || ex.activeMicQid === qid));
+    const inputId = qid ? ('dhmCam_' + qid) : 'dhmCam_main';
+    const previewHtml = photoUrl
+      ? '<div style="margin-top:8px; padding:8px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:10px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">' +
+          '<img src="' + photoUrl + '" alt="Uploaded note" style="width:68px; height:68px; object-fit:cover; border-radius:8px; border:1px solid #94a3b8;" />' +
+          '<div style="flex:1; min-width:140px; font-size:0.82rem; color:#334155;">' +
+            '<div><strong>📷 फोटो संलग्न है</strong></div>' +
+            '<div style="opacity:0.8; word-break:break-all;">' + esc(photoName || 'handwritten-answer.jpg') + '</div>' +
+          '</div>' +
+          '<button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:0.78rem;" ' + (locked ? 'disabled' : '') +
+            ' data-qid="' + esc(qid || '') + '" onclick="DHM.actAction(\'removePhoto\',this.dataset.qid)">✕ हटाएँ</button>' +
+        '</div>'
+      : '';
+
+    return (
+      '<div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:8px; align-items:center;">' +
+        '<button type="button" class="btn ' + (isListening ? 'btn-secondary' : 'btn-outline') + '" style="min-height:42px; padding:6px 12px; font-size:0.88rem;" ' +
+          ((locked || ex.listeningWriteMic) ? 'disabled' : '') +
+          ' data-qid="' + esc(qid || '') + '" onclick="DHM.actAction(\'startWriteMic\',this.dataset.qid)">' +
+          (isListening ? '🔴 सुन रहा हूँ... बोलिए' : '🎙️ बोलकर लिखें (Mic)') +
+        '</button>' +
+        '<label class="btn btn-outline" style="min-height:42px; padding:6px 12px; font-size:0.88rem; cursor:' + (locked ? 'not-allowed' : 'pointer') + '; opacity:' + (locked ? '0.6' : '1') + '; margin:0;">' +
+          '📷 फोटो अपलोड (Camera)' +
+          '<input id="' + esc(inputId) + '" type="file" accept="image/*" capture="environment" style="display:none;" ' +
+            (locked ? 'disabled' : '') + ' data-qid="' + esc(qid || '') + '" ' +
+            'onchange="DHM_ACTIVITIES.handlePhotoPick(this, this.dataset.qid)" />' +
+        '</label>' +
+      '</div>' +
+      previewHtml
+    );
+  }
+
   function renderBody(mission, st, locked) {
     const p = mission.payload || {};
     const ex = st.extra || {};
@@ -183,9 +226,14 @@
         const opts = Array.isArray(q.options) ? q.options : [];
         const picked = (ex.multiAnswers && ex.multiAnswers[q.id]) || '';
         const draft = (ex.multiDrafts && ex.multiDrafts[q.id]) || '';
+        const photoObj = (ex.multiPhotos && ex.multiPhotos[q.id]) || null;
 
         const tabsHtml = norm.questions.map(function (item, idx) {
-          const done = Boolean((ex.multiAnswers && ex.multiAnswers[item.id]) || (ex.multiDrafts && ex.multiDrafts[item.id]));
+          const done = Boolean(
+            (ex.multiAnswers && ex.multiAnswers[item.id]) ||
+            (ex.multiDrafts && ex.multiDrafts[item.id]) ||
+            (ex.multiPhotos && ex.multiPhotos[item.id])
+          );
           const active = idx === qIdx;
           return '<button type="button" class="btn ' + (active ? 'btn-primary' : 'btn-outline') + '" style="padding:4px 10px; font-size:0.82rem;" ' +
             'onclick="DHM.actAction(\'selectSubQ\',' + idx + ')">प्रश्न ' + (idx + 1) + (done ? ' ✓' : '') + '</button>';
@@ -206,8 +254,9 @@
                       }).join('') +
                     '</div></div>'
                 : '') +
+              renderMicCameraBar(q.id, locked, ex, photoObj ? photoObj.dataUrl : '', photoObj ? photoObj.name : '') +
               '<textarea rows="3" class="hindi" style="font-size:1.05rem; width:100%;" ' + (locked ? 'disabled' : '') +
-                ' data-qid="' + esc(q.id) + '" placeholder="यहाँ अपना हिंदी उत्तर या नारे लिखें..." ' +
+                ' data-qid="' + esc(q.id) + '" placeholder="यहाँ अपना हिंदी उत्तर लिखें, माइक से बोलें, या कॉपी की फोटो अपलोड करें..." ' +
                 'oninput="DHM.actAction(\'setSubDraft\',this.dataset.qid,this.value)">' + esc(draft) + '</textarea>' +
             '</div>';
         } else {
@@ -386,12 +435,37 @@
               }).join('') +
             '</div></div>'
           : '') +
-        '<textarea rows="3" class="hindi" style="font-size:1.1rem;" ' + (locked ? 'disabled' : '') +
-          ' placeholder="यहाँ अपना हिंदी वाक्य या उत्तर लिखें..." oninput="DHM.actAction(\'setDraft\',0,this.value)">' + esc(ex.draftText || '') + '</textarea>' +
+        renderMicCameraBar('', locked, ex, ex.photoDataUrl || '', ex.photoName || '') +
+        '<textarea rows="3" class="hindi" style="font-size:1.1rem; width:100%;" ' + (locked ? 'disabled' : '') +
+          ' placeholder="यहाँ अपना हिंदी वाक्य लिखें, माइक से बोलें, या कॉपी की फोटो अपलोड करें..." oninput="DHM.actAction(\'setDraft\',0,this.value)">' + esc(ex.draftText || '') + '</textarea>' +
       '</div>';
     }
 
     return '';
+  }
+
+  function handlePhotoPick(inputEl, qid) {
+    if (!inputEl || !inputEl.files || !inputEl.files[0]) return;
+    const file = inputEl.files[0];
+    const reader = new FileReader();
+    reader.onload = function (ev) {
+      const img = new Image();
+      img.onload = function () {
+        const maxW = 900;
+        const scale = img.width > maxW ? (maxW / img.width) : 1;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const compressed = canvas.toDataURL('image/jpeg', 0.72);
+        if (window.DHM && typeof window.DHM.actAction === 'function') {
+          window.DHM.actAction('setPhoto', qid || '', { name: file.name, dataUrl: compressed });
+        }
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
   }
 
   function handleAction(st, action, arg1, arg2, rerenderFn, autoSubmitFn) {
@@ -414,6 +488,68 @@
       const cur = ex.multiDrafts[arg1] || '';
       ex.multiDrafts[arg1] = (cur ? cur.trim() + ' ' : '') + arg2;
       rerenderFn();
+    } else if (action === 'setPhoto') {
+      const qid = arg1 || '';
+      const info = arg2 || {};
+      if (qid) {
+        ex.multiPhotos = ex.multiPhotos || {};
+        ex.multiPhotos[qid] = info;
+      } else {
+        ex.photoDataUrl = info.dataUrl || '';
+        ex.photoName = info.name || 'photo.jpg';
+      }
+      if (typeof showToast === 'function') showToast('📷 फोटो जुड़ गई! अब उत्तर जमा कर सकते हैं।');
+      rerenderFn();
+    } else if (action === 'removePhoto') {
+      const qid = arg1 || '';
+      if (qid && ex.multiPhotos) {
+        delete ex.multiPhotos[qid];
+      } else {
+        ex.photoDataUrl = '';
+        ex.photoName = '';
+      }
+      rerenderFn();
+    } else if (action === 'startWriteMic') {
+      const qid = arg1 || '';
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        if (typeof showToast === 'function') showToast('इस ब्राउज़र में माइक उपलब्ध नहीं है — कृपया कीबोर्ड माइक से बोलें या टाइप करें।');
+        return;
+      }
+      const rec = new SR();
+      rec.lang = 'hi-IN';
+      rec.interimResults = false;
+      ex.listeningWriteMic = true;
+      ex.activeMicQid = qid;
+      rerenderFn();
+      rec.onresult = function (e) {
+        const spoken = (e.results[0][0].transcript || '').trim();
+        if (spoken) {
+          if (qid) {
+            ex.multiDrafts = ex.multiDrafts || {};
+            const prev = ex.multiDrafts[qid] || '';
+            ex.multiDrafts[qid] = (prev ? prev.trim() + ' ' : '') + spoken;
+          } else {
+            const prevMain = ex.draftText || '';
+            ex.draftText = (prevMain ? prevMain.trim() + ' ' : '') + spoken;
+          }
+        }
+        ex.listeningWriteMic = false;
+        ex.activeMicQid = '';
+        rerenderFn();
+      };
+      rec.onerror = function () {
+        ex.listeningWriteMic = false;
+        ex.activeMicQid = '';
+        rerenderFn();
+        if (typeof showToast === 'function') showToast('आवाज़ स्पष्ट नहीं मिली, फिर से बोलें या टाइप करें।');
+      };
+      rec.onend = function () {
+        ex.listeningWriteMic = false;
+        ex.activeMicQid = '';
+        rerenderFn();
+      };
+      rec.start();
     } else if (action === 'addTile') {
       if (!ex.tileBank[arg1] || ex.tileBank[arg1].used) return;
       ex.tileBank[arg1].used = true;
@@ -527,13 +663,25 @@
       if (norm.mode === 'multi' && norm.questions.length > 0) {
         const answers = Object.assign({}, ex.multiAnswers || {});
         const drafts = ex.multiDrafts || {};
+        const photos = ex.multiPhotos || {};
+        const photoMeta = {};
         norm.questions.forEach(function (q) {
           if (!answers[q.id] && drafts[q.id] && String(drafts[q.id]).trim()) {
             answers[q.id] = String(drafts[q.id]).trim();
           }
+          if (photos[q.id] && photos[q.id].dataUrl) {
+            photoMeta[q.id] = photos[q.id].dataUrl;
+            if (!answers[q.id]) answers[q.id] = '[Photo attached]';
+          }
         });
         const vals = norm.questions.map(function (q) { return answers[q.id] || ''; }).filter(Boolean);
-        return vals.length ? { answers: answers, value: vals.join(' | ') } : null;
+        if (!vals.length) return null;
+        const out = { answers: answers, value: vals.join(' | ') };
+        if (Object.keys(photoMeta).length > 0) {
+          out.photo_attached = true;
+          out.photos = photoMeta;
+        }
+        return out;
       }
       const val = String(st.selectedValue || '').trim();
       return val ? { value: val } : null;
@@ -561,7 +709,15 @@
     }
     if (mode === 'writing') {
       const val = String(ex.draftText || '').trim();
-      return val ? { value: val } : null;
+      const hasPhoto = Boolean(ex.photoDataUrl);
+      if (!val && !hasPhoto) return null;
+      const out = { value: val || '[Photo attached]' };
+      if (hasPhoto) {
+        out.photo_attached = true;
+        out.photo_name = ex.photoName || 'photo.jpg';
+        out.photo_data_url = ex.photoDataUrl;
+      }
+      return out;
     }
     return null;
   }
@@ -573,6 +729,7 @@
     initActivityState: initActivityState,
     renderPassageOrVisual: renderPassageOrVisual,
     renderBody: renderBody,
+    handlePhotoPick: handlePhotoPick,
     handleAction: handleAction,
     buildSubmissionPayload: buildSubmissionPayload
   };
