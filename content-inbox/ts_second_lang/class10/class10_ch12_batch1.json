@@ -1,0 +1,72 @@
+Generate a single valid JSON object (no markdown fences, no commentary) containing an "items" array for the Learn Hindi with Savyasachi Daily Hindi Mission content bank.
+
+
+Target parameters:
+
+
+syllabus_tag: ts_second_lang
+
+
+class_level:  10
+
+
+chapter_name: जल ही जीवन है
+
+
+item_count: [75 ]
+
+
+Strict schema & constraint rules (must pass scripts/ingest-content-inbox.mjs and Supabase dhm_content_bank checks):
+
+
+Root shape: {"items": [ ... ]}
+
+
+Required fields on every item:
+
+
+class_level: integer (must match target class_level)
+
+
+activity_type: concise snake_case string (e.g. "matra_mission", "vocab_challenge", "grammar_drill", "reading_comprehension", "writing_prompt", "listening_dictation", "speaking_drill", "literature_note")
+
+
+skill_domain: MUST be one of these exact values only:
+"matra", "vocab", "grammar", "listening", "reading", "writing", "speaking", "literature"
+(Never use "vocabulary", "matras", or free-text labels.)
+
+
+difficulty: integer 1, 2, or 3 (scaffolded from easy to exam-level)
+
+
+title_hi: short Hindi activity title (non-empty)
+
+
+instruction_te: clear Telugu instruction for Telugu-medium students (non-empty)
+
+
+payload: object with structured practice content (e.g. {"items": [{"id": "q1", "prompt_hi": "...", "options": ["...", "..."]}]})
+
+
+answer_key: object mapping question IDs to exact answers (e.g. {"q1": "..."})
+
+
+is_backup: boolean (false for primary daily items)
+
+
+status: "published"
+
+
+Content & pedagogical rules:
+
+
+Ground every question strictly in the attached NotebookLM sources for the requested chapter.
+
+
+Keep Hindi clean and accurate for Telangana school students; use Telugu explanations in instruction_te so students can self-study.
+
+
+Avoid repeating titles, prompts, or answer sets across items in the batch.
+
+
+Ensure strict JSON syntax (escaped quotes, no trailing commas).
