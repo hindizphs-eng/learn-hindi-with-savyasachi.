@@ -1221,6 +1221,11 @@ body {
             <label>Select Section</label>
             <select id="bulkSection"></select>
           </div>
+          <select id="bulkStudentTrack" style="margin:0; width:auto;">
+  <option value="second_lang">Second Language (L2)</option>
+  <option value="first_lang">First Language (L1)</option>
+</select>
+
         </div>
         <label>Student Names (One per line)</label>
         <textarea id="bulkStudentNames" rows="5" placeholder="Ramesh Kumar&#10;Ananya Sharma&#10;Karthik Reddy"></textarea>
@@ -1241,6 +1246,11 @@ body {
               <option value="ALL">All Sections</option>
               <option value="A">Section A</option><option value="B">Section B</option><option value="C">Section C</option><option value="D">Section D</option>
             </select>
+            <select id="tchFilterTrack" onchange="renderTeacherStudents()" style="margin:0; width:auto;">
+  <option value="ALL">All Tracks</option>
+  <option value="first_lang">First Language (L1)</option>
+  <option value="second_lang">Second Language (L2)</option>
+</select>
             <button class="btn btn-secondary" onclick="downloadStudentsCSV()">⬇️ Download IDs & Passwords</button>
           </div>
         </div>
@@ -1250,6 +1260,8 @@ body {
   <input type="checkbox" id="dhmSelectAllVisible" onchange="toggleSelectAllVisible(this.checked)" />
   <span id="dhmSelectAllLabel">Select All Visible</span>
 </label>
+<button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:0.78rem; margin-left:8px;" onclick="bulkUpdateSelectedTrack('first_lang')">Move Selected to L1</button>
+<button type="button" class="btn btn-outline" style="padding:4px 10px; font-size:0.78rem; margin-left:4px;" onclick="bulkUpdateSelectedTrack('second_lang')">Move Selected to L2</button>
 <span id="dhmSelectedCount" style="font-size:0.9rem; color:#555; margin-left:8px;">0 selected</span>
            <thead>
   <tr>
@@ -4716,14 +4728,16 @@ ${scriptBody}
     await loadTeacherQueries();
   }
 
-  async function bulkAddStudents() {
+ async function bulkAddStudents() {
     const className = document.getElementById('bulkClass').value;
     const section = document.getElementById('bulkSection').value || 'A';
+    const languageTrack = document.getElementById('bulkStudentTrack')?.value || 'second_lang';
     const raw = document.getElementById('bulkStudentNames').value.trim();
     if (!raw) { showToast('Please enter at least one student name.'); return; }
 
     const names = raw.split('\n').map(n => n.trim()).filter(Boolean);
     const schoolPrefix = currentUser.school_name.replace(/[^A-Za-z]/g, '').slice(0, 4).toUpperCase() || 'SCH';
+    const trackTag = languageTrack === 'first_lang' ? 'L1' : 'L2';
 
     const rows = names.map((name, i) => {
       const rand = Math.floor(1000 + Math.random() * 9000);
@@ -4732,55 +4746,69 @@ ${scriptBody}
       return {
         teacher_id: currentUser.id, state: currentUser.state, board: currentUser.board || '',
         district: currentUser.district, mandal: currentUser.mandal, school_name: currentUser.school_name,
-        class_name: className, section, student_name: name, student_uid: uid, password: pw
+        class_name: className, section, language_track: languageTrack,
+        student_name: name, student_uid: uid, password: pw
       };
     });
 
     const { error } = await sb.from('students').insert(rows);
     if (error) { showToast('Error adding students: ' + error.message); return; }
     document.getElementById('bulkStudentNames').value = '';
-    showToast(`${rows.length} students added to ${className} - Section ${section}!`);
+    showToast(`${rows.length} students added to ${className} - Section ${section} (${trackTag})!`);
     loadTeacherData();
   }
-
-  function renderTeacherStudents() {
+ function renderTeacherStudents() {
     const filterClass = document.getElementById('tchFilterClass').value;
     const filterSec = document.getElementById('tchFilterSection').value;
+    const filterTrackEl = document.getElementById('tchFilterTrack');
+    const filterTrack = filterTrackEl ? filterTrackEl.value : 'ALL';
+
     const list = teacherStudentsCache.filter(s => {
       const clsOk = filterClass === 'ALL' || s.class_name === filterClass;
       const secOk = filterSec === 'ALL' || (s.section || 'A') === filterSec;
-      return clsOk && secOk;
+      const track = s.language_track || 'second_lang';
+      const trackOk = filterTrack === 'ALL' || track === filterTrack;
+      return clsOk && secOk && trackOk;
     });
 
     document.getElementById('tchStudentsBody').innerHTML = list.length
-      ? list.map(s => `<tr class="dhm-student-row" data-class="${esc(s.class_name)}" data-section="${esc(s.section || 'A')}" data-student-id="${s.id}">
-          <td style="text-align:center;">
-            <input
-              type="checkbox"
-              class="dhm-student-cb"
-              value="${s.id}"
-              data-class="${esc(s.class_name)}"
-              data-section="${esc(s.section || 'A')}"
-              onchange="updateDhmSelectionUI()"
-            />
-          </td>
-          <td>${esc(s.class_name)}</td>
-          <td><span class="badge badge-blue">${esc(s.section || 'A')}</span></td>
-          <td><strong>${esc(s.student_name)}</strong></td>
-          <td><code>${esc(s.student_uid)}</code></td>
-          <td><code>${esc(s.password)}</code></td>
-          <td>
-            <button class="btn btn-outline" style="padding:4px 8px; font-size:0.78rem;" onclick="resetStudentPw(${s.id})">Reset PW</button>
-            <button class="btn btn-danger" onclick="deleteStudent(${s.id})">Delete</button>
-          </td>
-        </tr>`).join('')
-      : `<tr><td colspan="7">No students added yet.</td></tr>`;
+      ? list.map(s => {
+          const track = s.language_track || 'second_lang';
+          const trackLabel = track === 'first_lang' ? 'L1' : 'L2';
+          const trackBg = track === 'first_lang' ? '#fef3c7' : '#e0f2fe';
+          const trackColor = track === 'first_lang' ? '#92400e' : '#075985';
+          return `<tr class="dhm-student-row" data-class="${esc(s.class_name)}" data-section="${esc(s.section || 'A')}" data-track="${esc(track)}" data-student-id="${s.id}">
+            <td style="text-align:center;">
+              <input
+                type="checkbox"
+                class="dhm-student-cb"
+                value="${s.id}"
+                data-class="${esc(s.class_name)}"
+                data-section="${esc(s.section || 'A')}"
+                data-track="${esc(track)}"
+                onchange="updateDhmSelectionUI()"
+              />
+            </td>
+            <td>${esc(s.class_name)}</td>
+            <td><span class="badge badge-blue">${esc(s.section || 'A')}</span></td>
+            <td>
+              <strong>${esc(s.student_name)}</strong>
+              <span class="badge" style="margin-left:6px; background:${trackBg}; color:${trackColor}; font-size:0.72rem; padding:2px 6px; border-radius:999px;">${trackLabel}</span>
+            </td>
+            <td><code>${esc(s.student_uid)}</code></td>
+            <td><code>${esc(s.password)}</code></td>
+            <td>
+              <button class="btn btn-outline" style="padding:4px 8px; font-size:0.78rem;" onclick="resetStudentPw(${s.id})">Reset PW</button>
+              <button class="btn btn-danger" onclick="deleteStudent(${s.id})">Delete</button>
+            </td>
+          </tr>`;
+        }).join('')
+      : `<tr><td colspan="7">No students found for this filter.</td></tr>`;
 
     if (typeof updateDhmSelectionUI === 'function') {
       updateDhmSelectionUI();
     }
   }
-
   async function resetStudentPw(studentId) {
     const newPw = 'hin' + Math.floor(100 + Math.random() * 900);
     const { error } = await sb.from('students').update({ password: newPw }).eq('id', studentId);
@@ -4792,7 +4820,28 @@ ${scriptBody}
     await sb.from('students').delete().eq('id', studentId);
     loadTeacherData();
   }
+  window.updateDhmSelectionUI = window.updateDhmSelectionUI || function () {
+    const boxes = Array.from(document.querySelectorAll('.dhm-student-cb'));
+    const checked = boxes.filter(cb => cb.checked);
 
+    const countEl = document.getElementById('tchSelectedCount');
+    if (countEl) {
+      countEl.textContent = `${checked.length} selected`;
+    }
+
+    const selectAllEl = document.getElementById('dhmSelectAllVisible');
+    if (selectAllEl) {
+      selectAllEl.checked = boxes.length > 0 && checked.length === boxes.length;
+      selectAllEl.indeterminate = checked.length > 0 && checked.length < boxes.length;
+    }
+  };
+
+  window.toggleSelectAllVisible = window.toggleSelectAllVisible || function (checked) {
+    document.querySelectorAll('.dhm-student-cb').forEach(cb => {
+      cb.checked = Boolean(checked);
+    });
+    window.updateDhmSelectionUI();
+  };
   function downloadStudentsCSV() {
     if (!teacherStudentsCache.length) { showToast('No students to download'); return; }
     const csv = ['Class,Section,Student Name,Login UID,Password']
