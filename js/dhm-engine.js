@@ -652,3 +652,23 @@
     startAutoWatcher();
   }
 })();
+// Multi-subject helper (keeps 'hindi' as safe default)
+window.getActiveSubject = function getActiveSubject() {
+  try {
+    const saved = localStorage.getItem("savy_active_subject");
+    return (saved || "hindi").trim().toLowerCase();
+  } catch (_) {
+    return "hindi";
+  }
+};
+
+window.setActiveSubject = function setActiveSubject(subject) {
+  const clean = String(subject || "hindi").trim().toLowerCase();
+  try {
+    localStorage.setItem("savy_active_subject", clean);
+  } catch (_) {}
+  document.dispatchEvent(
+    new CustomEvent("savy:subject-changed", { detail: { subject: clean } })
+  );
+  return clean;
+};
