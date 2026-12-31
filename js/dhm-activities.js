@@ -164,82 +164,6 @@
 
   function renderPassageOrVisual(p) {
     let html = '';
-    // Render a clean tap-based Subject Switcher bar into any container with id="savy-subject-bar"
-window.renderSubjectSwitcher = function renderSubjectSwitcher(containerId = "savy-subject-bar") {
-  const host = document.getElementById(containerId);
-  if (!host || !Array.isArray(window.APP_SUBJECTS)) return;
-
-  const active = typeof window.getActiveSubject === "function"
-    ? window.getActiveSubject()
-    : "hindi";
-
-  host.innerHTML = "";
-  host.style.display = "flex";
-  host.style.flexWrap = "wrap";
-  host.style.gap = "8px";
-  host.style.margin = "10px 0";
-
-  window.APP_SUBJECTS.forEach((subj) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.textContent = `${subj.icon} ${subj.label}`;
-    const isSelected = subj.id === active;
-
-    btn.style.padding = "6px 12px";
-    btn.style.borderRadius = "999px";
-    btn.style.border = isSelected ? "2px solid #0f766e" : "1px solid #cbd5e1";
-    btn.style.background = isSelected ? "#ccfbf1" : "#ffffff";
-    // Render a clean tap-based Subject Switcher bar into any container with id="savy-subject-bar"
-window.renderSubjectSwitcher = function renderSubjectSwitcher(containerId = "savy-subject-bar") {
-  const host = document.getElementById(containerId);
-  if (!host || !Array.isArray(window.APP_SUBJECTS)) return;
-
-  const active = typeof window.getActiveSubject === "function"
-    ? window.getActiveSubject()
-    : "hindi";
-
-  host.innerHTML = "";
-  host.style.display = "flex";
-  host.style.flexWrap = "wrap";
-  host.style.gap = "8px";
-  host.style.margin = "10px 0";
-
-  window.APP_SUBJECTS.forEach((subj) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.textContent = `${subj.icon} ${subj.label}`;
-    const isSelected = subj.id === active;
-
-    btn.style.padding = "6px 12px";
-    btn.style.borderRadius = "999px";
-    btn.style.border = isSelected ? "2px solid #0f766e" : "1px solid #cbd5e1";
-    btn.style.background = isSelected ? "#ccfbf1" : "#ffffff";
-    btn.style.fontWeight = isSelected ? "700" : "500";
-    btn.style.cursor = "pointer";
-
-    btn.addEventListener("click", () => {
-      if (typeof window.setActiveSubject === "function") {
-        window.setActiveSubject(subj.id);
-      }
-      window.renderSubjectSwitcher(containerId);
-    });
-
-    host.appendChild(btn);
-  });
-};
-    btn.style.fontWeight = isSelected ? "700" : "500";
-    btn.style.cursor = "pointer";
-
-    btn.addEventListener("click", () => {
-      if (typeof window.setActiveSubject === "function") {
-        window.setActiveSubject(subj.id);
-      }
-      window.renderSubjectSwitcher(containerId);
-    });
-
-    host.appendChild(btn);
-  });
-};
     if (p.visual) {
       html += '<div style="font-size:3.6rem; text-align:center; background:#ffffff; border:1px solid #cbd5e1; border-radius:12px; padding:12px; margin-bottom:12px;">' + esc(p.visual) + '</div>';
     }
@@ -840,6 +764,7 @@ window.renderSubjectSwitcher = function renderSubjectSwitcher(containerId = "sav
     buildSubmissionPayload: buildSubmissionPayload
   };
 })();
+
 // Digital Learning Book reader helper (loads chapters on demand)
 window.loadDigitalLearningBook = async function loadDigitalLearningBook(containerId = "savy-book-reader") {
   const host = document.getElementById(containerId);
@@ -902,4 +827,43 @@ window.loadDigitalLearningBook = async function loadDigitalLearningBook(containe
   } catch (_) {
     host.innerHTML = "<p>Unable to load book right now.</p>";
   }
+};
+
+// Render a clean tap-based Subject Switcher bar into any container with id="savy-subject-bar"
+window.renderSubjectSwitcher = function renderSubjectSwitcher(containerId = "savy-subject-bar") {
+  const host = document.getElementById(containerId);
+  if (!host || !Array.isArray(window.APP_SUBJECTS)) return;
+
+  const active = typeof window.getActiveSubject === "function"
+    ? window.getActiveSubject()
+    : "hindi";
+
+  host.innerHTML = "";
+  host.style.display = "flex";
+  host.style.flexWrap = "wrap";
+  host.style.gap = "8px";
+  host.style.margin = "10px 0";
+
+  window.APP_SUBJECTS.forEach((subj) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.textContent = `${subj.icon} ${subj.label}`;
+    const isSelected = subj.id === active;
+
+    btn.style.padding = "6px 12px";
+    btn.style.borderRadius = "999px";
+    btn.style.border = isSelected ? "2px solid #0f766e" : "1px solid #cbd5e1";
+    btn.style.background = isSelected ? "#ccfbf1" : "#ffffff";
+    btn.style.fontWeight = isSelected ? "700" : "500";
+    btn.style.cursor = "pointer";
+
+    btn.addEventListener("click", () => {
+      if (typeof window.setActiveSubject === "function") {
+        window.setActiveSubject(subj.id);
+      }
+      window.renderSubjectSwitcher(containerId);
+    });
+
+    host.appendChild(btn);
+  });
 };
