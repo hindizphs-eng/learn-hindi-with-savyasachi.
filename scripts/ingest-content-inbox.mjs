@@ -17,7 +17,43 @@ const ALLOWED_TAGS = new Set([
   "ap_second_lang",
   "ap_first_lang",
   "cbse_hindi",
-  "icse_hindi"
+  "icse_hindi",
+  "multi_board",
+  "stem",
+  "books"
+]);
+
+const ALLOWED_SUBJECTS = new Set([
+  "telugu",
+  "hindi",
+  "english",
+  "maths",
+  "physical_science",
+  "bio_science",
+  "social",
+  "robotics",
+  "digital_learning_book"
+]);
+
+const SUBJECT_ALIASES = new Map([
+  ["telugu", "telugu"],
+  ["hindi", "hindi"],
+  ["english", "english"],
+  ["math", "maths"],
+  ["maths", "maths"],
+  ["mathematics", "maths"],
+  ["physical_science", "physical_science"],
+  ["physical-science", "physical_science"],
+  ["physics", "physical_science"],
+  ["bio_science", "bio_science"],
+  ["bio-science", "bio_science"],
+  ["biology", "bio_science"],
+  ["social", "social"],
+  ["social_studies", "social"],
+  ["robotics", "robotics"],
+  ["digital_learning_book", "digital_learning_book"],
+  ["digital-learning-book", "digital_learning_book"],
+  ["book", "digital_learning_book"]
 ]);
 
 const ALLOWED_SKILL_DOMAINS = new Set([
@@ -28,7 +64,11 @@ const ALLOWED_SKILL_DOMAINS = new Set([
   "reading",
   "writing",
   "speaking",
-  "literature"
+  "literature",
+  "concepts",
+  "problem_solving",
+  "lab",
+  "project"
 ]);
 
 const SKILL_DOMAIN_MAP = new Map([
@@ -52,13 +92,43 @@ const SKILL_DOMAIN_MAP = new Map([
   ["speaking", "speaking"],
   ["pronunciation", "speaking"],
   ["literature", "literature"],
-  ["sahitya", "literature"]
+  ["sahitya", "literature"],
+  ["concepts", "concepts"],
+  ["concept", "concepts"],
+  ["problem_solving", "problem_solving"],
+  ["practice", "problem_solving"],
+  ["lab", "lab"],
+  ["experiment", "lab"],
+  ["project", "project"],
+  ["robotics", "project"]
 ]);
 
 function normalizeSkillDomain(raw) {
   const key = String(raw || "reading").trim().toLowerCase();
   if (ALLOWED_SKILL_DOMAINS.has(key)) return key;
   return SKILL_DOMAIN_MAP.get(key) || "reading";
+}
+
+function normalizeSubject(raw) {
+  const key = String(raw || "").trim().toLowerCase();
+  if (ALLOWED_SUBJECTS.has(key)) return key;
+  return SUBJECT_ALIASES.get(key) || null;
+}
+
+function detectSubject(parts, item, folderTag) {
+  if (item && item.subject) {
+    const fromItem = normalizeSubject(item.subject);
+    if (fromItem) return fromItem;
+  }
+
+  for (const part of parts.slice(1)) {
+    const fromPath = normalizeSubject(part);
+    if (fromPath) return fromPath;
+  }
+
+  if (folderTag === "books") return "digital_learning_book";
+  if (folderTag === "cbse_hindi" || folderTag === "icse_hindi") return "hindi";
+  return "hindi";
 }
 
 function sha256(obj) {
@@ -115,7 +185,8 @@ async function main() {
 
   for (const file of files) {
     const rel = path.relative(INBOX_ROOT, file);
-    const folderTag = rel.split(path.sep)[0];
+    const parts = rel.split(path.sep);
+    const folderTag = parts[0];
 
     if (!ALLOWED_TAGS.has(folderTag)) {
       console.warn(`Skipping ${rel}: unknown folder tag "${folderTag}"`);
@@ -143,9 +214,11 @@ async function main() {
         const difficulty = Number(item.difficulty || 1);
         const payload = item.payload || {};
         const answerKey = item.answer_key || {};
-        const syllabusTag = folderTag;
+        const syllabusTag = item.syllabus_tag || folderTag;
+        const subject = detectSubject(parts, item, folderTag);
 
         const hashSource = {
+          subject,
           syllabus_tag: syllabusTag,
           class_level: classLevel,
           activity_type: item.activity_type,
@@ -154,6 +227,7 @@ async function main() {
         };
 
         return {
+          subject,
           class_level: classLevel,
           activity_type: String(item.activity_type),
           skill_domain: normalizeSkillDomain(item.skill_domain),
@@ -176,7 +250,9 @@ async function main() {
 
     await upsertBatch(rows);
     totalQueued += rows.length;
-    console.log(`Imported ${rows.length} rows from ${rel} (syllabus_tag=${folderTag})`);
+    console.log(
+      `Imported ${rows.length} rows from ${rel} (syllabus_tag=${folderTag}, subject=${rows[0].subject})`
+    );
   }
 
   console.log(`Done. Total rows processed: ${totalQueued}`);
