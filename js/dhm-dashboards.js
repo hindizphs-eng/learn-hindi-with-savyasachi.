@@ -1027,3 +1027,49 @@
   }
 })();
 // === END OF FILE ===
+// HM / Admin helper: assign a teacher to (udise_code, class, section, subject)
+window.assignTeacherSubject = async function assignTeacherSubject({
+  udiseCode,
+  schoolName,
+  teacherId,
+  className,
+  section = "A",
+  subject,
+  isPrimary = true,
+  assignedByRole = "hm"
+}) {
+  const client = window.supabaseClient || window.sb || null;
+  const cleanUdise = String(udiseCode || "").replace(/\D/g, "").trim();
+  const cleanSubject = String(subject || "hindi").trim().toLowerCase();
+
+  if (!cleanUdise || !teacherId || !className || !cleanSubject) {
+    return { ok: false, error: "UDISE code, teacher, class, and subject are required." };
+  }
+
+  const row = {
+    udise_code: cleanUdise,
+    school_name: schoolName || null,
+    teacher_id: Number(teacherId),
+    class_name: String(className).trim(),
+    section: String(section || "A").trim().toUpperCase(),
+    subject: cleanSubject,
+    is_primary: Boolean(isPrimary),
+    assigned_by_role: String(assignedByRole || "hm").toLowerCase()
+  };
+
+  if (!client || typeof client.from !== "function") {
+    return { ok: false, error: "Supabase client not found on window." };
+  }
+
+  const { data, error } = await client
+    .from("teacher_assignments")
+    .upsert([row], {
+      onConflict: "udise_code,teacher_id,class_name,section,subject"
+    })
+    .select();
+
+  if (error) {
+    return { ok: false, error: error.message };
+  }
+  return { ok: true, data };
+};
