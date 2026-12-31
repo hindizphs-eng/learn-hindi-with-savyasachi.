@@ -92,6 +92,23 @@
     if (typeof window.showToast === 'function') window.showToast(msg);
   }
 
+  function getCurrentRole() {
+    var cu = (typeof currentUser !== 'undefined' && currentUser) || window.currentUser || null;
+    if (cu && cu.role) return String(cu.role).toLowerCase();
+    return String(localStorage.getItem('savy_role') || '').toLowerCase();
+  }
+
+  function canManageHmAssignments() {
+    return ['hm', 'headmaster', 'owner', 'admin'].indexOf(getCurrentRole()) !== -1;
+  }
+
+  function hideHmAssignmentPanel(containerId) {
+    var host = document.getElementById(containerId || 'savy-hm-assign-panel');
+    if (!host) return;
+    host.innerHTML = '';
+    host.style.display = 'none';
+  }
+
   function getClient() {
     if (typeof window.getSavySupabaseClient === 'function') {
       var c = window.getSavySupabaseClient();
@@ -1085,9 +1102,11 @@
   function startDashboardWatchers() {
     ensureTeacherTabInjected();
     ensureOwnerTabInjected();
+    if (!canManageHmAssignments()) hideHmAssignmentPanel('savy-hm-assign-panel');
     setInterval(function () {
       ensureTeacherTabInjected();
       ensureOwnerTabInjected();
+      if (!canManageHmAssignments()) hideHmAssignmentPanel('savy-hm-assign-panel');
     }, 800);
   }
 
@@ -1108,7 +1127,8 @@
     createOwnerContentItem: createOwnerContentItem,
     setItemStatus: setItemStatus,
     resolveOwnerAlert: resolveOwnerAlert,
-    previewOwnerItem: previewOwnerItem
+    previewOwnerItem: previewOwnerItem,
+    hideHmAssignmentPanel: hideHmAssignmentPanel
   };
 
   if (document.readyState === 'loading') {
@@ -1119,6 +1139,16 @@
 })();
 // === END OF FILE ===
 
+function isValidSupabaseHttpsUrl(raw) {
+  const s = String(raw || "").trim().replace(/^["']|["']$/g, "");
+  try {
+    const u = new URL(s);
+    return u.protocol === "https:" && /\.supabase\.co$/i.test(u.hostname);
+  } catch (_) {
+    return false;
+  }
+}
+
 // Resolve or lazily initialize a Supabase client for Savyverse helpers
 window.getSavySupabaseClient = function getSavySupabaseClient() {
   const existing =
@@ -1127,13 +1157,13 @@ window.getSavySupabaseClient = function getSavySupabaseClient() {
     (window.supabase && typeof window.supabase.from === "function" ? window.supabase : null);
   if (existing) return existing;
 
-  const url = String(
+  const rawUrl =
     window.SUPABASE_URL ||
-      window.SB_URL ||
-      localStorage.getItem("savy_supabase_url") ||
-      localStorage.getItem("lhws_sb_url") ||
-      ""
-  ).trim();
+    window.SB_URL ||
+    localStorage.getItem("savy_supabase_url") ||
+    localStorage.getItem("lhws_sb_url") ||
+    "";
+  const url = String(rawUrl || "").trim().replace(/^["']|["']$/g, "");
 
   const key = String(
     window.SUPABASE_ANON_KEY ||
@@ -1141,13 +1171,19 @@ window.getSavySupabaseClient = function getSavySupabaseClient() {
       localStorage.getItem("savy_supabase_anon_key") ||
       localStorage.getItem("lhws_sb_key") ||
       ""
-  ).trim();
+  ).trim().replace(/^["']|["']$/g, "");
 
-  if (url && key && window.supabase && typeof window.supabase.createClient === "function") {
-    const client = window.supabase.createClient(url, key);
-    window.supabaseClient = client;
-    window.sb = client;
-    return client;
+  if (!isValidSupabaseHttpsUrl(url) || !key) return null;
+
+  if (window.supabase && typeof window.supabase.createClient === "function") {
+    try {
+      const client = window.supabase.createClient(url, key);
+      window.supabaseClient = client;
+      window.sb = client;
+      return client;
+    } catch (_) {
+      return null;
+    }
   }
 
   return null;
@@ -1191,21 +1227,25 @@ window.assignTeacherSubject = async function assignTeacherSubject({
   if (!client || typeof client.from !== "function") {
     return {
       ok: false,
-      error: "Supabase client not found. Set savy_supabase_url & savy_supabase_anon_key or expose window.sb."
+      error: "Supabase URL/key missing or malformed. Set valid https://<ref>.supabase.co in savy_supabase_url."
     };
   }
 
-  const { data, error } = await client
-    .from("teacher_assignments")
-    .upsert([row], {
-      onConflict: "udise_code,teacher_id,class_name,section,subject"
-    })
-    .select();
+  try {
+    const { data, error } = await client
+      .from("teacher_assignments")
+      .upsert([row], {
+        onConflict: "udise_code,teacher_id,class_name,section,subject"
+      })
+      .select();
 
-  if (error) {
-    return { ok: false, error: error.message };
+    if (error) {
+      return { ok: false, error: error.message };
+    }
+    return { ok: true, data };
+  } catch (err) {
+    return { ok: false, error: (err && err.message) || "Network or client error while saving." };
   }
-  return { ok: true, data };
 };
 
 // Render a tap-friendly HM Teacher Assignment panel using Teacher Full Name
@@ -1213,6 +1253,15 @@ window.assignTeacherSubject = async function assignTeacherSubject({
 window.renderHmAssignmentPanel = function renderHmAssignmentPanel(containerId = "savy-hm-assign-panel", defaults = {}) {
   const host = document.getElementById(containerId);
   if (!host) return;
+
+  const cu = (typeof currentUser !== "undefined" && currentUser) || window.currentUser || null;
+  const role = String((cu && cu.role) || localStorage.getItem("savy_role") || "").toLowerCase();
+  if (!["hm", "headmaster", "owner", "admin"].includes(role)) {
+    host.innerHTML = "";
+    host.style.display = "none";
+    return;
+  }
+  host.style.display = "";
 
   const classes = ["6", "7", "8", "9", "10"];
   const allSections = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"];
