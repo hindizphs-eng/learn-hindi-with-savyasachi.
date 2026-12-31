@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Learn Hindi with Savyasachi</title>
+  <title>Savyverse</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🇮🇳</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -770,7 +770,7 @@ body {
 
 <header>
   <div>
-    <h1>🇮🇳 Learn Hindi with Savyasachi</h1>
+    <h1>🇮🇳 Savyverse</h1>
     <p>Joyful Hindi Learning • Interactive Practice • Performance Tracker &amp; Bilingual Certificates</p>
   </div>
   <div id="userHeaderInfo" class="hidden">
@@ -2306,7 +2306,7 @@ body {
     </div>
 
     <div id="certificatePrintArea" class="cert-frame">
-      <div class="cert-ribbon">LEARN HINDI WITH SAVYASACHI • उत्कृष्ट हिंदी सम्मान</div>
+      <div class="cert-ribbon">Savyverse • उत्कृष्ट हिंदी सम्मान</div>
       <div class="cert-title-hi hindi">प्रशंसा पत्र</div>
       <div class="cert-title-en serif">Certificate of Appreciation</div>
 
@@ -4076,7 +4076,7 @@ ${scriptBody}
 
   function shareStudentWhatsApp() {
     const st = loadStuProgressState();
-    const msg = `Learn Hindi with Savyasachi - Progress Report\nStudent: ${currentUser.student_name} (${currentUser.class_name})\nSchool: ${currentUser.school_name}\nTotal XP: ${st.xp} | Streak: ${st.streak} days`;
+    const msg = `Savyverse - Progress Report\nStudent: ${currentUser.student_name} (${currentUser.class_name})\nSchool: ${currentUser.school_name}\nTotal XP: ${st.xp} | Streak: ${st.streak} days`;
     window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
   }
 
@@ -4919,14 +4919,14 @@ ${scriptBody}
     const average = totalMarks ? Math.round(totalScore / totalMarks * 100) : 0;
     const best = Math.max(...rows.map(r => r.total_marks ? Math.round(Number(r.score) / Number(r.total_marks) * 100) : 0));
     const recent = rows.slice(0, 5).map(r => `• ${r.activity_title || r.activity_type}: ${r.score}/${r.total_marks} (${r.total_marks ? Math.round(Number(r.score)/Number(r.total_marks)*100) : 0}%)`).join('\n');
-    const msg = `📘 STUDENT PERFORMANCE REPORT\nLearn Hindi with Savyasachi\n\nStudent: ${st.student_name}\nStudent UID: ${st.student_uid}\nClass / Section: ${st.class_name} / ${st.section || 'A'}\nSchool: ${st.school_name || currentUser.school_name}\nBoard: ${currentUser.board || 'Not specified'}\n\nActivities completed: ${totalActivities}\nOverall score: ${totalScore}/${totalMarks}\nAverage: ${average}%\nBest activity: ${best}%\n\nRecent performance:\n${recent}\n\nKeep learning and improving!`;
+    const msg = `📘 STUDENT PERFORMANCE REPORT\nSavyverse\n\nStudent: ${st.student_name}\nStudent UID: ${st.student_uid}\nClass / Section: ${st.class_name} / ${st.section || 'A'}\nSchool: ${st.school_name || currentUser.school_name}\nBoard: ${currentUser.board || 'Not specified'}\n\nActivities completed: ${totalActivities}\nOverall score: ${totalScore}/${totalMarks}\nAverage: ${average}%\nBest activity: ${best}%\n\nRecent performance:\n${recent}\n\nKeep learning and improving!`;
     window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
   }
 
   function shareTeacherWhatsApp() {
     const total = teacherResultsCache.length;
     const avg = total ? Math.round(teacherResultsCache.reduce((n,r) => n + (r.total_marks ? Number(r.score)/Number(r.total_marks)*100 : 0), 0) / total) : 0;
-    const msg = `Learn Hindi with Savyasachi - School Summary\nSchool: ${currentUser.school_name}\nBoard: ${currentUser.board || 'Not specified'}\nTotal Students: ${teacherStudentsCache.length}\nTotal Recorded Activities: ${total}\nAverage Score: ${avg}%`;
+    const msg = `Savyverse - School Summary\nSchool: ${currentUser.school_name}\nBoard: ${currentUser.board || 'Not specified'}\nTotal Students: ${teacherStudentsCache.length}\nTotal Recorded Activities: ${total}\nAverage Score: ${avg}%`;
     window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
   }
 
@@ -6037,10 +6037,10 @@ ${scriptBody}
     document.getElementById('certStatRank').textContent = data.rankLabel;
 
     document.getElementById('certHindiText').innerHTML =
-      `यह प्रमाणित किया जाता है कि <strong>${esc(data.name)}</strong> (${esc(data.className)} - ${esc(data.section)}, ${esc(data.school)}) ने <strong>'Learn Hindi with Savyasachi'</strong> के अंतर्गत <strong>${data.activities} गतिविधियों</strong> को सफलतापूर्वक पूर्ण कर <strong>${data.avgPct}% औसत अंक</strong> एवं <strong>${data.xp} XP</strong> अर्जित किए हैं। हम उनके उज्ज्वल भविष्य की कामना करते हैं।`;
+      `यह प्रमाणित किया जाता है कि <strong>${esc(data.name)}</strong> (${esc(data.className)} - ${esc(data.section)}, ${esc(data.school)}) ने <strong>'Savyverse'</strong> के अंतर्गत <strong>${data.activities} गतिविधियों</strong> को सफलतापूर्वक पूर्ण कर <strong>${data.avgPct}% औसत अंक</strong> एवं <strong>${data.xp} XP</strong> अर्जित किए हैं। हम उनके उज्ज्वल भविष्य की कामना करते हैं।`;
 
     document.getElementById('certEnglishText').innerHTML =
-      `This certificate is proudly presented to <strong>${esc(data.name)}</strong> (${esc(data.className)} - Section ${esc(data.section)}, ${esc(data.school)}) in appreciation of dedicated Hindi learning on <strong>Learn Hindi with Savyasachi</strong>, completing <strong>${data.activities} activities</strong> with an average score of <strong>${data.avgPct}%</strong> and <strong>${data.xp} XP</strong>.`;
+      `This certificate is proudly presented to <strong>${esc(data.name)}</strong> (${esc(data.className)} - Section ${esc(data.section)}, ${esc(data.school)}) in appreciation of dedicated Hindi learning on <strong>Savyverse</strong>, completing <strong>${data.activities} activities</strong> with an average score of <strong>${data.avgPct}%</strong> and <strong>${data.xp} XP</strong>.`;
 
     document.getElementById('certIssueDate').textContent = activeCertData.dateStr;
     document.getElementById('certIdLabel').textContent = activeCertData.certId;
@@ -6125,7 +6125,7 @@ ${scriptBody}
     ctx.fillStyle = '#fef3c7';
     ctx.font = 'bold 22px Poppins, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('LEARN HINDI WITH SAVYASACHI • उत्कृष्ट हिंदी सम्मान', 800, 118);
+    ctx.fillText('Savyverse • उत्कृष्ट हिंदी सम्मान', 800, 118);
 
     // Titles
     ctx.fillStyle = '#b45309';
@@ -6171,13 +6171,13 @@ ${scriptBody}
     // Hindi Citation
     ctx.fillStyle = '#1e293b';
     ctx.font = '26px "Noto Sans Devanagari", sans-serif';
-    const hiLine = `यह प्रमाणित किया जाता है कि ${d.name} (${d.className} - ${d.section}, ${d.school}) ने 'Learn Hindi with Savyasachi' के अंतर्गत ${d.activities} गतिविधियों को सफलतापूर्वक पूर्ण कर ${d.avgPct}% औसत अंक एवं ${d.xp} XP अर्जित किए हैं।`;
+    const hiLine = `यह प्रमाणित किया जाता है कि ${d.name} (${d.className} - ${d.section}, ${d.school}) ने 'Savyverse' के अंतर्गत ${d.activities} गतिविधियों को सफलतापूर्वक पूर्ण कर ${d.avgPct}% औसत अंक एवं ${d.xp} XP अर्जित किए हैं।`;
     let nextY = wrapCanvasText(ctx, hiLine, 800, 600, 1260, 40);
 
     // English Citation
     ctx.fillStyle = '#334155';
     ctx.font = '24px Poppins, sans-serif';
-    const enLine = `This certificate is proudly presented to ${d.name} (${d.className} - Sec ${d.section}, ${d.school}) in recognition of dedicated Hindi learning on Learn Hindi with Savyasachi, completing ${d.activities} activities with ${d.avgPct}% average score and ${d.xp} XP.`;
+    const enLine = `This certificate is proudly presented to ${d.name} (${d.className} - Sec ${d.section}, ${d.school}) in recognition of dedicated Hindi learning on Savyverse, completing ${d.activities} activities with ${d.avgPct}% average score and ${d.xp} XP.`;
     nextY = wrapCanvasText(ctx, enLine, 800, nextY + 18, 1260, 36);
 
     if (d.remark) {
@@ -6219,7 +6219,7 @@ ${scriptBody}
     if (!activeCertData) return;
     const d = activeCertData;
     const msg = `🏆 प्रशंसा पत्र / APPRECIATION CERTIFICATE
-Learn Hindi with Savyasachi
+Savyverse
 
 Student: ${d.name}
 Class: ${d.className} (Sec ${d.section})
@@ -7302,12 +7302,12 @@ Certificate ID: ${d.certId}`;
   };
 
   window.sendRemedialWhatsApp = function(name, cls, avg) {
-    const msg = `नमस्ते! Learn Hindi with Savyasachi Update:\n${name} (${cls}) currently has an average score of ${avg}%.\nPlease encourage 10 minutes of daily practice in भाषा सफ़र  & Pकौशल अभ्यास so we can boost their Hindi confidence! 🙏`;
+    const msg = `नमस्ते! Savyverse Update:\n${name} (${cls}) currently has an average score of ${avg}%.\nPlease encourage 10 minutes of daily practice in भाषा सफ़र  & Pकौशल अभ्यास so we can boost their Hindi confidence! 🙏`;
     window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
   };
 
   window.sendLoginReminderWhatsApp = function(name, uid, pw) {
-    const msg = `नमस्ते ${name}! Start your fun Hindi practice today on Learn Hindi with Savyasachi:\nLogin UID: ${uid}\nPassword: ${pw}\nLink: ${window.location.href}`;
+    const msg = `नमस्ते ${name}! Start your fun Hindi practice today on Savyverse:\nLogin UID: ${uid}\nPassword: ${pw}\nLink: ${window.location.href}`;
     window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
   };
 
@@ -7350,7 +7350,7 @@ Certificate ID: ${d.certId}`;
       <div class="grid">
         ${list.map(s => `
           <div class="slip">
-            <h4>🇮🇳 Learn Hindi with Savyasachi</h4>
+            <h4>🇮🇳 Savyverse</h4>
             <p><strong>Student:</strong> ${esc(s.student_name)} (${esc(s.class_name)} - Sec ${esc(s.section || 'A')})</p>
             <p><strong>School:</strong> ${esc(s.school_name || currentUser.school_name)}</p>
             <div class="cred">UID: <strong>${esc(s.student_uid)}</strong> &nbsp;|&nbsp; Password: <strong>${esc(s.password)}</strong></div>
@@ -11451,7 +11451,7 @@ ${closingNote}
     const siteUrl = document.getElementById('waSiteUrlInput')?.value.trim() || getSavedSiteUrl();
 
     return `नमस्ते ${s.student_name}! 🇮🇳
-You are invited to practice Hindi on *Learn Hindi with Savyasachi*!
+You are invited to practice Hindi on *Savyverse*!
 
 🏫 School: ${schoolName}
 📚 Class & Section: ${s.class_name} - Section ${s.section}
@@ -12202,7 +12202,7 @@ ${siteUrl}
 
     if (mode === 'login') {
       return `🙏 Namaste!
-📘 *Learn Hindi with Savyasachi — Student Login Details*
+📘 *Savyverse — Student Login Details*
 
 👤 *Student:* ${stu.student_name}
 🏫 *School:* ${school}
@@ -12225,7 +12225,7 @@ Please log in daily and complete at least 1 Hindi Lingo Unit or School Drill to 
 
     if (mode === 'hindi') {
       return `🙏 नमस्ते!
-📘 *हिंदी प्रगति रिपोर्ट — Learn Hindi with Savyasachi*
+📘 *हिंदी प्रगति रिपोर्ट — Savyverse*
 
 👤 *विद्यार्थी:* ${stu.student_name} (${stu.class_name} - ${stu.section})
 🏫 *विद्यालय:* ${school}
@@ -12245,7 +12245,7 @@ ${stu.attempts === 0 ? `कृपया नियमित अभ्यास �
 
     // Default English Performance Report
     return `📘 *STUDENT HINDI PERFORMANCE REPORT*
-*Learn Hindi with Savyasachi*
+*Savyverse*
 
 👤 *Student:* ${stu.student_name}
 🆔 *UID:* ${stu.student_uid}
