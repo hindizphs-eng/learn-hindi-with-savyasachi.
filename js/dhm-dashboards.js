@@ -1209,53 +1209,99 @@ window.assignTeacherSubject = async function assignTeacherSubject({
 };
 
 // Render a tap-friendly HM Teacher Assignment panel using Teacher Full Name
-// with MULTI-select pills for Classes, Sections, and Subjects
+// with SEPARATE section pills (A–J) for each class and multi-select Subject pills
 window.renderHmAssignmentPanel = function renderHmAssignmentPanel(containerId = "savy-hm-assign-panel", defaults = {}) {
   const host = document.getElementById(containerId);
   if (!host) return;
 
   const classes = ["6", "7", "8", "9", "10"];
-  const sections = ["A", "B", "C", "D", "E"];
+  const allSections = ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J"];
   const subjects = Array.isArray(window.APP_SUBJECTS) && window.APP_SUBJECTS.length
     ? window.APP_SUBJECTS
     : [{ id: "hindi", label: "Hindi", icon: "🇮🇳" }];
 
-  const selClasses = new Set([String(defaults.className || "10")]);
-  const selSections = new Set([String(defaults.section || "A").toUpperCase()]);
-  const selSubjects = new Set([String(defaults.subject || "hindi").toLowerCase()]);
+  const selSectionsByClass = {};
+  classes.forEach((c) => { selSectionsByClass[c] = new Set(); });
+  const initClass = String(defaults.className || "10");
+  const initSection = String(defaults.section || "A").toUpperCase();
+  if (selSectionsByClass[initClass]) selSectionsByClass[initClass].add(initSection);
 
+  const selSubjects = new Set([String(defaults.subject || "hindi").toLowerCase()]);
   let teachersList = [];
 
-  function pillHtml(group, val, label, isOn) {
+  function pillHtml(attrs, label, isOn) {
     const border = isOn ? "2px solid #0f766e" : "1px solid #cbd5e1";
     const bg = isOn ? "#ccfbf1" : "#f8fafc";
     const weight = isOn ? "700" : "500";
-    return `<button type="button" data-group="${group}" data-val="${val}"
-      style="padding:6px 12px;border-radius:999px;border:${border};background:${bg};font-weight:${weight};font-size:0.85rem;cursor:pointer;color:#0f172a;">
+    return `<button type="button" ${attrs}
+      style="padding:5px 11px;border-radius:999px;border:${border};background:${bg};font-weight:${weight};font-size:0.83rem;cursor:pointer;color:#0f172a;">
       ${isOn ? "✓ " : ""}${label}
     </button>`;
   }
 
-  function renderPills() {
-    const cBox = document.getElementById(`${containerId}-classes`);
-    const secBox = document.getElementById(`${containerId}-sections`);
+  function getSelectedCombos() {
+    const combos = [];
+    classes.forEach((cls) => {
+      selSectionsByClass[cls].forEach((sec) => {
+        selSubjects.forEach((subj) => {
+          combos.push({ className: cls, section: sec, subject: subj });
+        });
+      });
+    });
+    return combos;
+  }
+
+  function renderSelections() {
+    const matrixBox = document.getElementById(`${containerId}-class-matrix`);
     const subBox = document.getElementById(`${containerId}-subjects`);
     const summary = document.getElementById(`${containerId}-summary`);
 
-    if (cBox) {
-      cBox.innerHTML = classes.map((c) => pillHtml("class", c, `Class ${c}`, selClasses.has(c))).join("");
+    if (matrixBox) {
+      matrixBox.innerHTML = classes.map((cls) => {
+        const set = selSectionsByClass[cls];
+        const secPills = allSections
+          .map((sec) => pillHtml(`data-cls="${cls}" data-sec="${sec}"`, sec, set.has(sec)))
+          .join("");
+
+        return `
+          <div style="border:1px solid #e2e8f0;border-radius:10px;padding:10px;margin-bottom:8px;background:${set.size ? "#f0fdfa" : "#ffffff"};">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
+              <strong style="font-size:0.86rem;color:#0f172a;">
+                Class ${cls} <span style="font-weight:500;color:#475569;">(${set.size} selected)</span>
+              </strong>
+              <div style="display:flex;gap:6px;">
+                <button type="button" data-action="all-sec" data-cls="${cls}"
+                  style="padding:3px 9px;border:1px solid #0f766e;border-radius:6px;background:#ffffff;color:#0f766e;font-size:0.75rem;font-weight:600;cursor:pointer;">
+                  All A–J
+                </button>
+                <button type="button" data-action="clear-sec" data-cls="${cls}"
+                  style="padding:3px 9px;border:1px solid #cbd5e1;border-radius:6px;background:#ffffff;color:#475569;font-size:0.75rem;cursor:pointer;">
+                  Clear
+                </button>
+              </div>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">${secPills}</div>
+          </div>
+        `;
+      }).join("");
     }
-    if (secBox) {
-      secBox.innerHTML = sections.map((s) => pillHtml("section", s, s, selSections.has(s))).join("");
-    }
+
     if (subBox) {
       subBox.innerHTML = subjects
-        .map((s) => pillHtml("subject", s.id, `${s.icon ? s.icon + " " : ""}${s.label}`, selSubjects.has(s.id)))
+        .map((s) => pillHtml(`data-group="subject" data-val="${s.id}"`, `${s.icon ? s.icon + " " : ""}${s.label}`, selSubjects.has(s.id)))
         .join("");
     }
+
     if (summary) {
-      const total = selClasses.size * selSections.size * selSubjects.size;
-      summary.textContent = `${selClasses.size} class(es) × ${selSections.size} section(s) × ${selSubjects.size} subject(s) = ${total} assignment(s)`;
+      const activeClasses = classes.filter((c) => selSectionsByClass[c].size > 0);
+      const slotCount = activeClasses.reduce((sum, c) => sum + selSectionsByClass[c].size, 0);
+      const total = slotCount * selSubjects.size;
+      const breakdown = activeClasses
+        .map((c) => `Class ${c}: ${Array.from(selSectionsByClass[c]).sort().join(",")}`)
+        .join(" • ");
+      summary.textContent = total
+        ? `${total} assignment(s) — ${breakdown} × ${selSubjects.size} subject(s)`
+        : "Select at least one section in any class above.";
     }
   }
 
@@ -1305,9 +1351,9 @@ window.renderHmAssignmentPanel = function renderHmAssignmentPanel(containerId = 
   }
 
   host.innerHTML = `
-    <div style="background:#ffffff;border:1.5px solid #cbd5e1;border-radius:14px;padding:14px;margin:12px 0;max-width:760px;">
+    <div style="background:#ffffff;border:1.5px solid #cbd5e1;border-radius:14px;padding:14px;margin:12px 0;max-width:820px;">
       <div style="font-weight:700;font-size:1rem;color:#0f172a;margin-bottom:10px;">
-        🏫 Assign Teacher to Multiple Classes, Sections &amp; Subjects
+        🏫 Assign Teacher — Separate Sections (A–J) per Class
       </div>
 
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:12px;">
@@ -1337,16 +1383,9 @@ window.renderHmAssignmentPanel = function renderHmAssignmentPanel(containerId = 
 
       <div style="margin-bottom:10px;">
         <div style="font-size:0.82rem;font-weight:700;color:#334155;margin-bottom:6px;">
-          Classes (tap to select multiple)
+          Classes &amp; Sections (tap sections A–J inside each class)
         </div>
-        <div id="${containerId}-classes" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
-      </div>
-
-      <div style="margin-bottom:10px;">
-        <div style="font-size:0.82rem;font-weight:700;color:#334155;margin-bottom:6px;">
-          Sections (tap to select multiple)
-        </div>
-        <div id="${containerId}-sections" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+        <div id="${containerId}-class-matrix"></div>
       </div>
 
       <div style="margin-bottom:12px;">
@@ -1368,7 +1407,7 @@ window.renderHmAssignmentPanel = function renderHmAssignmentPanel(containerId = 
     </div>
   `;
 
-  renderPills();
+  renderSelections();
 
   const udiseInput = document.getElementById(`${containerId}-udise`);
   const selectEl = document.getElementById(`${containerId}-teacher-select`);
@@ -1389,18 +1428,41 @@ window.renderHmAssignmentPanel = function renderHmAssignmentPanel(containerId = 
   }
 
   host.addEventListener("click", function (e) {
-    const pill = e.target.closest("button[data-group]");
-    if (!pill) return;
-    const group = pill.getAttribute("data-group");
-    const val = pill.getAttribute("data-val");
-    const targetSet = group === "class" ? selClasses : group === "section" ? selSections : selSubjects;
-
-    if (targetSet.has(val)) {
-      if (targetSet.size > 1) targetSet.delete(val);
-    } else {
-      targetSet.add(val);
+    const btnAction = e.target.closest("button[data-action]");
+    if (btnAction) {
+      const action = btnAction.getAttribute("data-action");
+      const cls = btnAction.getAttribute("data-cls");
+      if (cls && selSectionsByClass[cls]) {
+        if (action === "all-sec") allSections.forEach((s) => selSectionsByClass[cls].add(s));
+        if (action === "clear-sec") selSectionsByClass[cls].clear();
+        renderSelections();
+      }
+      return;
     }
-    renderPills();
+
+    const secPill = e.target.closest("button[data-cls][data-sec]");
+    if (secPill) {
+      const cls = secPill.getAttribute("data-cls");
+      const sec = secPill.getAttribute("data-sec");
+      const set = selSectionsByClass[cls];
+      if (set) {
+        if (set.has(sec)) set.delete(sec);
+        else set.add(sec);
+        renderSelections();
+      }
+      return;
+    }
+
+    const subPill = e.target.closest("button[data-group='subject']");
+    if (subPill) {
+      const val = subPill.getAttribute("data-val");
+      if (selSubjects.has(val)) {
+        if (selSubjects.size > 1) selSubjects.delete(val);
+      } else {
+        selSubjects.add(val);
+      }
+      renderSelections();
+    }
   });
 
   const btn = document.getElementById(`${containerId}-save`);
@@ -1423,17 +1485,10 @@ window.renderHmAssignmentPanel = function renderHmAssignmentPanel(containerId = 
           ? Array.from(teacherName.toLowerCase()).reduce((h, ch) => ((h * 31) + ch.charCodeAt(0)) % 900000, 100000)
           : 0));
 
-    const combos = [];
-    selClasses.forEach((cls) => {
-      selSections.forEach((sec) => {
-        selSubjects.forEach((subj) => {
-          combos.push({ className: cls, section: sec, subject: subj });
-        });
-      });
-    });
+    const combos = getSelectedCombos();
 
     if (!udiseCode.trim() || !teacherName || !combos.length) {
-      status.textContent = "❌ Enter UDISE Code, Teacher Full Name, and select at least one Class, Section & Subject.";
+      status.textContent = "❌ Enter UDISE Code, Teacher Full Name, and select at least one Class section & Subject.";
       status.style.color = "#b91c1c";
       return;
     }
