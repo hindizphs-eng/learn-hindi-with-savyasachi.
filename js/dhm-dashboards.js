@@ -1033,6 +1033,7 @@ window.assignTeacherSubject = async function assignTeacherSubject({
   udiseCode,
   schoolName,
   teacherId,
+  teacherName,
   className,
   section = "A",
   subject,
@@ -1057,6 +1058,7 @@ window.assignTeacherSubject = async function assignTeacherSubject({
     is_primary: Boolean(isPrimary),
     assigned_by_role: String(assignedByRole || "hm").toLowerCase()
   };
+  if (teacherName) row.teacher_name = String(teacherName).trim();
 
   if (!client || typeof client.from !== "function") {
     return { ok: false, error: "Supabase client not found on window." };
@@ -1075,8 +1077,8 @@ window.assignTeacherSubject = async function assignTeacherSubject({
   return { ok: true, data };
 };
 
-// Render a tap-friendly HM Teacher Assignment panel with MULTI-select pills
-// for Classes, Sections, and Subjects (upserts all combinations to teacher_assignments)
+// Render a tap-friendly HM Teacher Assignment panel using Teacher Full Name
+// with MULTI-select pills for Classes, Sections, and Subjects
 window.renderHmAssignmentPanel = function renderHmAssignmentPanel(containerId = "savy-hm-assign-panel", defaults = {}) {
   const host = document.getElementById(containerId);
   if (!host) return;
@@ -1090,6 +1092,8 @@ window.renderHmAssignmentPanel = function renderHmAssignmentPanel(containerId = 
   const selClasses = new Set([String(defaults.className || "10")]);
   const selSections = new Set([String(defaults.section || "A").toUpperCase()]);
   const selSubjects = new Set([String(defaults.subject || "hindi").toLowerCase()]);
+
+  let teachersList = [];
 
   function pillHtml(group, val, label, isOn) {
     const border = isOn ? "2px solid #0f766e" : "1px solid #cbd5e1";
@@ -1124,13 +1128,57 @@ window.renderHmAssignmentPanel = function renderHmAssignmentPanel(containerId = 
     }
   }
 
+  async function loadTeachersForUdise(udiseVal) {
+    const selectEl = document.getElementById(`${containerId}-teacher-select`);
+    const statusEl = document.getElementById(`${containerId}-status`);
+    const client = window.supabaseClient || window.sb || null;
+    const cleanUdise = String(udiseVal || "").replace(/\D/g, "").trim();
+
+    if (!selectEl) return;
+    if (!client || typeof client.from !== "function" || !cleanUdise) return;
+
+    try {
+      const { data, error } = await client
+        .from("teachers")
+        .select("*")
+        .eq("udise_code", cleanUdise)
+        .limit(200);
+
+      if (error || !Array.isArray(data) || !data.length) {
+        teachersList = [];
+        return;
+      }
+
+      teachersList = data.map((t, idx) => {
+        const fullName =
+          t.full_name || t.teacher_name || t.name || t.display_name || `Teacher #${t.id || idx + 1}`;
+        const numericId = Number(t.id || t.teacher_id || idx + 1);
+        return { id: numericId, fullName: String(fullName).trim() };
+      });
+
+      teachersList.sort((a, b) => a.fullName.localeCompare(b.fullName));
+      selectEl.innerHTML =
+        `<option value="">-- Select Teacher Full Name --</option>` +
+        teachersList
+          .map((t) => `<option value="${t.id}" data-name="${t.fullName.replace(/"/g, "&quot;")}">${t.fullName}</option>`)
+          .join("");
+
+      if (statusEl) {
+        statusEl.textContent = `Loaded ${teachersList.length} teacher(s) for UDISE ${cleanUdise}.`;
+        statusEl.style.color = "#0f766e";
+      }
+    } catch (_) {
+      // Keep manual Teacher Full Name input usable if lookup fails
+    }
+  }
+
   host.innerHTML = `
     <div style="background:#ffffff;border:1.5px solid #cbd5e1;border-radius:14px;padding:14px;margin:12px 0;max-width:760px;">
       <div style="font-weight:700;font-size:1rem;color:#0f172a;margin-bottom:10px;">
         🏫 Assign Teacher to Multiple Classes, Sections &amp; Subjects
       </div>
 
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px;">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:12px;">
         <label style="font-size:0.82rem;color:#334155;">
           UDISE Code
           <input id="${containerId}-udise" type="text" inputmode="numeric" placeholder="e.g. 36231101204"
@@ -1144,10 +1192,14 @@ window.renderHmAssignmentPanel = function renderHmAssignmentPanel(containerId = 
             style="width:100%;margin-top:4px;padding:8px;border:1px solid #cbd5e1;border-radius:8px;" />
         </label>
         <label style="font-size:0.82rem;color:#334155;">
-          Teacher ID (numeric)
-          <input id="${containerId}-teacher" type="number" placeholder="e.g. 1"
-            value="${defaults.teacherId || ""}"
-            style="width:100%;margin-top:4px;padding:8px;border:1px solid #cbd5e1;border-radius:8px;" />
+          Teacher Full Name (list or type)
+          <select id="${containerId}-teacher-select"
+            style="width:100%;margin-top:4px;padding:8px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;">
+            <option value="">-- Type full name below or load UDISE --</option>
+          </select>
+          <input id="${containerId}-teacher-name" type="text" placeholder="e.g. Savyasachi / Udaysree Reddy"
+            value="${defaults.teacherName || ""}"
+            style="width:100%;margin-top:6px;padding:8px;border:1px solid #cbd5e1;border-radius:8px;" />
         </label>
       </div>
 
@@ -1186,6 +1238,24 @@ window.renderHmAssignmentPanel = function renderHmAssignmentPanel(containerId = 
 
   renderPills();
 
+  const udiseInput = document.getElementById(`${containerId}-udise`);
+  const selectEl = document.getElementById(`${containerId}-teacher-select`);
+  const nameInput = document.getElementById(`${containerId}-teacher-name`);
+
+  if (udiseInput) {
+    if (udiseInput.value.trim()) loadTeachersForUdise(udiseInput.value);
+    udiseInput.addEventListener("change", () => loadTeachersForUdise(udiseInput.value));
+    udiseInput.addEventListener("blur", () => loadTeachersForUdise(udiseInput.value));
+  }
+
+  if (selectEl && nameInput) {
+    selectEl.addEventListener("change", () => {
+      const opt = selectEl.selectedOptions && selectEl.selectedOptions[0];
+      const chosenName = opt && opt.dataset ? opt.dataset.name : "";
+      if (chosenName) nameInput.value = chosenName;
+    });
+  }
+
   host.addEventListener("click", function (e) {
     const pill = e.target.closest("button[data-group]");
     if (!pill) return;
@@ -1206,9 +1276,20 @@ window.renderHmAssignmentPanel = function renderHmAssignmentPanel(containerId = 
   if (!btn || !status) return;
 
   btn.addEventListener("click", async function () {
-    const udiseCode = document.getElementById(`${containerId}-udise`).value;
+    const udiseCode = udiseInput ? udiseInput.value : "";
     const schoolName = document.getElementById(`${containerId}-school`).value;
-    const teacherId = document.getElementById(`${containerId}-teacher`).value;
+    const selectedId = selectEl ? Number(selectEl.value) : 0;
+    const typedName = nameInput ? nameInput.value.trim() : "";
+
+    const matched = teachersList.find((t) => t.id === selectedId)
+      || teachersList.find((t) => t.fullName.toLowerCase() === typedName.toLowerCase());
+
+    const teacherName = matched ? matched.fullName : typedName;
+    const teacherId = matched
+      ? matched.id
+      : (selectedId || (teacherName
+          ? Array.from(teacherName.toLowerCase()).reduce((h, ch) => ((h * 31) + ch.charCodeAt(0)) % 900000, 100000)
+          : 0));
 
     const combos = [];
     selClasses.forEach((cls) => {
@@ -1219,8 +1300,8 @@ window.renderHmAssignmentPanel = function renderHmAssignmentPanel(containerId = 
       });
     });
 
-    if (!udiseCode.trim() || !teacherId || !combos.length) {
-      status.textContent = "❌ Enter UDISE Code, Teacher ID, and select at least one Class, Section & Subject.";
+    if (!udiseCode.trim() || !teacherName || !combos.length) {
+      status.textContent = "❌ Enter UDISE Code, Teacher Full Name, and select at least one Class, Section & Subject.";
       status.style.color = "#b91c1c";
       return;
     }
@@ -1232,7 +1313,7 @@ window.renderHmAssignmentPanel = function renderHmAssignmentPanel(containerId = 
     }
 
     btn.disabled = true;
-    status.textContent = `⏳ Saving ${combos.length} assignment(s)...`;
+    status.textContent = `⏳ Saving ${combos.length} assignment(s) for ${teacherName}...`;
     status.style.color = "#334155";
 
     let saved = 0;
@@ -1243,6 +1324,7 @@ window.renderHmAssignmentPanel = function renderHmAssignmentPanel(containerId = 
         udiseCode,
         schoolName,
         teacherId,
+        teacherName,
         className: c.className,
         section: c.section,
         subject: c.subject,
@@ -1258,10 +1340,10 @@ window.renderHmAssignmentPanel = function renderHmAssignmentPanel(containerId = 
 
     btn.disabled = false;
     if (saved === combos.length) {
-      status.textContent = `✅ Saved all ${saved} assignment(s)!`;
+      status.textContent = `✅ Assigned ${teacherName} (${saved} slot(s))!`;
       status.style.color = "#047857";
     } else if (saved > 0) {
-      status.textContent = `⚠️ Saved ${saved}/${combos.length}. Error: ${firstErr}`;
+      status.textContent = `⚠️ Saved ${saved}/${combos.length} for ${teacherName}. Error: ${firstErr}`;
       status.style.color = "#b45309";
     } else {
       status.textContent = `❌ ${firstErr || "Could not save assignments."}`;
