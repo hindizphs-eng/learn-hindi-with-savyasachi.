@@ -840,3 +840,66 @@ window.renderSubjectSwitcher = function renderSubjectSwitcher(containerId = "sav
     buildSubmissionPayload: buildSubmissionPayload
   };
 })();
+// Digital Learning Book reader helper (loads chapters on demand)
+window.loadDigitalLearningBook = async function loadDigitalLearningBook(containerId = "savy-book-reader") {
+  const host = document.getElementById(containerId);
+  if (!host) return;
+
+  host.innerHTML = "<p>Loading Digital Learning Book...</p>";
+  try {
+    const res = await fetch("books/digital-learning/manifest.json", { cache: "no-store" });
+    if (!res.ok) {
+      host.innerHTML = "<p>Book chapters are not uploaded yet. Add <code>books/digital-learning/manifest.json</code> to publish.</p>";
+      return;
+    }
+    const manifest = await res.json();
+    const chapters = Array.isArray(manifest.chapters) ? manifest.chapters : [];
+    if (!chapters.length) {
+      host.innerHTML = "<p>No chapters found in manifest.</p>";
+      return;
+    }
+
+    host.innerHTML = `<h3>${manifest.title || "Digital Learning Book"}</h3>`;
+    const list = document.createElement("div");
+    list.style.display = "flex";
+    list.style.flexDirection = "column";
+    list.style.gap = "8px";
+
+    chapters.forEach((ch, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = `${idx + 1}. ${ch.title || "Chapter"}`;
+      btn.style.textAlign = "left";
+      btn.style.padding = "8px 12px";
+      btn.style.borderRadius = "8px";
+      btn.style.border = "1px solid #cbd5e1";
+      btn.style.background = "#ffffff";
+      btn.style.cursor = "pointer";
+
+      btn.addEventListener("click", async () => {
+        const chRes = await fetch(ch.file, { cache: "no-store" });
+        const text = chRes.ok ? await chRes.text() : "<p>Could not load chapter.</p>";
+        let viewer = document.getElementById(`${containerId}-chapter`);
+        if (!viewer) {
+          viewer = document.createElement("div");
+          viewer.id = `${containerId}-chapter`;
+          viewer.style.marginTop = "12px";
+          viewer.style.padding = "12px";
+          viewer.style.border = "1px solid #e2e8f0";
+          viewer.style.borderRadius = "10px";
+          viewer.style.background = "#f8fafc";
+          host.appendChild(viewer);
+        }
+        viewer.innerHTML = ch.file.endsWith(".json")
+          ? `<pre style="white-space:pre-wrap;">${text}</pre>`
+          : text;
+      });
+
+      list.appendChild(btn);
+    });
+
+    host.appendChild(list);
+  } catch (_) {
+    host.innerHTML = "<p>Unable to load book right now.</p>";
+  }
+};
