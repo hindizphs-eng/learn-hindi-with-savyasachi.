@@ -11,6 +11,76 @@
     literature: '📜 साहित्य (Literature)'
   };
 
+  var SUBJECT_ACTIVITY_TYPES = {
+    hindi: [
+      { value: 'vocab_challenge', label: 'Vocabulary Challenge' },
+      { value: 'matra_mission', label: 'Matra Mission' },
+      { value: 'fill_blanks', label: 'Fill in the Blanks' },
+      { value: 'grammar_sandhi_samas', label: 'Grammar Puzzle' },
+      { value: 'translation_te_hi', label: 'Telugu to Hindi' },
+      { value: 'translation_hi_te', label: 'Hindi to Telugu' },
+      { value: 'find_the_error', label: 'Find the Error' },
+      { value: 'idiom_proverb', label: 'Idiom / Proverb' },
+      { value: 'literature_pulse', label: 'Literature / Poet' },
+      { value: 'word_puzzle_riddle', label: 'Hindi Riddle' },
+      { value: 'editing_proofread', label: 'SSC Editing' }
+    ],
+    telugu: [
+      { value: 'padabandham_drill', label: 'పదబంధం (Vocabulary)' },
+      { value: 'sandhi_samasalu', label: 'సంధి / సమాసాలు (Grammar)' },
+      { value: 'chandassu_alankaram', label: 'ఛందస్సు / అలంకారాలు' },
+      { value: 'pathya_bodha', label: 'పఠన బోధ (Comprehension)' },
+      { value: 'anuvadam_te_hi', label: 'Telugu → Hindi Translation' }
+    ],
+    english: [
+      { value: 'vocab_challenge', label: 'Vocabulary & Synonyms' },
+      { value: 'grammar_tenses', label: 'Tenses & Parts of Speech' },
+      { value: 'editing_proofread', label: 'Error Spotting & Editing' },
+      { value: 'reading_comprehension', label: 'Reading Passage' },
+      { value: 'idiom_proverb', label: 'Idioms & Phrases' }
+    ],
+    maths: [
+      { value: 'concept_mcq', label: 'Concept MCQ' },
+      { value: 'step_problem', label: 'Word / Step Problem' },
+      { value: 'formula_match', label: 'Formula & Theorem Check' },
+      { value: 'mental_drill', label: 'Rapid Mental Math' }
+    ],
+    physical_science: [
+      { value: 'concept_mcq', label: 'Physics / Chemistry MCQ' },
+      { value: 'numerical_drill', label: 'Numerical Problem' },
+      { value: 'lab_observation', label: 'Lab / Apparatus Check' },
+      { value: 'unit_conversion', label: 'SI Units & Conversions' }
+    ],
+    bio_science: [
+      { value: 'concept_mcq', label: 'Biology MCQ' },
+      { value: 'diagram_labeling', label: 'Diagram / Structure Q&A' },
+      { value: 'life_process_case', label: 'Life Process Case Study' },
+      { value: 'eco_match', label: 'Ecology & Classification' }
+    ],
+    social: [
+      { value: 'concept_mcq', label: 'History / Civics / Geo MCQ' },
+      { value: 'map_timeline', label: 'Timeline & Map Skill' },
+      { value: 'source_analysis', label: 'Source / Constitution Drill' },
+      { value: 'economics_case', label: 'Economics Case Study' }
+    ],
+    robotics: [
+      { value: 'circuit_logic', label: 'Circuit & Sensor Logic' },
+      { value: 'arduino_code_check', label: 'Microcontroller / Code Check' },
+      { value: 'safety_troubleshooting', label: 'Breadboard Fault Finding' },
+      { value: 'stem_design_mcq', label: 'STEM Design MCQ' }
+    ],
+    digital_learning_book: [
+      { value: 'chapter_summary_mcq', label: 'Chapter Recap MCQ' },
+      { value: 'key_terms_flash', label: 'Key Terms & Definitions' },
+      { value: 'activity_worksheet', label: 'Guided Worksheet Prompt' }
+    ]
+  };
+
+  function getActivityTypesForSubject(subj) {
+    var key = String(subj || 'hindi').toLowerCase();
+    return SUBJECT_ACTIVITY_TYPES[key] || SUBJECT_ACTIVITY_TYPES.hindi;
+  }
+
   function esc(str) {
     if (typeof window.esc === 'function') return window.esc(str);
     return String(str || '').replace(/[&<>"']/g, function (m) {
@@ -22,13 +92,22 @@
     if (typeof window.showToast === 'function') window.showToast(msg);
   }
 
+  function getClient() {
+    if (typeof window.getSavySupabaseClient === 'function') {
+      var c = window.getSavySupabaseClient();
+      if (c) return c;
+    }
+    return window.supabaseClient || window.sb || null;
+  }
+
   // ==================== 1. STUDENT PERSONALIZED COACH & REPORTS ====================
   async function loadStudentInsightsPanel(targetEl) {
-    if (!targetEl || !currentUser || currentUser.role !== 'student') return;
+    var client = getClient();
+    if (!targetEl || !currentUser || currentUser.role !== 'student' || !client) return;
     targetEl.innerHTML = '<div class="card" style="text-align:center; padding:22px;">⏳ आपकी व्यक्तिगत प्रगति और कमज़ोर विषयों का विश्लेषण हो रहा है...</div>';
 
     try {
-      var res = await sb.rpc('dhm_get_student_insights', {
+      var res = await client.rpc('dhm_get_student_insights', {
         p_student_uid: currentUser.student_uid,
         p_password: currentUser.password
       });
@@ -137,10 +216,11 @@
   }
 
   async function startFreshWeakPractice(skillDomain) {
-    if (!currentUser || currentUser.role !== 'student') return;
+    var client = getClient();
+    if (!currentUser || currentUser.role !== 'student' || !client) return;
     toast('⏳ आपके लिए एक नया प्रश्न चुना जा रहा है...');
     try {
-      var res = await sb.rpc('dhm_student_create_fresh_remedial', {
+      var res = await client.rpc('dhm_student_create_fresh_remedial', {
         p_student_uid: currentUser.student_uid,
         p_password: currentUser.password,
         p_skill_domain: skillDomain || 'auto'
@@ -215,12 +295,13 @@
   }
 
   async function loadTeacherDhmDashboard() {
+    var client = getClient();
     var box = document.getElementById('tch-dhm');
-    if (!box || !currentUser || currentUser.role !== 'teacher') return;
+    if (!box || !currentUser || currentUser.role !== 'teacher' || !client) return;
     box.innerHTML = '<div class="card" style="text-align:center; padding:24px;">⏳ Loading student Daily Hindi Mission analytics...</div>';
 
     try {
-      var res = await sb.rpc('dhm_teacher_get_dashboard', {
+      var res = await client.rpc('dhm_teacher_get_dashboard', {
         p_teacher_uid: currentUser.teacher_uid,
         p_password: currentUser.password
       });
@@ -312,10 +393,12 @@
   }
 
   async function assignTeacherRemedial(studentUid, weakSkill) {
+    var client = getClient();
+    if (!client) return;
     var domain = (weakSkill && weakSkill !== '—') ? weakSkill : 'auto';
     toast('⏳ Assigning fresh remedial question...');
     try {
-      var res = await sb.rpc('dhm_teacher_assign_remedial', {
+      var res = await client.rpc('dhm_teacher_assign_remedial', {
         p_teacher_uid: currentUser.teacher_uid,
         p_password: currentUser.password,
         p_student_uid: studentUid,
@@ -340,6 +423,7 @@
   var DHM_KEY_STORAGE = 'lhws_dhm_gemini_key_v1';
 
   async function resolveOwnerGeminiKey() {
+    var client = getClient();
     var localDhm = (localStorage.getItem(DHM_KEY_STORAGE) || '').trim();
     if (localDhm) return localDhm;
 
@@ -354,18 +438,20 @@
       }
     }
 
-    try {
-      var res = await sb.from('lessons').select('meaning_helper').eq('material_type', 'APP_SETTING').order('created_at', { ascending: false }).limit(10);
-      if (res.data && res.data.length) {
-        for (var j = 0; j < res.data.length; j++) {
-          var val = String(res.data[j].meaning_helper || '').trim();
-          if (val.startsWith('AIza') || val.startsWith('AQ.')) {
-            localStorage.setItem(DHM_KEY_STORAGE, val);
-            return val;
+    if (client) {
+      try {
+        var res = await client.from('lessons').select('meaning_helper').eq('material_type', 'APP_SETTING').order('created_at', { ascending: false }).limit(10);
+        if (res.data && res.data.length) {
+          for (var j = 0; j < res.data.length; j++) {
+            var val = String(res.data[j].meaning_helper || '').trim();
+            if (val.startsWith('AIza') || val.startsWith('AQ.')) {
+              localStorage.setItem(DHM_KEY_STORAGE, val);
+              return val;
+            }
           }
         }
-      }
-    } catch (e) {}
+      } catch (e) {}
+    }
     return '';
   }
 
@@ -435,14 +521,15 @@
   }
 
   async function loadOwnerDhmControl() {
+    var client = getClient();
     var box = document.getElementById('own-dhm');
-    if (!box) return;
+    if (!box || !client) return;
     box.innerHTML = '<div class="card" style="text-align:center; padding:24px;">⏳ Loading 365-Day Mission Control Panel...</div>';
 
     try {
       var results = await Promise.all([
-        sb.rpc('dhm_owner_get_overview', { p_owner_uid: OWNER_UID, p_owner_pass: OWNER_PASS }),
-        sb.rpc('dhm_owner_list_content', { p_owner_uid: OWNER_UID, p_owner_pass: OWNER_PASS, p_class_level: 0, p_status: 'ALL' }),
+        client.rpc('dhm_owner_get_overview', { p_owner_uid: OWNER_UID, p_owner_pass: OWNER_PASS }),
+        client.rpc('dhm_owner_list_content', { p_owner_uid: OWNER_UID, p_owner_pass: OWNER_PASS, p_class_level: 0, p_status: 'ALL' }),
         resolveOwnerGeminiKey()
       ]);
       var ovRes = results[0];
@@ -460,6 +547,16 @@
     }
   }
 
+  function syncBulkActivityTypeOptions() {
+    var subjEl = document.getElementById('dhmBulkSubject');
+    var typeEl = document.getElementById('dhmBulkType');
+    if (!subjEl || !typeEl) return;
+    var list = getActivityTypesForSubject(subjEl.value);
+    typeEl.innerHTML = list.map(function (t) {
+      return '<option value="' + esc(t.value) + '">' + esc(t.label) + '</option>';
+    }).join('');
+  }
+
   function renderOwnerDhmControl(savedKey) {
     var box = document.getElementById('own-dhm');
     var ov = ownerDhmOverview;
@@ -470,6 +567,28 @@
     var alerts = ov.alerts || [];
     var logs = ov.audit_logs || [];
     var diffMap = s.class_difficulty || { '6': 1, '7': 2, '8': 3, '9': 4, '10': 5 };
+
+    var subjects = Array.isArray(window.APP_SUBJECTS) && window.APP_SUBJECTS.length
+      ? window.APP_SUBJECTS
+      : [
+          { id: 'hindi', label: 'Hindi', icon: '🇮🇳' },
+          { id: 'telugu', label: 'Telugu', icon: '📖' },
+          { id: 'english', label: 'English', icon: '🔤' },
+          { id: 'maths', label: 'Maths', icon: '➕' },
+          { id: 'physical_science', label: 'Physical Science', icon: '⚛️' },
+          { id: 'bio_science', label: 'Bio Science', icon: '🌿' },
+          { id: 'social', label: 'Social', icon: '🌍' },
+          { id: 'robotics', label: 'Robotics', icon: '🤖' },
+          { id: 'digital_learning_book', label: 'Digital Learning Book', icon: '📘' }
+        ];
+
+    var subjectOptionsHtml = subjects.map(function (sub) {
+      return '<option value="' + esc(sub.id) + '">' + (sub.icon ? esc(sub.icon) + ' ' : '') + esc(sub.label) + '</option>';
+    }).join('');
+
+    var initialTypesHtml = getActivityTypesForSubject('hindi').map(function (t) {
+      return '<option value="' + esc(t.value) + '">' + esc(t.label) + '</option>';
+    }).join('');
 
     var classRows = stats.map(function (c) {
       return (
@@ -496,10 +615,11 @@
       : '<p style="font-size:0.84rem; color:#15803d;">✅ No low-content or duplicate alerts active.</p>';
 
     var contentRows = ownerDhmItems.map(function (it) {
+      var itemSubj = (it.payload && it.payload.subject) || 'hindi';
       return (
         '<tr>' +
           '<td>Class ' + it.class_level + '</td>' +
-          '<td><span class="badge badge-blue">' + esc(it.activity_type) + '</span><br><small>' + esc(it.skill_domain) + ' • Diff ' + it.difficulty + '</small></td>' +
+          '<td><span class="badge">' + esc(itemSubj) + '</span> <span class="badge badge-blue">' + esc(it.activity_type) + '</span><br><small>' + esc(it.skill_domain) + ' • Diff ' + it.difficulty + '</small></td>' +
           '<td class="hindi"><strong>' + esc(it.title_hi) + '</strong></td>' +
           '<td><span class="badge ' + (it.status === 'published' ? '' : 'badge-amber') + '">' + esc(it.status) + '</span></td>' +
           '<td style="display:flex; gap:6px; flex-wrap:wrap;">' +
@@ -532,8 +652,8 @@
         '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">' +
           '<div>' +
             '<span class="badge badge-purple">⚡ Fast 365-Day Bank Builder</span>' +
-            '<h3 style="margin-top:4px; color:#1e1b4b;">🤖 AI Batch Generator & NotebookLM / CSV Bulk Importer</h3>' +
-            '<p style="font-size:0.84rem; color:#334155;">Generate 5–25 unique SCERT questions with AI or paste NotebookLM pipe-separated (<code>|</code>) rows. Duplicate hashes are automatically filtered before publishing.</p>' +
+            '<h3 style="margin-top:4px; color:#1e1b4b;">🤖 Multi-Subject AI Batch Generator & NotebookLM Importer</h3>' +
+            '<p style="font-size:0.84rem; color:#334155;">Pick any subject to load tailored activity formats, generate 5–25 unique questions with AI, or paste pipe-separated (<code>|</code>) rows.</p>' +
           '</div>' +
           '<button type="button" class="btn btn-outline" onclick="DHM_DASH.copyNotebookPromptForDhm()">📋 Copy Prompt for NotebookLM</button>' +
         '</div>' +
@@ -545,16 +665,16 @@
         '</div>' +
 
         '<div class="grid-4">' +
+          '<div><label>Subject</label><select id="dhmBulkSubject" onchange="DHM_DASH.syncBulkActivityType()">' + subjectOptionsHtml + '</select></div>' +
           '<div><label>Target Class</label><select id="dhmBulkCls"><option value="6">Class 6</option><option value="7">Class 7</option><option value="8" selected>Class 8</option><option value="9">Class 9</option><option value="10">Class 10 (SSC)</option></select></div>' +
-          '<div><label>Skill Domain</label><select id="dhmBulkDom"><option value="vocab">Vocabulary</option><option value="matra">Matra & Spelling</option><option value="grammar" selected>Grammar</option><option value="listening">Listening</option><option value="reading">Reading</option><option value="writing">Writing</option><option value="speaking">Speaking</option><option value="literature">Literature</option></select></div>' +
-          '<div><label>Activity Format</label><select id="dhmBulkType"><option value="vocab_challenge">Vocabulary Challenge</option><option value="matra_mission">Matra Mission</option><option value="fill_blanks">Fill in the Blanks</option><option value="grammar_sandhi_samas">Grammar Puzzle</option><option value="translation_te_hi">Telugu to Hindi</option><option value="translation_hi_te">Hindi to Telugu</option><option value="find_the_error">Find the Error</option><option value="idiom_proverb">Idiom / Proverb</option><option value="literature_pulse">Literature / Poet</option><option value="word_puzzle_riddle">Hindi Riddle</option><option value="editing_proofread">SSC Editing</option></select></div>' +
-          '<div><label>Difficulty & Pool</label><div style="display:flex; gap:6px;"><input type="number" id="dhmBulkDiff" min="1" max="5" value="3" title="Difficulty 1-5" style="width:65px;" /><select id="dhmBulkBackup"><option value="false">Standard</option><option value="true">Backup</option></select></div></div>' +
+          '<div><label>Activity Format (Per Subject)</label><select id="dhmBulkType">' + initialTypesHtml + '</select></div>' +
+          '<div><label>Skill, Diff & Pool</label><div style="display:flex; gap:6px;"><select id="dhmBulkDom" style="flex:1;"><option value="vocab">Vocab</option><option value="matra">Matra</option><option value="grammar" selected>Grammar</option><option value="reading">Reading</option><option value="writing">Writing</option><option value="literature">Literature</option></select><input type="number" id="dhmBulkDiff" min="1" max="5" value="3" style="width:54px;" /><select id="dhmBulkBackup"><option value="false">Std</option><option value="true">Bkp</option></select></div></div>' +
         '</div>' +
 
         '<div class="grid-3" style="align-items:end; background:#ffffff; padding:12px; border-radius:12px; border:1px solid #c7d2fe; margin-bottom:12px;">' +
           '<div>' +
-            '<label>SCERT Topic / Chapter for AI</label>' +
-            '<input id="dhmAiBatchTopic" class="hindi" placeholder="e.g. क्रिया विशेषण, संज्ञा के भेद, ईदगाह, संधि-विच्छेद..." style="margin:0;" />' +
+            '<label>Topic / Chapter for AI</label>' +
+            '<input id="dhmAiBatchTopic" class="hindi" placeholder="e.g. क्रिया विशेषण, Quadratic Equations, Ohm Law..." style="margin:0;" />' +
           '</div>' +
           '<div>' +
             '<label>Batch Size</label>' +
@@ -565,7 +685,7 @@
           '</div>' +
         '</div>' +
 
-        '<label>Bulk Lines (Format: <code>Hindi Question | Option A | Option B | Option C | Option D | Correct Letter (A/B/C/D) | Telugu Explanation</code>)</label>' +
+        '<label>Bulk Lines (<code>Question | Option A | Option B | Option C | Option D | Correct A/B/C/D | Explanation</code>)</label>' +
         '<textarea id="dhmBulkTextarea" class="hindi" rows="6" placeholder="सूर्य का पर्यायवाची शब्द कौन-सा है? | रवि | शशि | जल | पवन | A | सूर्य అంటే సూర్యుడు, దానికి పర్యాయపదం रवि."></textarea>' +
 
         '<div style="display:flex; gap:10px; flex-wrap:wrap;">' +
@@ -586,10 +706,10 @@
           '<div><label>Sunday Missions</label><select id="dhmSetSundays"><option value="false"' + (!s.include_sundays ? ' selected' : '') + '>Rest Day (Sundays Off)</option><option value="true"' + (s.include_sundays ? ' selected' : '') + '>Include Sundays</option></select></div>' +
         '</div>' +
         '<div class="grid-2">' +
-          '<div><label>Holiday Dates (Comma-separated YYYY-MM-DD)</label><input id="dhmSetHolidays" value="' + esc((s.holidays || []).join(', ')) + '" placeholder="2026-08-15, 2026-10-02, 2027-01-26" /></div>' +
+          '<div><label>Holiday Dates (Comma-separated YYYY-MM-DD)</label><input id="dhmSetHolidays" value="' + esc((s.holidays || []).join(', ')) + '" /></div>' +
           '<div><label>Exam Period Mode</label><select id="dhmSetExamMode"><option value="pause"' + (s.exam_mode !== 'light' ? ' selected' : '') + '>Pause Daily Missions During Exams</option><option value="light"' + (s.exam_mode === 'light' ? ' selected' : '') + '>Continue Light Practice</option></select></div>' +
         '</div>' +
-        '<label>Exam Periods JSON (e.g. [{"name":"SA-1 Exams","start":"2026-10-20","end":"2026-10-30"}])</label>' +
+        '<label>Exam Periods JSON</label>' +
         '<input id="dhmSetExams" value="' + esc(JSON.stringify(s.exam_periods || [])) + '" />' +
         '<div class="grid-4" style="margin-bottom:10px;">' +
           [6, 7, 8, 9, 10].map(function (c) {
@@ -605,25 +725,25 @@
       '<div class="card">' +
         '<h3 style="margin-bottom:8px;">➕ Add Single Unique Question</h3>' +
         '<div class="grid-4">' +
+          '<div><label>Subject</label><select id="dhmNewSubj">' + subjectOptionsHtml + '</select></div>' +
           '<div><label>Class</label><select id="dhmNewCls"><option value="6">Class 6</option><option value="7">Class 7</option><option value="8">Class 8</option><option value="9">Class 9</option><option value="10">Class 10</option></select></div>' +
-          '<div><label>Skill Domain</label><select id="dhmNewDom"><option value="vocab">Vocabulary</option><option value="matra">Matra & Spelling</option><option value="grammar">Grammar</option><option value="listening">Listening</option><option value="reading">Reading</option><option value="writing">Writing</option><option value="speaking">Speaking</option><option value="literature">Literature</option></select></div>' +
-          '<div><label>Activity Type</label><select id="dhmNewType"><option value="vocab_challenge">Vocabulary Challenge</option><option value="matra_mission">Matra Mission</option><option value="fill_blanks">Fill in the Blanks</option><option value="translation_te_hi">Telugu to Hindi</option><option value="translation_hi_te">Hindi to Telugu</option><option value="find_the_error">Find the Error</option><option value="idiom_proverb">Idiom / Proverb</option><option value="word_puzzle_riddle">Hindi Riddle</option></select></div>' +
+          '<div><label>Activity Type</label><select id="dhmNewType"><option value="vocab_challenge">Vocabulary Challenge</option><option value="concept_mcq">Concept MCQ</option><option value="matra_mission">Matra Mission</option><option value="fill_blanks">Fill in the Blanks</option><option value="translation_te_hi">Telugu to Hindi</option><option value="find_the_error">Find the Error</option><option value="idiom_proverb">Idiom / Proverb</option><option value="word_puzzle_riddle">Riddle</option></select></div>' +
           '<div><label>Difficulty (1-5)</label><input type="number" id="dhmNewDiff" min="1" max="5" value="2" /></div>' +
         '</div>' +
         '<div class="grid-2">' +
-          '<div><label>Hindi Title</label><input id="dhmNewTitle" class="hindi" placeholder="e.g. पर्यायवाची शब्द अभ्यास" /></div>' +
-          '<div><label>Telugu Instruction</label><input id="dhmNewTe" placeholder="e.g. సరైన పర్యాయపదాన్ని ఎంచుకోండి." /></div>' +
+          '<div><label>Title</label><input id="dhmNewTitle" class="hindi" placeholder="e.g. पर्यायवाची शब्द अभ्यास" /></div>' +
+          '<div><label>Telugu Instruction</label><input id="dhmNewTe" placeholder="e.g. సరైన సమాధానాన్ని ఎంచుకోండి." /></div>' +
         '</div>' +
-        '<label>Hindi Question Prompt</label>' +
-        '<input id="dhmNewPrompt" class="hindi" placeholder="e.g. \'सूर्य\' का सही पर्यायवाची शब्द चुनें:" />' +
+        '<label>Question Prompt</label>' +
+        '<input id="dhmNewPrompt" class="hindi" />' +
         '<div class="grid-4">' +
-          '<div><label>Option 1 (Correct Answer)</label><input id="dhmNewOpt1" class="hindi" placeholder="रवि" /></div>' +
-          '<div><label>Option 2</label><input id="dhmNewOpt2" class="hindi" placeholder="शशि" /></div>' +
-          '<div><label>Option 3</label><input id="dhmNewOpt3" class="hindi" placeholder="जल" /></div>' +
-          '<div><label>Option 4</label><input id="dhmNewOpt4" class="hindi" placeholder="पवन" /></div>' +
+          '<div><label>Option 1 (Correct)</label><input id="dhmNewOpt1" class="hindi" /></div>' +
+          '<div><label>Option 2</label><input id="dhmNewOpt2" class="hindi" /></div>' +
+          '<div><label>Option 3</label><input id="dhmNewOpt3" class="hindi" /></div>' +
+          '<div><label>Option 4</label><input id="dhmNewOpt4" class="hindi" /></div>' +
         '</div>' +
-        '<label>Telugu Explanation (Shown After Answering)</label>' +
-        '<input id="dhmNewExp" placeholder="e.g. सूर्य అంటే సూర్యుడు, దానికి పర్యాయపదం रवि." />' +
+        '<label>Explanation</label>' +
+        '<input id="dhmNewExp" />' +
         '<button type="button" class="btn btn-primary" onclick="DHM_DASH.createOwnerContentItem()">✅ Validate Uniqueness & Publish</button>' +
       '</div>' +
 
@@ -631,7 +751,7 @@
         '<h3 style="margin-bottom:10px;">📚 Content Bank Items (Preview / Approve / Pause)</h3>' +
         '<div class="table-wrap">' +
           '<table>' +
-            '<thead><tr><th>Class</th><th>Format & Skill</th><th>Title</th><th>Status</th><th>Actions</th></tr></thead>' +
+            '<thead><tr><th>Class</th><th>Subject & Format</th><th>Title</th><th>Status</th><th>Actions</th></tr></thead>' +
             '<tbody>' + contentRows + '</tbody>' +
           '</table>' +
         '</div>' +
@@ -649,28 +769,22 @@
   }
 
   function copyNotebookPromptForDhm() {
-    var clsEl = document.getElementById('dhmBulkCls');
-    var topEl = document.getElementById('dhmAiBatchTopic');
-    var cntEl = document.getElementById('dhmAiBatchCount');
-    var cls = (clsEl && clsEl.value) || '8';
-    var topic = (topEl && topEl.value.trim()) || 'SCERT Hindi Textbook Chapter / Grammar';
-    var cnt = (cntEl && cntEl.value) || '10';
+    var subj = (document.getElementById('dhmBulkSubject') && document.getElementById('dhmBulkSubject').value) || 'hindi';
+    var cls = (document.getElementById('dhmBulkCls') && document.getElementById('dhmBulkCls').value) || '8';
+    var actType = (document.getElementById('dhmBulkType') && document.getElementById('dhmBulkType').value) || 'concept_mcq';
+    var topic = (document.getElementById('dhmAiBatchTopic') && document.getElementById('dhmAiBatchTopic').value.trim()) || 'SCERT Chapter / Concept';
+    var cnt = (document.getElementById('dhmAiBatchCount') && document.getElementById('dhmAiBatchCount').value) || '10';
     var promptTxt =
-      'Generate ' + cnt + ' unique, age-appropriate Hindi multiple-choice questions for Class ' + cls +
-      ' (Telangana/Andhra Pradesh SCERT level) on the topic: "' + topic + '".\n' +
-      'Output ONLY pipe-separated lines with NO numbering, NO markdown, and NO extra text.\n' +
-      'Use this exact 7-column format per line:\n' +
-      'Hindi Question | Option A | Option B | Option C | Option D | Correct Letter (A/B/C/D) | Short Telugu Explanation\n' +
-      'Example:\n' +
-      'सूर्य का पर्यायवाची शब्द कौन-सा है? | रवि | शशि | जल | पवन | A | सूर्य అంటే సూర్యుడు, దానికి పర్యాయపదం रवि.';
+      'Generate ' + cnt + ' unique MCQ questions for Class ' + cls + ' (' + subj + ', format: ' + actType + ') on "' + topic + '".\n' +
+      'Output ONLY pipe-separated lines (no numbering, no markdown):\n' +
+      'Question | Option A | Option B | Option C | Option D | Correct Letter (A/B/C/D) | Short Telugu Explanation';
 
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(promptTxt).then(function () {
-        toast('📋 NotebookLM prompt copied! Paste it into NotebookLM.');
+        toast('📋 Prompt copied for ' + subj + '!');
       });
     } else {
       document.getElementById('dhmBulkTextarea').value = promptTxt;
-      toast('Prompt placed in box below — copy and paste into NotebookLM.');
     }
   }
 
@@ -682,13 +796,8 @@
       var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + models[m] + ':generateContent';
       var resp = await fetch(url, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': cleanKey
-        },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: promptText }] }]
-        })
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cleanKey },
+        body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
       });
       var j = await resp.json();
       if (resp.ok) {
@@ -705,10 +814,12 @@
     var topEl = document.getElementById('dhmAiBatchTopic');
     var topic = topEl ? topEl.value.trim() : '';
     if (!topic) {
-      toast('Please enter a Hindi topic or chapter name first.');
+      toast('Please enter a topic or chapter name first.');
       return;
     }
+    var subj = (document.getElementById('dhmBulkSubject') && document.getElementById('dhmBulkSubject').value) || 'hindi';
     var cls = (document.getElementById('dhmBulkCls') && document.getElementById('dhmBulkCls').value) || '8';
+    var actType = (document.getElementById('dhmBulkType') && document.getElementById('dhmBulkType').value) || 'concept_mcq';
     var cnt = (document.getElementById('dhmAiBatchCount') && document.getElementById('dhmAiBatchCount').value) || '10';
     var btn = document.getElementById('dhmAiBatchBtn');
     if (btn) { btn.disabled = true; btn.textContent = '⏳ Generating ' + cnt + ' Qs...'; }
@@ -718,10 +829,9 @@
     if (apiKey) localStorage.setItem(DHM_KEY_STORAGE, apiKey);
 
     var fullPrompt =
-      'Create ' + cnt + ' unique, grammatically accurate Hindi MCQ questions for Class ' + cls +
-      ' (Telangana & Andhra Pradesh SCERT curriculum) on the topic: "' + topic + '".\n' +
+      'Create ' + cnt + ' unique MCQ questions for Class ' + cls + ' subject "' + subj + '" (activity: ' + actType + ') on topic "' + topic + '".\n' +
       'Return ONLY pipe-separated lines with NO numbering and NO markdown:\n' +
-      'Hindi Question | Option A | Option B | Option C | Option D | Correct Letter (A/B/C/D) | Short Telugu Explanation';
+      'Question | Option A | Option B | Option C | Option D | Correct Letter (A/B/C/D) | Short Telugu Explanation';
 
     try {
       var rawText = '';
@@ -730,19 +840,19 @@
       } else if (typeof window.callGeminiBackend === 'function') {
         rawText = await window.callGeminiBackend({
           action: 'generate_quiz',
-          topic: topic + ' (Class ' + cls + ' SCERT. Format: Hindi Question | Option A | Option B | Option C | Option D | Correct Letter A/B/C/D | Short Telugu Explanation)',
+          topic: topic + ' (' + subj + ' / ' + actType + ', Class ' + cls + ')',
           className: 'Class ' + cls,
           count: cnt
         });
       } else {
-        throw new Error('Paste your Gemini API key (AQ... or AIza...) in the yellow box above and click Save Key.');
+        throw new Error('Paste your Gemini API key (AQ... or AIza...) above and click Save Key.');
       }
 
       var cleaned = String(rawText || '').replace(/```[a-z]*\n?/gi, '').replace(/```/g, '').trim();
       if (!cleaned) throw new Error('Empty response from AI');
       document.getElementById('dhmBulkTextarea').value = cleaned;
       previewBulkLines();
-      toast('✨ AI batch generated! Review preview below and click Publish.');
+      toast('✨ ' + subj.toUpperCase() + ' batch generated!');
     } catch (err) {
       toast('⚠️ ' + err.message);
     } finally {
@@ -753,9 +863,10 @@
   function parseBulkLinesFromTextarea() {
     var ta = document.getElementById('dhmBulkTextarea');
     var raw = ta ? ta.value.trim() : '';
+    var subj = (document.getElementById('dhmBulkSubject') && document.getElementById('dhmBulkSubject').value) || 'hindi';
     var cls = parseInt((document.getElementById('dhmBulkCls') && document.getElementById('dhmBulkCls').value) || '8', 10);
     var dom = (document.getElementById('dhmBulkDom') && document.getElementById('dhmBulkDom').value) || 'vocab';
-    var actType = (document.getElementById('dhmBulkType') && document.getElementById('dhmBulkType').value) || 'vocab_challenge';
+    var actType = (document.getElementById('dhmBulkType') && document.getElementById('dhmBulkType').value) || 'concept_mcq';
     var diff = parseInt((document.getElementById('dhmBulkDiff') && document.getElementById('dhmBulkDiff').value) || '2', 10) || 2;
     var isBackup = (document.getElementById('dhmBulkBackup') && document.getElementById('dhmBulkBackup').value) === 'true';
     var topEl = document.getElementById('dhmAiBatchTopic');
@@ -778,7 +889,7 @@
       var ansToken = (cols[5] || '').toUpperCase().replace(/[^A-D]/g, '');
       var ansIdx = letterMap[ansToken];
       if (!promptHi || opts.length < 4 || ansIdx === undefined) {
-        errors.push('Line ' + (idx + 1) + ': Invalid options or answer letter (' + esc(cols[5]) + ').');
+        errors.push('Line ' + (idx + 1) + ': Invalid options or answer letter.');
         return;
       }
       var correctText = opts[ansIdx];
@@ -792,8 +903,8 @@
         difficulty: diff,
         is_backup: isBackup,
         title_hi: titleHi,
-        instruction_te: 'సరైన సమాధానాన్ని ఎంచుకోండి (Choose the correct answer).',
-        payload: { prompt_hi: promptHi, options: opts, speak: promptHi },
+        instruction_te: 'సరైన సమాధానాన్ని ఎంచుకోండి.',
+        payload: { subject: subj, prompt_hi: promptHi, options: opts, speak: promptHi },
         answer_key: { correct: correctText, explanation_te: expTe }
       });
     });
@@ -805,44 +916,34 @@
     var mount = document.getElementById('dhmBulkPreviewArea');
     if (!mount) return;
     var res = parseBulkLinesFromTextarea();
-
     var errHtml = res.errors.length
-      ? '<div style="background:#fef2f2; border:1px solid #fca5a5; border-radius:10px; padding:10px; margin-bottom:10px; font-size:0.82rem; color:#991b1b;">' +
-          '<strong>⚠️ Skipped Lines (' + res.errors.length + '):</strong><br>' + res.errors.slice(0, 5).map(esc).join('<br>') +
-        '</div>'
+      ? '<div style="background:#fef2f2; border:1px solid #fca5a5; border-radius:10px; padding:10px; margin-bottom:10px; font-size:0.82rem; color:#991b1b;">' + res.errors.slice(0, 5).map(esc).join('<br>') + '</div>'
       : '';
-
     var prevRows = res.valid.slice(0, 15).map(function (it, i) {
-      return '<tr><td>' + (i + 1) + '</td><td class="hindi">' + esc(it.payload.prompt_hi) + '</td><td class="hindi"><strong>' + esc(it.answer_key.correct) + '</strong></td><td>' + esc(it.answer_key.explanation_te) + '</td></tr>';
+      return '<tr><td>' + (i + 1) + '</td><td>' + esc(it.payload.subject) + '</td><td class="hindi">' + esc(it.payload.prompt_hi) + '</td><td class="hindi"><strong>' + esc(it.answer_key.correct) + '</strong></td></tr>';
     }).join('');
-
     mount.innerHTML = errHtml + (res.valid.length
-      ? '<div style="background:#ffffff; border:1.5px solid #86efac; border-radius:12px; padding:12px;">' +
-          '<div style="font-weight:700; color:#166534; margin-bottom:8px;">✅ Ready to Publish: ' + res.valid.length + ' valid unique-format questions for Class ' + res.valid[0].class_level + '</div>' +
-          '<div class="table-wrap"><table><thead><tr><th>#</th><th>Hindi Question</th><th>Correct Answer</th><th>Telugu Explanation</th></tr></thead><tbody>' + prevRows + '</tbody></table></div>' +
-        '</div>'
-      : '<p style="font-size:0.84rem; color:#64748b;">No valid rows parsed yet. Check the pipe (<code>|</code>) format above.</p>');
+      ? '<div style="background:#ffffff; border:1.5px solid #86efac; border-radius:12px; padding:12px;"><div class="table-wrap"><table><thead><tr><th>#</th><th>Subject</th><th>Question</th><th>Answer</th></tr></thead><tbody>' + prevRows + '</tbody></table></div></div>'
+      : '<p style="font-size:0.84rem; color:#64748b;">No valid rows parsed yet.</p>');
   }
 
   async function publishBulkBatch() {
+    var client = getClient();
     var res = parseBulkLinesFromTextarea();
-    if (!res.valid.length) {
+    if (!res.valid.length || !client) {
       toast('Please generate or paste at least 1 valid question line first.');
       return;
     }
-
     var btn = document.getElementById('dhmBulkPublishBtn');
-    if (btn) { btn.disabled = true; btn.textContent = '⏳ Checking Duplicates & Publishing...'; }
-
+    if (btn) { btn.disabled = true; btn.textContent = '⏳ Publishing...'; }
     try {
-      var rpcRes = await sb.rpc('dhm_owner_bulk_import', {
+      var rpcRes = await client.rpc('dhm_owner_bulk_import', {
         p_owner_uid: OWNER_UID,
         p_owner_pass: OWNER_PASS,
         p_items: res.valid
       });
       if (rpcRes.error) throw rpcRes.error;
       if (!rpcRes.data || !rpcRes.data.ok) throw new Error((rpcRes.data && rpcRes.data.error) || 'Bulk import failed');
-
       toast('✅ Added ' + rpcRes.data.inserted + ' new questions! (' + rpcRes.data.duplicates_skipped + ' duplicates skipped)');
       document.getElementById('dhmBulkTextarea').value = '';
       loadOwnerDhmControl();
@@ -854,16 +955,16 @@
   }
 
   async function saveOwnerSettings() {
+    var client = getClient();
+    if (!client) return;
     try {
       var holidays = document.getElementById('dhmSetHolidays').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
-      var exams = [];
-      try { exams = JSON.parse(document.getElementById('dhmSetExams').value || '[]'); } catch (e) { throw new Error('Invalid Exam Periods JSON format'); }
+      var exams = JSON.parse(document.getElementById('dhmSetExams').value || '[]');
       var diffObj = {};
       [6, 7, 8, 9, 10].forEach(function (c) {
         diffObj[String(c)] = parseInt(document.getElementById('dhmDiff' + c).value, 10) || (c - 5);
       });
-
-      var rpcRes = await sb.rpc('dhm_owner_update_settings', {
+      var rpcRes = await client.rpc('dhm_owner_update_settings', {
         p_owner_uid: OWNER_UID,
         p_owner_pass: OWNER_PASS,
         p_academic_year: document.getElementById('dhmSetYear').value.trim(),
@@ -878,7 +979,6 @@
         p_class_difficulty: diffObj
       });
       if (rpcRes.error) throw rpcRes.error;
-      if (!rpcRes.data || !rpcRes.data.ok) throw new Error((rpcRes.data && rpcRes.data.error) || 'Failed to save settings');
       toast('✅ 365-Day Scheduler Settings Saved!');
       loadOwnerDhmControl();
     } catch (err) {
@@ -887,14 +987,15 @@
   }
 
   async function promoteNewAcademicYear() {
+    var client = getClient();
+    if (!client) return;
     var newYr = prompt('Enter New Academic Year (e.g. 2027-2028):', '2027-2028');
     if (!newYr) return;
     var startDt = prompt('Enter Start Date (YYYY-MM-DD):', '2027-06-01');
     var endDt = prompt('Enter End Date (YYYY-MM-DD):', '2028-05-31');
     if (!startDt || !endDt) return;
-
     try {
-      var rpcRes = await sb.rpc('dhm_owner_promote_academic_year', {
+      var rpcRes = await client.rpc('dhm_owner_promote_academic_year', {
         p_owner_uid: OWNER_UID,
         p_owner_pass: OWNER_PASS,
         p_new_academic_year: newYr.trim(),
@@ -902,8 +1003,7 @@
         p_new_end_date: endDt.trim()
       });
       if (rpcRes.error) throw rpcRes.error;
-      if (!rpcRes.data || !rpcRes.data.ok) throw new Error((rpcRes.data && rpcRes.data.error) || 'Promotion failed');
-      toast('🎓 Promoted ' + rpcRes.data.promoted + ' students & graduated ' + rpcRes.data.graduated + ' Class 10 students!');
+      toast('🎓 Promoted ' + rpcRes.data.promoted + ' students!');
       loadOwnerDhmControl();
     } catch (err) {
       toast('⚠️ ' + err.message);
@@ -911,40 +1011,31 @@
   }
 
   async function createOwnerContentItem() {
+    var client = getClient();
+    if (!client) return;
+    var subj = (document.getElementById('dhmNewSubj') && document.getElementById('dhmNewSubj').value) || 'hindi';
     var opt1 = document.getElementById('dhmNewOpt1').value.trim();
-    var opts = [
-      opt1,
-      document.getElementById('dhmNewOpt2').value.trim(),
-      document.getElementById('dhmNewOpt3').value.trim(),
-      document.getElementById('dhmNewOpt4').value.trim()
-    ].filter(Boolean);
-
+    var opts = [opt1, document.getElementById('dhmNewOpt2').value.trim(), document.getElementById('dhmNewOpt3').value.trim(), document.getElementById('dhmNewOpt4').value.trim()].filter(Boolean);
     var promptHi = document.getElementById('dhmNewPrompt').value.trim();
     var newItem = {
       class_level: parseInt(document.getElementById('dhmNewCls').value, 10),
-      skill_domain: document.getElementById('dhmNewDom').value,
       activity_type: document.getElementById('dhmNewType').value,
+      skill_domain: 'grammar',
       difficulty: parseInt(document.getElementById('dhmNewDiff').value, 10) || 2,
       title_hi: document.getElementById('dhmNewTitle').value.trim(),
       instruction_te: document.getElementById('dhmNewTe').value.trim(),
-      payload: { prompt_hi: promptHi, options: opts.sort(function () { return Math.random() - 0.5; }), speak: promptHi },
+      payload: { subject: subj, prompt_hi: promptHi, options: opts.sort(function () { return Math.random() - 0.5; }), speak: promptHi },
       answer_key: { correct: opt1, explanation_te: document.getElementById('dhmNewExp').value.trim() }
     };
-
     try {
-      var rpcRes = await sb.rpc('dhm_owner_manage_content', {
+      var rpcRes = await client.rpc('dhm_owner_manage_content', {
         p_owner_uid: OWNER_UID,
         p_owner_pass: OWNER_PASS,
         p_action: 'create',
         p_new_item: newItem
       });
       if (rpcRes.error) throw rpcRes.error;
-      if (!rpcRes.data || !rpcRes.data.ok) throw new Error((rpcRes.data && rpcRes.data.error) || 'Failed to add question');
       toast('✅ Unique question validated & published!');
-      ['dhmNewTitle', 'dhmNewTe', 'dhmNewPrompt', 'dhmNewOpt1', 'dhmNewOpt2', 'dhmNewOpt3', 'dhmNewOpt4', 'dhmNewExp'].forEach(function (id) {
-        var el = document.getElementById(id);
-        if (el) el.value = '';
-      });
       loadOwnerDhmControl();
     } catch (err) {
       toast('⚠️ ' + err.message);
@@ -952,8 +1043,10 @@
   }
 
   async function setItemStatus(itemId, action) {
+    var client = getClient();
+    if (!client) return;
     try {
-      var rpcRes = await sb.rpc('dhm_owner_manage_content', {
+      var rpcRes = await client.rpc('dhm_owner_manage_content', {
         p_owner_uid: OWNER_UID,
         p_owner_pass: OWNER_PASS,
         p_action: action,
@@ -968,7 +1061,9 @@
   }
 
   async function resolveOwnerAlert(alertId) {
-    await sb.rpc('dhm_owner_manage_content', {
+    var client = getClient();
+    if (!client) return;
+    await client.rpc('dhm_owner_manage_content', {
       p_owner_uid: OWNER_UID,
       p_owner_pass: OWNER_PASS,
       p_action: 'resolve_alert',
@@ -982,13 +1077,8 @@
     if (!it) return;
     document.getElementById('modalTitle').textContent = '👁️ Class ' + it.class_level + ' • ' + it.title_hi;
     document.getElementById('modalBody').innerHTML =
-      '<div class="dhm-prompt-box">' +
-        '<div class="dhm-prompt-hi">' + esc((it.payload && it.payload.prompt_hi) || it.title_hi) + '</div>' +
-        '<div class="dhm-hint-te">💡 ' + esc(it.instruction_te) + '</div>' +
-      '</div>' +
-      '<pre style="background:#f8fafc; padding:12px; border-radius:10px; overflow:auto; font-size:0.82rem;">' +
-        esc(JSON.stringify({ payload: it.payload, answer_key: it.answer_key }, null, 2)) +
-      '</pre>';
+      '<div class="dhm-prompt-box"><div class="dhm-prompt-hi">' + esc((it.payload && it.payload.prompt_hi) || it.title_hi) + '</div></div>' +
+      '<pre style="background:#f8fafc; padding:12px; border-radius:10px; overflow:auto; font-size:0.82rem;">' + esc(JSON.stringify({ payload: it.payload, answer_key: it.answer_key }, null, 2)) + '</pre>';
     document.getElementById('viewerModal').classList.remove('hidden');
   }
 
@@ -1009,6 +1099,7 @@
     assignTeacherRemedial: assignTeacherRemedial,
     saveDhmInlineApiKey: saveDhmInlineApiKey,
     copyNotebookPromptForDhm: copyNotebookPromptForDhm,
+    syncBulkActivityType: syncBulkActivityTypeOptions,
     generateAiBatch: generateAiBatch,
     previewBulkLines: previewBulkLines,
     publishBulkBatch: publishBulkBatch,
@@ -1028,6 +1119,40 @@
 })();
 // === END OF FILE ===
 
+// Resolve or lazily initialize a Supabase client for Savyverse helpers
+window.getSavySupabaseClient = function getSavySupabaseClient() {
+  const existing =
+    window.supabaseClient ||
+    window.sb ||
+    (window.supabase && typeof window.supabase.from === "function" ? window.supabase : null);
+  if (existing) return existing;
+
+  const url = String(
+    window.SUPABASE_URL ||
+      window.SB_URL ||
+      localStorage.getItem("savy_supabase_url") ||
+      localStorage.getItem("lhws_sb_url") ||
+      ""
+  ).trim();
+
+  const key = String(
+    window.SUPABASE_ANON_KEY ||
+      window.SB_ANON_KEY ||
+      localStorage.getItem("savy_supabase_anon_key") ||
+      localStorage.getItem("lhws_sb_key") ||
+      ""
+  ).trim();
+
+  if (url && key && window.supabase && typeof window.supabase.createClient === "function") {
+    const client = window.supabase.createClient(url, key);
+    window.supabaseClient = client;
+    window.sb = client;
+    return client;
+  }
+
+  return null;
+};
+
 // HM / Admin helper: assign a teacher to (udise_code, class, section, subject)
 window.assignTeacherSubject = async function assignTeacherSubject({
   udiseCode,
@@ -1040,7 +1165,10 @@ window.assignTeacherSubject = async function assignTeacherSubject({
   isPrimary = true,
   assignedByRole = "hm"
 }) {
-  const client = window.supabaseClient || window.sb || null;
+  const client = typeof window.getSavySupabaseClient === "function"
+    ? window.getSavySupabaseClient()
+    : null;
+
   const cleanUdise = String(udiseCode || "").replace(/\D/g, "").trim();
   const cleanSubject = String(subject || "hindi").trim().toLowerCase();
 
@@ -1061,7 +1189,10 @@ window.assignTeacherSubject = async function assignTeacherSubject({
   if (teacherName) row.teacher_name = String(teacherName).trim();
 
   if (!client || typeof client.from !== "function") {
-    return { ok: false, error: "Supabase client not found on window." };
+    return {
+      ok: false,
+      error: "Supabase client not found. Set savy_supabase_url & savy_supabase_anon_key or expose window.sb."
+    };
   }
 
   const { data, error } = await client
@@ -1131,11 +1262,12 @@ window.renderHmAssignmentPanel = function renderHmAssignmentPanel(containerId = 
   async function loadTeachersForUdise(udiseVal) {
     const selectEl = document.getElementById(`${containerId}-teacher-select`);
     const statusEl = document.getElementById(`${containerId}-status`);
-    const client = window.supabaseClient || window.sb || null;
+    const client = typeof window.getSavySupabaseClient === "function"
+      ? window.getSavySupabaseClient()
+      : null;
     const cleanUdise = String(udiseVal || "").replace(/\D/g, "").trim();
 
-    if (!selectEl) return;
-    if (!client || typeof client.from !== "function" || !cleanUdise) return;
+    if (!selectEl || !client || typeof client.from !== "function" || !cleanUdise) return;
 
     try {
       const { data, error } = await client
@@ -1168,7 +1300,7 @@ window.renderHmAssignmentPanel = function renderHmAssignmentPanel(containerId = 
         statusEl.style.color = "#0f766e";
       }
     } catch (_) {
-      // Keep manual Teacher Full Name input usable if lookup fails
+      // Keep manual Teacher Full Name input usable
     }
   }
 
@@ -1197,7 +1329,7 @@ window.renderHmAssignmentPanel = function renderHmAssignmentPanel(containerId = 
             style="width:100%;margin-top:4px;padding:8px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;">
             <option value="">-- Type full name below or load UDISE --</option>
           </select>
-          <input id="${containerId}-teacher-name" type="text" placeholder="e.g. Savyasachi / Udaysree Reddy"
+          <input id="${containerId}-teacher-name" type="text" placeholder="e.g. SREEKANTH"
             value="${defaults.teacherName || ""}"
             style="width:100%;margin-top:6px;padding:8px;border:1px solid #cbd5e1;border-radius:8px;" />
         </label>
