@@ -1027,6 +1027,7 @@
   }
 })();
 // === END OF FILE ===
+
 // HM / Admin helper: assign a teacher to (udise_code, class, section, subject)
 window.assignTeacherSubject = async function assignTeacherSubject({
   udiseCode,
@@ -1072,4 +1073,121 @@ window.assignTeacherSubject = async function assignTeacherSubject({
     return { ok: false, error: error.message };
   }
   return { ok: true, data };
+};
+
+// Render a compact HM Teacher-Subject Assignment panel (uses window.assignTeacherSubject)
+window.renderHmAssignmentPanel = function renderHmAssignmentPanel(containerId = "savy-hm-assign-panel", defaults = {}) {
+  const host = document.getElementById(containerId);
+  if (!host) return;
+
+  const subjects = Array.isArray(window.APP_SUBJECTS) && window.APP_SUBJECTS.length
+    ? window.APP_SUBJECTS
+    : [{ id: "hindi", label: "Hindi", icon: "🇮🇳" }];
+
+  const subjectOptions = subjects
+    .map(function (s) {
+      return `<option value="${s.id}">${s.icon ? s.icon + " " : ""}${s.label}</option>`;
+    })
+    .join("");
+
+  host.innerHTML = `
+    <div style="background:#ffffff;border:1.5px solid #cbd5e1;border-radius:14px;padding:14px;margin:12px 0;max-width:640px;">
+      <div style="font-weight:700;font-size:1rem;color:#0f172a;margin-bottom:10px;">
+        🏫 Assign Teacher to Class &amp; Subject
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;">
+        <label style="font-size:0.82rem;color:#334155;">
+          UDISE Code
+          <input id="${containerId}-udise" type="text" inputmode="numeric" placeholder="e.g. 36220501234"
+            value="${defaults.udiseCode || ""}"
+            style="width:100%;margin-top:4px;padding:8px;border:1px solid #cbd5e1;border-radius:8px;" />
+        </label>
+        <label style="font-size:0.82rem;color:#334155;">
+          School Name (optional)
+          <input id="${containerId}-school" type="text" placeholder="School name"
+            value="${defaults.schoolName || ""}"
+            style="width:100%;margin-top:4px;padding:8px;border:1px solid #cbd5e1;border-radius:8px;" />
+        </label>
+        <label style="font-size:0.82rem;color:#334155;">
+          Teacher ID (numeric)
+          <input id="${containerId}-teacher" type="number" placeholder="e.g. 12"
+            value="${defaults.teacherId || ""}"
+            style="width:100%;margin-top:4px;padding:8px;border:1px solid #cbd5e1;border-radius:8px;" />
+        </label>
+        <label style="font-size:0.82rem;color:#334155;">
+          Class
+          <select id="${containerId}-class"
+            style="width:100%;margin-top:4px;padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
+            <option value="6">Class 6</option>
+            <option value="7">Class 7</option>
+            <option value="8">Class 8</option>
+            <option value="9">Class 9</option>
+            <option value="10" selected>Class 10</option>
+          </select>
+        </label>
+        <label style="font-size:0.82rem;color:#334155;">
+          Section
+          <input id="${containerId}-section" type="text" maxlength="2" value="${defaults.section || "A"}"
+            style="width:100%;margin-top:4px;padding:8px;border:1px solid #cbd5e1;border-radius:8px;text-transform:uppercase;" />
+        </label>
+        <label style="font-size:0.82rem;color:#334155;">
+          Subject
+          <select id="${containerId}-subject"
+            style="width:100%;margin-top:4px;padding:8px;border:1px solid #cbd5e1;border-radius:8px;">
+            ${subjectOptions}
+          </select>
+        </label>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap;">
+        <button id="${containerId}-save" type="button"
+          style="padding:8px 16px;border:none;border-radius:8px;background:#0f766e;color:#ffffff;font-weight:700;cursor:pointer;">
+          Save Assignment
+        </button>
+        <span id="${containerId}-status" style="font-size:0.85rem;color:#334155;"></span>
+      </div>
+    </div>
+  `;
+
+  const btn = document.getElementById(`${containerId}-save`);
+  const status = document.getElementById(`${containerId}-status`);
+  if (!btn || !status) return;
+
+  btn.addEventListener("click", async function () {
+    if (typeof window.assignTeacherSubject !== "function") {
+      status.textContent = "❌ Assignment helper not loaded.";
+      status.style.color = "#b91c1c";
+      return;
+    }
+
+    const udiseCode = document.getElementById(`${containerId}-udise`).value;
+    const schoolName = document.getElementById(`${containerId}-school`).value;
+    const teacherId = document.getElementById(`${containerId}-teacher`).value;
+    const className = document.getElementById(`${containerId}-class`).value;
+    const section = document.getElementById(`${containerId}-section`).value || "A";
+    const subject = document.getElementById(`${containerId}-subject`).value;
+
+    btn.disabled = true;
+    status.textContent = "⏳ Saving...";
+    status.style.color = "#334155";
+
+    const res = await window.assignTeacherSubject({
+      udiseCode,
+      schoolName,
+      teacherId,
+      className,
+      section,
+      subject,
+      isPrimary: true,
+      assignedByRole: "hm"
+    });
+
+    btn.disabled = false;
+    if (res && res.ok) {
+      status.textContent = `✅ Assigned ${subject.toUpperCase()} (Class ${className}-${section.toUpperCase()})`;
+      status.style.color = "#047857";
+    } else {
+      status.textContent = `❌ ${(res && res.error) || "Could not save assignment."}`;
+      status.style.color = "#b91c1c";
+    }
+  });
 };
