@@ -47,3 +47,15 @@
   const CUSTOM_GROUPS_LOCAL_KEY = 'lhws_custom_units_cats_v1';
   let customDuoUnitsCache = [];
   let customPschoolCatsCache = [];
+// Multi-subject configuration (keeps 'hindi' as default)
+window.APP_SUBJECTS = [
+  { id: 'telugu', label: 'Telugu', icon: '📖' },
+  { id: 'hindi', label: 'Hindi', icon: 'अ' },
+  { id: 'english', label: 'English', icon: 'A' },
+  { id: 'maths', label: 'Maths', icon: '➕' },
+  { id: 'physical_science', label: 'Physical Science', icon: '⚛️' },
+  { id: 'bio_science', label: 'Bio Science', icon: '🌿' },
+  { id: 'social', label: 'Social', icon: '🌍' },
+  { id: 'robotics', label: 'Robotics', icon: '🤖' },
+  { id: 'digital_learning_book', label: 'Digital Learning Book', icon: '📘' }
+];
