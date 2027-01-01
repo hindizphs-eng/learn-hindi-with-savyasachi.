@@ -13357,6 +13357,24 @@ window.openDhm365FromHome = function () {
       window.renderSubjectSwitcher("savy-subject-bar");
       if (typeof window.renderHmAssignmentPanel === "function") {
   window.renderHmAssignmentPanel("savy-hm-assign-panel");
+        const w = typeof window.getTodayWord === "function" ? window.getTodayWord() : null;
+    if (w) {
+      const sentenceEl =
+        document.getElementById("wotdSentence") ||
+        document.getElementById("wordOfDaySentence") ||
+        Array.from(document.querySelectorAll("p, div, span")).find(
+          (el) => el.children.length === 0 && el.textContent.includes("सभी के साथ सद्भाव")
+        );
+      if (sentenceEl) sentenceEl.textContent = `"${w.sentence}"`;
+
+      const setText = (id, val) => {
+        const el = document.getElementById(id);
+        if (el && val) el.textContent = val;
+      };
+      setText("wotdHindi", `${w.hindi} (${w.transliteration})`);
+      setText("wotdTelugu", w.telugu);
+      setText("wotdEnglish", w.english);
+    }
 }
     }
   });
